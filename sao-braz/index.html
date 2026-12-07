@@ -187,281 +187,121 @@ footer { background: var(--bg2); border-top: 1px solid rgba(201,168,76,0.15); pa
 </section>
 
 
-<!-- ═══ MAPA DE LOTES SÃO BRAZ (disponibilidade espelhada do sistema Rumo ao Milhão) ═══ -->
+<!-- ═══ MAPA DE LOTES SÃO BRAZ — espelha as bolinhas do sistema Rumo ao Milhão (mesmo padrão do Mararu/Alenquer) ═══ -->
 <style>
-#sec-mapa{padding:60px 0 50px;background:var(--bg);border-top:1px solid rgba(201,168,76,0.15)}
-#sec-mapa .sb-wrap{max-width:1100px;margin:0 auto;padding:0 18px}
-.sb-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px;margin:0 auto 18px}
-.sb-stat{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:12px 8px;text-align:center}
-.sb-stat b{display:block;font-family:"Cormorant Garamond",serif;font-size:34px;line-height:1;color:var(--gold)}
-.sb-stat span{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3)}
-.sb-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin:0 auto 14px;font-size:11.5px;color:var(--text2)}
-.sb-leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-3px;margin-right:6px}
-.sb-tools{display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px}
-.sb-tools button{width:38px;height:38px;border-radius:10px;background:#000;border:1px solid rgba(201,168,76,0.5);color:var(--gold);font-size:20px;font-weight:700;cursor:pointer}
-#sb-scroll{overflow-x:auto;overflow-y:hidden;border:1px solid rgba(201,168,76,0.25);border-radius:16px;background:#0d0f0d;-webkit-overflow-scrolling:touch;cursor:grab}
-#sb-svg{display:block;height:300px;width:auto;max-width:none}
-#sb-svg text{font-family:Inter,sans-serif}
-.sb-lote polygon{stroke:#0d0f0d;stroke-width:5;fill:#2d2d2d;transition:fill .2s}
-.sb-lote text{font-size:44px;font-weight:800;fill:#6b6b6b;pointer-events:none}
-.sb-lote.disp{cursor:pointer}
-.sb-lote.disp text{fill:#0a0a0a}
-.sb-lote.res polygon{fill:#a16207}
-.sb-lote.res text{fill:#fde68a}
-.sb-lote.sel polygon{stroke:#fff;stroke-width:12}
-.sb-hint{text-align:center;font-size:11.5px;color:var(--text3);margin-top:8px}
-#sb-card{display:none;max-width:520px;margin:16px auto 0;background:linear-gradient(135deg,rgba(201,168,76,0.12),rgba(20,28,20,0.9));border:1.5px solid rgba(201,168,76,0.4);border-radius:18px;padding:20px 22px}
-#sb-card h4{font-family:"Cormorant Garamond",serif;font-size:26px;margin-bottom:4px}
-#sb-card .row{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-top:1px solid rgba(255,255,255,0.08)}
-#sb-card .row span:first-child{color:var(--text2)}
-#sb-card .row b{color:#fff}
-#sb-card a{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:14px;background:#25d366;color:#04140a;font-weight:800;text-decoration:none;border-radius:100px;padding:13px 18px;font-size:14px}
-.sb-lista{margin:26px auto 0;max-width:900px}
-.sb-grupo{margin-bottom:14px}
-.sb-grupo h5{font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;color:var(--text2)}
-.sb-grupo h5 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-.sb-chips{display:flex;flex-wrap:wrap;gap:6px}
-.sb-chip{font-size:12px;font-weight:700;padding:6px 10px;border-radius:100px;background:var(--bg3);border:1px solid var(--border);color:var(--text);cursor:pointer}
-.sb-upd{text-align:center;font-size:11px;color:var(--text3);margin-top:14px}
-@media(max-width:640px){#sb-svg{height:240px}.sb-stat b{font-size:28px}}
+#sec-mapa{background:var(--bg);border-top:1px solid rgba(201,168,76,0.15);padding:60px 20px}
+#sec-mapa .section-inner{max-width:1100px;margin:0 auto}
+#sec-mapa .section-tag{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:600;text-align:center}
+.mapa-wrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);margin-top:20px}
+#mapa-vis{min-height:120px;background:#fff;display:flex;align-items:center;justify-content:center}
+.mapa-stats{display:none;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.mapa-stat{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+.mapa-stat-num{font-family:"Cormorant Garamond",serif;font-size:28px;font-weight:700;line-height:1}
+.mapa-stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-top:3px}
+.mapa-legenda{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+.mapa-leg-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text3)}
+.mapa-leg-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+#mapa-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:768px){.mapa-stats{grid-template-columns:repeat(2,1fr)}#mapa-vis{width:220%!important}}
 </style>
 <section id="sec-mapa">
-  <div class="sb-wrap">
+  <div class="section-inner">
+    <div class="section-tag">Disponibilidade em tempo real</div>
     <h2 class="section-title">Mapa de <em>Lotes</em></h2>
-    <p class="section-sub">Lotes coloridos estão disponíveis — a cor mostra a faixa de preço. Toque num lote para ver as condições.</p>
-    <div class="sb-stats">
-      <div class="sb-stat"><b id="sb-n-disp">–</b><span>Disponíveis</span></div>
-      <div class="sb-stat"><b id="sb-n-vend">–</b><span>Vendidos</span></div>
-      <div class="sb-stat"><b id="sb-n-total">103</b><span>Total</span></div>
+    <p class="section-sub">Veja quais lotes ainda estão disponíveis no São Braz. Atualizado automaticamente em tempo real.</p>
+    <div class="mapa-stats" id="mapa-stats">
+      <div class="mapa-stat"><div class="mapa-stat-num" style="color:#3b82f6" id="stat-disp">0</div><div class="mapa-stat-lbl">Disponíveis</div></div>
+      <div class="mapa-stat"><div class="mapa-stat-num" style="color:#eab308" id="stat-res">0</div><div class="mapa-stat-lbl">Reservados</div></div>
+      <div class="mapa-stat"><div class="mapa-stat-num" style="color:#ef4444" id="stat-vend">0</div><div class="mapa-stat-lbl">Vendidos</div></div>
+      <div class="mapa-stat"><div class="mapa-stat-num" style="color:#C9A84C" id="stat-total">103</div><div class="mapa-stat-lbl">Total de Lotes</div></div>
     </div>
-    <div class="sb-leg" id="sb-leg"></div>
-    <div class="sb-tools"><button type="button" onclick="sbZoom(-1)" aria-label="Diminuir">−</button><button type="button" onclick="sbZoom(1)" aria-label="Aumentar">+</button></div>
-    <div id="sb-scroll">
-<svg id="sb-svg" viewBox="250 150 5930 980" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa de lotes do São Braz">
-<path d="M 368.33,325.89 L 5725.00,250.16 L 5805.00,315.00 L 5792.00,345.00 L 5778.00,400.00 L 5754.00,446.00 L 5737.00,520.00 L 5724.00,590.00 L 5766.00,633.00 L 5852.00,727.00 L 5977.00,822.00 L 6002.00,916.00 L 5996.00,948.00 L 5930.00,978.00 L 5859.00,1009.00 L 5010.00,1011.00 L 4912.00,1013.00 L 4912.00,1010.94 L 495.05,1074.24 L 429.01,700.45 L 345.00,698.56 A 47.01 47.01 0 0 1 345,604.54 L 410.96,606.03 Z" fill="#141814" stroke="#3a4a3a" stroke-width="6"/>
-<path d="M 345,604.5 L 4912.0,707.5 L 4912.0,261.7 L 5725,250.2 L 5805,315 L 5792,345 L 5778,400 L 5754,446 L 5245,446 L 5245,355 L 5010.0,355 L 5010.0,1011 L 4912.0,1013 L 4912.0,801.3 L 345,698.6 A 47.0 47.0 0 0 1 345,604.5 Z" fill="#2b2b2b"/>
-<line x1="380" y1="652.3" x2="4912.0" y2="754.4" stroke="#C9A84C" stroke-opacity=".5" stroke-width="4" stroke-dasharray="40 30"/>
-<line x1="4961.0" y1="280" x2="4961.0" y2="1000" stroke="#C9A84C" stroke-opacity=".5" stroke-width="4" stroke-dasharray="40 30"/>
-<path d="M 5725,118 5749,150 5784,174 5841,198 5896,222 5925,246 5936,278 5934,310 5925,342 5913,374 5899,406 5885,438 5872,470 5860,502 5855,534 5859,566 5880,610 5918,670 5952,710 5991,750 6033,790 6076,830 6095,862 6101,894 6095,926 6079,958 6055,990 6023,1022 5986,1054 5948,1086" fill="none" stroke="#3b82f6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="5714.0" y1="633" x2="5766" y2="633" stroke="#3a4a3a" stroke-width="3"/>
-<line x1="5714.0" y1="727" x2="5852" y2="727" stroke="#3a4a3a" stroke-width="3"/>
-<line x1="5714.0" y1="822" x2="5977" y2="822" stroke="#3a4a3a" stroke-width="3"/>
-<line x1="5714.0" y1="916" x2="6002" y2="916" stroke="#3a4a3a" stroke-width="3"/>
-<g class="sb-lote" data-q="2" data-n="4"><polygon points="728.1,320.8 821.8,319.5 828.3,615.4 734.5,613.3"/><text x="778.2" y="481.3" text-anchor="middle" transform="rotate(-90 778.2 467.3)">4</text></g>
-<g class="sb-lote" data-q="2" data-n="5"><polygon points="821.8,319.5 915.6,318.2 922.0,617.6 828.3,615.4"/><text x="871.9" y="481.7" text-anchor="middle" transform="rotate(-90 871.9 467.7)">5</text></g>
-<g class="sb-lote" data-q="2" data-n="6"><polygon points="915.6,318.2 1009.3,316.8 1015.8,619.7 922.0,617.6"/><text x="965.7" y="482.1" text-anchor="middle" transform="rotate(-90 965.7 468.1)">6</text></g>
-<g class="sb-lote" data-q="2" data-n="7"><polygon points="1009.3,316.8 1103.0,315.5 1109.5,621.8 1015.8,619.7"/><text x="1059.4" y="482.4" text-anchor="middle" transform="rotate(-90 1059.4 468.4)">7</text></g>
-<g class="sb-lote" data-q="2" data-n="8"><polygon points="1103.0,315.5 1196.7,314.2 1203.3,623.9 1109.5,621.8"/><text x="1153.1" y="482.8" text-anchor="middle" transform="rotate(-90 1153.1 468.8)">8</text></g>
-<g class="sb-lote" data-q="2" data-n="9"><polygon points="1196.7,314.2 1290.4,312.9 1297.0,626.0 1203.3,623.9"/><text x="1246.8" y="483.2" text-anchor="middle" transform="rotate(-90 1246.8 469.2)">9</text></g>
-<g class="sb-lote" data-q="2" data-n="10"><polygon points="1290.4,312.9 1384.1,311.5 1390.8,628.1 1297.0,626.0"/><text x="1340.6" y="483.6" text-anchor="middle" transform="rotate(-90 1340.6 469.6)">10</text></g>
-<g class="sb-lote" data-q="2" data-n="11"><polygon points="1384.1,311.5 1477.8,310.2 1484.5,630.2 1390.8,628.1"/><text x="1434.3" y="484.0" text-anchor="middle" transform="rotate(-90 1434.3 470.0)">11</text></g>
-<g class="sb-lote" data-q="2" data-n="12"><polygon points="1477.8,310.2 1571.5,308.9 1578.3,632.4 1484.5,630.2"/><text x="1528.0" y="484.4" text-anchor="middle" transform="rotate(-90 1528.0 470.4)">12</text></g>
-<g class="sb-lote" data-q="2" data-n="13"><polygon points="1571.5,308.9 1665.2,307.6 1672.0,634.5 1578.3,632.4"/><text x="1621.8" y="484.8" text-anchor="middle" transform="rotate(-90 1621.8 470.8)">13</text></g>
-<g class="sb-lote" data-q="2" data-n="14"><polygon points="1665.2,307.6 1758.9,306.2 1765.8,636.6 1672.0,634.5"/><text x="1715.5" y="485.2" text-anchor="middle" transform="rotate(-90 1715.5 471.2)">14</text></g>
-<g class="sb-lote" data-q="2" data-n="15"><polygon points="1758.9,306.2 1852.7,304.9 1859.5,638.7 1765.8,636.6"/><text x="1809.2" y="485.6" text-anchor="middle" transform="rotate(-90 1809.2 471.6)">15</text></g>
-<g class="sb-lote" data-q="2" data-n="16"><polygon points="1852.7,304.9 1946.4,303.6 1953.3,640.8 1859.5,638.7"/><text x="1902.9" y="486.0" text-anchor="middle" transform="rotate(-90 1902.9 472.0)">16</text></g>
-<g class="sb-lote" data-q="2" data-n="17"><polygon points="1946.4,303.6 2040.1,302.3 2047.0,642.9 1953.3,640.8"/><text x="1996.7" y="486.4" text-anchor="middle" transform="rotate(-90 1996.7 472.4)">17</text></g>
-<g class="sb-lote" data-q="2" data-n="18"><polygon points="2040.1,302.3 2133.8,300.9 2140.8,645.0 2047.0,642.9"/><text x="2090.4" y="486.8" text-anchor="middle" transform="rotate(-90 2090.4 472.8)">18</text></g>
-<g class="sb-lote" data-q="2" data-n="19"><polygon points="2133.8,300.9 2227.5,299.6 2234.5,647.2 2140.8,645.0"/><text x="2184.1" y="487.2" text-anchor="middle" transform="rotate(-90 2184.1 473.2)">19</text></g>
-<g class="sb-lote" data-q="2" data-n="20"><polygon points="2227.5,299.6 2321.2,298.3 2328.3,649.3 2234.5,647.2"/><text x="2277.9" y="487.6" text-anchor="middle" transform="rotate(-90 2277.9 473.6)">20</text></g>
-<g class="sb-lote" data-q="2" data-n="21"><polygon points="2321.2,298.3 2414.9,297.0 2422.0,651.4 2328.3,649.3"/><text x="2371.6" y="488.0" text-anchor="middle" transform="rotate(-90 2371.6 474.0)">21</text></g>
-<g class="sb-lote" data-q="2" data-n="22"><polygon points="2414.9,297.0 2508.6,295.6 2515.8,653.5 2422.0,651.4"/><text x="2465.3" y="488.4" text-anchor="middle" transform="rotate(-90 2465.3 474.4)">22</text></g>
-<g class="sb-lote" data-q="2" data-n="23"><polygon points="2508.6,295.6 2602.3,294.3 2609.5,655.6 2515.8,653.5"/><text x="2559.1" y="488.8" text-anchor="middle" transform="rotate(-90 2559.1 474.8)">23</text></g>
-<g class="sb-lote" data-q="2" data-n="24"><polygon points="2602.3,294.3 2696.0,293.0 2703.3,657.7 2609.5,655.6"/><text x="2652.8" y="489.2" text-anchor="middle" transform="rotate(-90 2652.8 475.2)">24</text></g>
-<g class="sb-lote" data-q="2" data-n="25"><polygon points="2696.0,293.0 2789.8,291.7 2797.0,659.8 2703.3,657.7"/><text x="2746.5" y="489.5" text-anchor="middle" transform="rotate(-90 2746.5 475.5)">25</text></g>
-<g class="sb-lote" data-q="2" data-n="26"><polygon points="2789.8,291.7 2883.5,290.3 2890.7,662.0 2797.0,659.8"/><text x="2840.2" y="489.9" text-anchor="middle" transform="rotate(-90 2840.2 475.9)">26</text></g>
-<g class="sb-lote" data-q="2" data-n="27"><polygon points="2883.5,290.3 2977.2,289.0 2984.5,664.1 2890.7,662.0"/><text x="2934.0" y="490.3" text-anchor="middle" transform="rotate(-90 2934.0 476.3)">27</text></g>
-<g class="sb-lote" data-q="2" data-n="28"><polygon points="2977.2,289.0 3070.9,287.7 3078.2,666.2 2984.5,664.1"/><text x="3027.7" y="490.7" text-anchor="middle" transform="rotate(-90 3027.7 476.7)">28</text></g>
-<g class="sb-lote" data-q="2" data-n="29"><polygon points="3070.9,287.7 3164.6,286.4 3172.0,668.3 3078.2,666.2"/><text x="3121.4" y="491.1" text-anchor="middle" transform="rotate(-90 3121.4 477.1)">29</text></g>
-<g class="sb-lote" data-q="2" data-n="30"><polygon points="3164.6,286.4 3258.3,285.0 3265.7,670.4 3172.0,668.3"/><text x="3215.2" y="491.5" text-anchor="middle" transform="rotate(-90 3215.2 477.5)">30</text></g>
-<g class="sb-lote" data-q="2" data-n="31"><polygon points="3258.3,285.0 3352.0,283.7 3359.5,672.5 3265.7,670.4"/><text x="3308.9" y="491.9" text-anchor="middle" transform="rotate(-90 3308.9 477.9)">31</text></g>
-<g class="sb-lote" data-q="2" data-n="32"><polygon points="3352.0,283.7 3445.7,282.4 3453.2,674.6 3359.5,672.5"/><text x="3402.6" y="492.3" text-anchor="middle" transform="rotate(-90 3402.6 478.3)">32</text></g>
-<g class="sb-lote" data-q="2" data-n="33"><polygon points="3445.7,282.4 3539.4,281.1 3547.0,676.7 3453.2,674.6"/><text x="3496.3" y="492.7" text-anchor="middle" transform="rotate(-90 3496.3 478.7)">33</text></g>
-<g class="sb-lote" data-q="2" data-n="34"><polygon points="3539.4,281.1 3633.1,279.7 3640.7,678.9 3547.0,676.7"/><text x="3590.1" y="493.1" text-anchor="middle" transform="rotate(-90 3590.1 479.1)">34</text></g>
-<g class="sb-lote" data-q="2" data-n="35"><polygon points="3633.1,279.7 3726.9,278.4 3734.5,681.0 3640.7,678.9"/><text x="3683.8" y="493.5" text-anchor="middle" transform="rotate(-90 3683.8 479.5)">35</text></g>
-<g class="sb-lote" data-q="2" data-n="36"><polygon points="3726.9,278.4 3820.6,277.1 3828.2,683.1 3734.5,681.0"/><text x="3777.5" y="493.9" text-anchor="middle" transform="rotate(-90 3777.5 479.9)">36</text></g>
-<g class="sb-lote" data-q="2" data-n="37"><polygon points="3820.6,277.1 3914.3,275.8 3922.0,685.2 3828.2,683.1"/><text x="3871.3" y="494.3" text-anchor="middle" transform="rotate(-90 3871.3 480.3)">37</text></g>
-<g class="sb-lote" data-q="2" data-n="38"><polygon points="3914.3,275.8 4008.0,274.4 4015.7,687.3 3922.0,685.2"/><text x="3965.0" y="494.7" text-anchor="middle" transform="rotate(-90 3965.0 480.7)">38</text></g>
-<g class="sb-lote" data-q="2" data-n="39"><polygon points="4008.0,274.4 4101.7,273.1 4109.5,689.4 4015.7,687.3"/><text x="4058.7" y="495.1" text-anchor="middle" transform="rotate(-90 4058.7 481.1)">39</text></g>
-<g class="sb-lote" data-q="2" data-n="40"><polygon points="4101.7,273.1 4195.4,271.8 4203.2,691.5 4109.5,689.4"/><text x="4152.5" y="495.5" text-anchor="middle" transform="rotate(-90 4152.5 481.5)">40</text></g>
-<g class="sb-lote" data-q="2" data-n="41"><polygon points="4195.4,271.8 4289.1,270.5 4297.0,693.7 4203.2,691.5"/><text x="4246.2" y="495.9" text-anchor="middle" transform="rotate(-90 4246.2 481.9)">41</text></g>
-<g class="sb-lote" data-q="2" data-n="42"><polygon points="4289.1,270.5 4382.8,269.1 4390.7,695.8 4297.0,693.7"/><text x="4339.9" y="496.3" text-anchor="middle" transform="rotate(-90 4339.9 482.3)">42</text></g>
-<g class="sb-lote" data-q="2" data-n="43"><polygon points="4382.8,269.1 4476.5,267.8 4484.5,697.9 4390.7,695.8"/><text x="4433.6" y="496.7" text-anchor="middle" transform="rotate(-90 4433.6 482.7)">43</text></g>
-<g class="sb-lote" data-q="2" data-n="44"><polygon points="4476.5,267.8 4570.2,266.5 4578.2,700.0 4484.5,697.9"/><text x="4527.4" y="497.0" text-anchor="middle" transform="rotate(-90 4527.4 483.0)">44</text></g>
-<g class="sb-lote" data-q="1" data-n="5"><polygon points="793.9,708.7 887.6,710.8 893.8,1068.5 800.1,1069.9"/><text x="843.9" y="903.5" text-anchor="middle" transform="rotate(-90 843.9 889.5)">5</text></g>
-<g class="sb-lote" data-q="1" data-n="6"><polygon points="887.6,710.8 981.4,712.9 987.6,1067.2 893.8,1068.5"/><text x="937.6" y="903.8" text-anchor="middle" transform="rotate(-90 937.6 889.8)">6</text></g>
-<g class="sb-lote" data-q="1" data-n="7"><polygon points="981.4,712.9 1075.2,715.0 1081.4,1065.8 987.6,1067.2"/><text x="1031.4" y="904.2" text-anchor="middle" transform="rotate(-90 1031.4 890.2)">7</text></g>
-<g class="sb-lote" data-q="1" data-n="8"><polygon points="1075.2,715.0 1169.0,717.1 1175.2,1064.5 1081.4,1065.8"/><text x="1125.2" y="904.6" text-anchor="middle" transform="rotate(-90 1125.2 890.6)">8</text></g>
-<g class="sb-lote" data-q="1" data-n="9"><polygon points="1169.0,717.1 1262.8,719.2 1269.0,1063.1 1175.2,1064.5"/><text x="1219.0" y="905.0" text-anchor="middle" transform="rotate(-90 1219.0 891.0)">9</text></g>
-<g class="sb-lote" data-q="1" data-n="10"><polygon points="1262.8,719.2 1356.6,721.3 1362.7,1061.8 1269.0,1063.1"/><text x="1312.8" y="905.4" text-anchor="middle" transform="rotate(-90 1312.8 891.4)">10</text></g>
-<g class="sb-lote" data-q="1" data-n="11"><polygon points="1356.6,721.3 1450.3,723.4 1456.5,1060.5 1362.7,1061.8"/><text x="1406.5" y="905.8" text-anchor="middle" transform="rotate(-90 1406.5 891.8)">11</text></g>
-<g class="sb-lote" data-q="1" data-n="12"><polygon points="1450.3,723.4 1544.1,725.5 1550.3,1059.1 1456.5,1060.5"/><text x="1500.3" y="906.1" text-anchor="middle" transform="rotate(-90 1500.3 892.1)">12</text></g>
-<g class="sb-lote" data-q="1" data-n="13"><polygon points="1544.1,725.5 1637.9,727.7 1644.1,1057.8 1550.3,1059.1"/><text x="1594.1" y="906.5" text-anchor="middle" transform="rotate(-90 1594.1 892.5)">13</text></g>
-<g class="sb-lote" data-q="1" data-n="14"><polygon points="1637.9,727.7 1731.7,729.8 1737.8,1056.4 1644.1,1057.8"/><text x="1687.9" y="906.9" text-anchor="middle" transform="rotate(-90 1687.9 892.9)">14</text></g>
-<g class="sb-lote" data-q="1" data-n="15"><polygon points="1731.7,729.8 1825.5,731.9 1831.6,1055.1 1737.8,1056.4"/><text x="1781.6" y="907.3" text-anchor="middle" transform="rotate(-90 1781.6 893.3)">15</text></g>
-<g class="sb-lote" data-q="1" data-n="16"><polygon points="1825.5,731.9 1919.2,734.0 1925.4,1053.7 1831.6,1055.1"/><text x="1875.4" y="907.7" text-anchor="middle" transform="rotate(-90 1875.4 893.7)">16</text></g>
-<g class="sb-lote" data-q="1" data-n="17"><polygon points="1919.2,734.0 2013.0,736.1 2019.2,1052.4 1925.4,1053.7"/><text x="1969.2" y="908.1" text-anchor="middle" transform="rotate(-90 1969.2 894.1)">17</text></g>
-<g class="sb-lote" data-q="1" data-n="18"><polygon points="2013.0,736.1 2106.8,738.2 2112.9,1051.1 2019.2,1052.4"/><text x="2063.0" y="908.4" text-anchor="middle" transform="rotate(-90 2063.0 894.4)">18</text></g>
-<g class="sb-lote" data-q="1" data-n="19"><polygon points="2106.8,738.2 2200.6,740.3 2206.7,1049.7 2112.9,1051.1"/><text x="2156.8" y="908.8" text-anchor="middle" transform="rotate(-90 2156.8 894.8)">19</text></g>
-<g class="sb-lote" data-q="1" data-n="20"><polygon points="2200.6,740.3 2294.4,742.4 2300.5,1048.4 2206.7,1049.7"/><text x="2250.5" y="909.2" text-anchor="middle" transform="rotate(-90 2250.5 895.2)">20</text></g>
-<g class="sb-lote" data-q="1" data-n="21"><polygon points="2294.4,742.4 2389.0,744.6 2393.5,1047.0 2300.5,1048.4"/><text x="2344.3" y="909.6" text-anchor="middle" transform="rotate(-90 2344.3 895.6)">21</text></g>
-<g class="sb-lote" data-q="1" data-n="22"><polygon points="2389.0,744.6 2502.2,747.1 2505.3,1045.4 2393.5,1047.0"/><text x="2447.5" y="910.0" text-anchor="middle" transform="rotate(-90 2447.5 896.0)">22</text></g>
-<g class="sb-lote" data-q="1" data-n="23"><polygon points="2502.2,747.1 2614.4,749.6 2617.8,1043.8 2505.3,1045.4"/><text x="2559.9" y="910.5" text-anchor="middle" transform="rotate(-90 2559.9 896.5)">23</text></g>
-<g class="sb-lote" data-q="1" data-n="24"><polygon points="2614.4,749.6 2726.7,752.2 2730.3,1042.2 2617.8,1043.8"/><text x="2672.3" y="910.9" text-anchor="middle" transform="rotate(-90 2672.3 896.9)">24</text></g>
-<g class="sb-lote" data-q="1" data-n="25"><polygon points="2726.7,752.2 2838.9,754.7 2842.9,1040.6 2730.3,1042.2"/><text x="2784.7" y="911.4" text-anchor="middle" transform="rotate(-90 2784.7 897.4)">25</text></g>
-<g class="sb-lote" data-q="1" data-n="26"><polygon points="2838.9,754.7 2951.2,757.2 2955.4,1039.0 2842.9,1040.6"/><text x="2897.1" y="911.9" text-anchor="middle" transform="rotate(-90 2897.1 897.9)">26</text></g>
-<g class="sb-lote" data-q="1" data-n="27"><polygon points="2951.2,757.2 3063.4,759.7 3068.0,1037.4 2955.4,1039.0"/><text x="3009.5" y="912.3" text-anchor="middle" transform="rotate(-90 3009.5 898.3)">27</text></g>
-<g class="sb-lote" data-q="1" data-n="28"><polygon points="3063.4,759.7 3175.7,762.3 3180.5,1035.8 3068.0,1037.4"/><text x="3121.9" y="912.8" text-anchor="middle" transform="rotate(-90 3121.9 898.8)">28</text></g>
-<g class="sb-lote" data-q="1" data-n="29"><polygon points="3175.7,762.3 3288.0,764.8 3293.1,1034.1 3180.5,1035.8"/><text x="3234.3" y="913.2" text-anchor="middle" transform="rotate(-90 3234.3 899.2)">29</text></g>
-<g class="sb-lote" data-q="1" data-n="30"><polygon points="3288.0,764.8 3400.1,767.3 3405.7,1032.5 3293.1,1034.1"/><text x="3346.7" y="913.7" text-anchor="middle" transform="rotate(-90 3346.7 899.7)">30</text></g>
-<g class="sb-lote" data-q="1" data-n="31"><polygon points="3400.1,767.3 3540.9,770.5 3546.3,1030.5 3405.7,1032.5"/><text x="3473.2" y="914.2" text-anchor="middle" transform="rotate(-90 3473.2 900.2)">31</text></g>
-<g class="sb-lote" data-q="1" data-n="32"><polygon points="3540.9,770.5 3681.8,773.6 3686.7,1028.5 3546.3,1030.5"/><text x="3613.9" y="914.8" text-anchor="middle" transform="rotate(-90 3613.9 900.8)">32</text></g>
-<g class="sb-lote" data-q="1" data-n="33"><polygon points="3681.8,773.6 3822.7,776.8 3827.1,1026.5 3686.7,1028.5"/><text x="3754.6" y="915.4" text-anchor="middle" transform="rotate(-90 3754.6 901.4)">33</text></g>
-<g class="sb-lote" data-q="1" data-n="34"><polygon points="3822.7,776.8 3963.6,780.0 3967.5,1024.5 3827.1,1026.5"/><text x="3895.2" y="915.9" text-anchor="middle" transform="rotate(-90 3895.2 901.9)">34</text></g>
-<g class="sb-lote" data-q="1" data-n="35"><polygon points="3963.6,780.0 4104.6,783.2 4107.9,1022.5 3967.5,1024.5"/><text x="4035.9" y="916.5" text-anchor="middle" transform="rotate(-90 4035.9 902.5)">35</text></g>
-<g class="sb-lote" data-q="1" data-n="36"><polygon points="4104.6,783.2 4245.5,786.3 4248.3,1020.5 4107.9,1022.5"/><text x="4176.6" y="917.1" text-anchor="middle" transform="rotate(-90 4176.6 903.1)">36</text></g>
-<g class="sb-lote" data-q="1" data-n="37"><polygon points="4245.5,786.3 4386.4,789.5 4388.8,1018.4 4248.3,1020.5"/><text x="4317.2" y="917.7" text-anchor="middle" transform="rotate(-90 4317.2 903.7)">37</text></g>
-<g class="sb-lote" data-q="1" data-n="38"><polygon points="4386.4,789.5 4527.3,792.7 4529.2,1016.4 4388.8,1018.4"/><text x="4457.9" y="918.3" text-anchor="middle" transform="rotate(-90 4457.9 904.3)">38</text></g>
-<g class="sb-lote" data-q="1" data-n="39"><polygon points="4527.3,792.7 4668.2,795.8 4669.6,1014.4 4529.2,1016.4"/><text x="4598.6" y="918.8" text-anchor="middle" transform="rotate(-90 4598.6 904.8)">39</text></g>
-<g class="sb-lote" data-q="2" data-n="1"><polygon points="368.3,325.9 728.1,320.8 730.4,425.0 384.2,429.9"/><text x="552.8" y="389.4" text-anchor="middle">1</text></g>
-<g class="sb-lote" data-q="2" data-n="2"><polygon points="384.2,429.9 730.4,425.0 732.6,523.0 399.0,527.7"/><text x="561.5" y="490.4" text-anchor="middle">2</text></g>
-<g class="sb-lote" data-q="2" data-n="3"><polygon points="399.0,527.7 732.6,523.0 734.5,613.3 411.0,606.0"/><text x="569.3" y="581.5" text-anchor="middle">3</text></g>
-<g class="sb-lote" data-q="1" data-n="4"><polygon points="429.0,700.5 793.9,708.7 795.5,803.1 448.0,808.0"/><text x="616.6" y="769.1" text-anchor="middle">4</text></g>
-<g class="sb-lote" data-q="1" data-n="3"><polygon points="448.0,808.0 795.5,803.1 797.0,892.0 463.7,896.8"/><text x="626.1" y="864.0" text-anchor="middle">3</text></g>
-<g class="sb-lote" data-q="1" data-n="2"><polygon points="463.7,896.8 797.0,892.0 798.6,984.0 479.9,988.6"/><text x="634.8" y="954.4" text-anchor="middle">2</text></g>
-<g class="sb-lote" data-q="1" data-n="1"><polygon points="479.9,988.6 798.6,984.0 800.1,1069.9 495.0,1074.2"/><text x="643.4" y="1043.2" text-anchor="middle">1</text></g>
-<g class="sb-lote" data-q="2" data-n="49"><polygon points="4570.2,266.5 4912.0,261.7 4912.0,336.7 4571.6,341.5"/><text x="4741.5" y="315.6" text-anchor="middle">49</text></g>
-<g class="sb-lote" data-q="2" data-n="48"><polygon points="4571.6,341.5 4912.0,336.7 4912.0,427.7 4573.3,432.5"/><text x="4742.2" y="398.6" text-anchor="middle">48</text></g>
-<g class="sb-lote" data-q="2" data-n="47"><polygon points="4573.3,432.5 4912.0,427.7 4912.0,522.7 4575.0,527.5"/><text x="4743.1" y="491.6" text-anchor="middle">47</text></g>
-<g class="sb-lote" data-q="2" data-n="46"><polygon points="4575.0,527.5 4912.0,522.7 4912.0,617.7 4576.8,622.4"/><text x="4744.0" y="586.6" text-anchor="middle">46</text></g>
-<g class="sb-lote" data-q="2" data-n="45"><polygon points="4576.8,622.4 4912.0,617.7 4912.0,707.5 4578.2,700.0"/><text x="4744.8" y="675.9" text-anchor="middle">45</text></g>
-<g class="sb-lote" data-q="1" data-n="40"><polygon points="4668.2,795.8 4912.0,801.3 4912.0,907.4 4668.9,910.9"/><text x="4790.3" y="867.9" text-anchor="middle">40</text></g>
-<g class="sb-lote" data-q="1" data-n="41"><polygon points="4668.9,910.9 4912.0,907.4 4912.0,1010.9 4669.6,1014.4"/><text x="4790.6" y="974.9" text-anchor="middle">41</text></g>
-<g class="sb-lote" data-q="3" data-n="7"><polygon points="5010.0,355.0 5237.0,355.0 5237.0,448.0 5010.0,448.0"/><text x="5123.5" y="415.5" text-anchor="middle">7</text></g>
-<g class="sb-lote" data-q="3" data-n="6"><polygon points="5010.0,448.0 5237.0,448.0 5237.0,542.0 5010.0,542.0"/><text x="5123.5" y="509.0" text-anchor="middle">6</text></g>
-<g class="sb-lote" data-q="3" data-n="5"><polygon points="5010.0,542.0 5237.0,542.0 5237.0,636.0 5010.0,636.0"/><text x="5123.5" y="603.0" text-anchor="middle">5</text></g>
-<g class="sb-lote" data-q="3" data-n="4"><polygon points="5010.0,636.0 5237.0,636.0 5237.0,732.0 5010.0,732.0"/><text x="5123.5" y="698.0" text-anchor="middle">4</text></g>
-<g class="sb-lote" data-q="3" data-n="3"><polygon points="5010.0,732.0 5237.0,732.0 5237.0,823.0 5010.0,823.0"/><text x="5123.5" y="791.5" text-anchor="middle">3</text></g>
-<g class="sb-lote" data-q="3" data-n="2"><polygon points="5010.0,823.0 5237.0,823.0 5237.0,918.0 5010.0,918.0"/><text x="5123.5" y="884.5" text-anchor="middle">2</text></g>
-<g class="sb-lote" data-q="3" data-n="1"><polygon points="5010.0,918.0 5237.0,918.0 5237.0,1013.0 5010.0,1013.0"/><text x="5123.5" y="979.5" text-anchor="middle">1</text></g>
-<g class="sb-lote" data-q="4" data-n="1"><polygon points="5237.0,446.0 5714.0,446.0 5714.0,541.0 5237.0,541.0"/><text x="5475.5" y="507.5" text-anchor="middle">1</text></g>
-<g class="sb-lote" data-q="4" data-n="2"><polygon points="5237.0,541.0 5714.0,541.0 5714.0,633.0 5237.0,633.0"/><text x="5475.5" y="601.0" text-anchor="middle">2</text></g>
-<g class="sb-lote" data-q="4" data-n="3"><polygon points="5237.0,633.0 5714.0,633.0 5714.0,727.0 5237.0,727.0"/><text x="5475.5" y="694.0" text-anchor="middle">3</text></g>
-<g class="sb-lote" data-q="4" data-n="4"><polygon points="5237.0,727.0 5714.0,727.0 5714.0,822.0 5237.0,822.0"/><text x="5475.5" y="788.5" text-anchor="middle">4</text></g>
-<g class="sb-lote" data-q="4" data-n="5"><polygon points="5237.0,822.0 5714.0,822.0 5714.0,916.0 5237.0,916.0"/><text x="5475.5" y="883.0" text-anchor="middle">5</text></g>
-<g class="sb-lote" data-q="4" data-n="6"><polygon points="5237.0,916.0 5714.0,916.0 5714.0,1009.0 5237.0,1009.0"/><text x="5475.5" y="976.5" text-anchor="middle">6</text></g>
-<text x="1650" y="693.9482499999999" font-size="36" fill="#C9A84C" fill-opacity="1" text-anchor="middle" font-weight="700" letter-spacing="4" style="pointer-events:none">RUA MALBEC</text>
-<text x="3400" y="733.367" font-size="36" fill="#C9A84C" fill-opacity="1" text-anchor="middle" font-weight="700" letter-spacing="4" style="pointer-events:none">RUA MALBEC</text>
-<text x="4974.0" y="640" font-size="34" fill="#C9A84C" fill-opacity="1" text-anchor="middle" font-weight="700" letter-spacing="4" style="pointer-events:none" transform="rotate(-90 4974.0 640)">RUA KAIAK</text>
-<text x="5480" y="405" font-size="34" fill="#C9A84C" fill-opacity="1" text-anchor="middle" font-weight="700" letter-spacing="4" style="pointer-events:none">ACESSO IGARAPÉ →</text>
-<text x="6070" y="560" font-size="38" fill="#60a5fa" fill-opacity="1" text-anchor="middle" font-weight="700" letter-spacing="4" style="pointer-events:none" transform="rotate(-18 6070 560)">IGARAPÉ</text>
-<text x="600" y="545" font-size="150" font-weight="800" fill="#ffffff" fill-opacity="0.13" text-anchor="middle" style="pointer-events:none">Q2</text>
-<text x="2450" y="540" font-size="150" font-weight="800" fill="#ffffff" fill-opacity="0.13" text-anchor="middle" style="pointer-events:none">Q2</text>
-<text x="4400" y="535" font-size="150" font-weight="800" fill="#ffffff" fill-opacity="0.13" text-anchor="middle" style="pointer-events:none">Q2</text>
-<text x="720" y="955" font-size="150" font-weight="800" fill="#ffffff" fill-opacity="0.13" text-anchor="middle" style="pointer-events:none">Q1</text>
-<text x="2430" y="960" font-size="150" font-weight="800" fill="#ffffff" fill-opacity="0.13" text-anchor="middle" style="pointer-events:none">Q1</text>
-<text x="4470" y="1005" font-size="150" font-weight="800" fill="#ffffff" fill-opacity="0.13" text-anchor="middle" style="pointer-events:none">Q1</text>
-<text x="5125" y="745" font-size="150" font-weight="800" fill="#ffffff" fill-opacity="0.13" text-anchor="middle" style="pointer-events:none">Q3</text>
-<text x="5470" y="785" font-size="150" font-weight="800" fill="#ffffff" fill-opacity="0.13" text-anchor="middle" style="pointer-events:none">Q4</text>
-</svg>
+    <div class="mapa-wrap"><div id="mapa-scroll">
+      <div id="mapa-vis" style="width:100%">
+        <div style="padding:40px;color:#666;text-align:center;font-size:13px">Carregando mapa...</div>
+      </div>
+    </div></div>
+    <p style="text-align:center;font-size:11px;color:var(--text3);margin-top:8px" class="mapa-hint-mob">↔ Arraste para os lados para ver o mapa inteiro</p>
+    <div class="mapa-legenda" id="mapa-legenda">
+      <div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#3b82f6;box-shadow:0 0 6px rgba(59,130,246,0.6)"></div>Disponível</div>
+      <div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#eab308;box-shadow:0 0 6px rgba(234,179,8,0.6)"></div>Reservado</div>
+      <div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#ef4444;box-shadow:0 0 6px rgba(239,68,68,0.6)"></div>Vendido</div>
     </div>
-    <p class="sb-hint">↔ Arraste para os lados para ver o mapa inteiro</p>
-    <div id="sb-card"></div>
-    <div class="sb-lista" id="sb-lista"></div>
-    <p class="sb-upd" id="sb-upd"></p>
   </div>
 </section>
 <script>
 (function(){
-  // Faixas de preço (iguais à tabela acima)
-  var FAIXAS={35:{nome:'R$ 35.000',cor:'#4f7cff',ent:'R$ 3.000,00',parc:'64x de R$ 500,00',vista:'R$ 20.000,00'},
-              30:{nome:'R$ 30.000',cor:'#f5c518',ent:'R$ 2.000,00',parc:'75x de R$ 400,00',vista:'R$ 15.000,00'},
-              25:{nome:'R$ 25.000',cor:'#34c759',ent:'R$ 2.000,00',parc:'65x de R$ 353,84',vista:'R$ 12.000,00'},
-              23:{nome:'R$ 23.000',cor:'#b07cf0',ent:'R$ 1.000,00',parc:'66x de R$ 303,00',vista:'R$ 12.000,00'},
-              20:{nome:'R$ 20.000',cor:'#ff8a3d',ent:'R$ 1.000,00',parc:'54x de R$ 351,85',vista:'R$ 10.000,00'}};
-  // [área m², faixa] por "quadra-lote"
-  var LOTES={"2-4":[305.56,30],"2-5":[309.37,30],"2-6":[313.18,30],"2-7":[316.98,30],"2-8":[320.79,30],"2-9":[324.6,30],"2-10":[328.4,30],"2-11":[332.21,30],"2-12":[336.02,30],"2-13":[339.83,30],"2-14":[343.63,30],"2-15":[347.44,30],"2-16":[351.25,30],"2-17":[355.06,30],"2-18":[358.86,30],"2-19":[362.67,25],"2-20":[366.48,25],"2-21":[370.29,25],"2-22":[374.09,25],"2-23":[377.9,25],"2-24":[381.71,25],"2-25":[385.52,25],"2-26":[389.32,25],"2-27":[393.13,25],"2-28":[396.94,25],"2-29":[400.75,25],"2-30":[404.55,25],"2-31":[408.36,20],"2-32":[412.17,20],"2-33":[415.98,20],"2-34":[419.78,20],"2-35":[423.59,20],"2-36":[427.4,20],"2-37":[431.21,20],"2-38":[435.01,20],"2-39":[438.82,20],"2-40":[442.63,20],"2-41":[446.44,20],"2-42":[450.24,20],"2-43":[454.05,20],"2-44":[417.86,20],"1-5":[385.75,30],"1-6":[382.08,30],"1-7":[378.42,30],"1-8":[374.75,30],"1-9":[371.08,30],"1-10":[367.42,30],"1-11":[363.75,30],"1-12":[360.08,30],"1-13":[356.42,30],"1-14":[352.75,30],"1-15":[349.08,30],"1-16":[345.42,30],"1-17":[341.75,30],"1-18":[338.08,30],"1-19":[334.42,30],"1-20":[330.75,30],"1-21":[327.08,30],"1-22":[387.66,30],"1-23":[382.38,30],"1-24":[377.1,30],"1-25":[371.82,30],"1-26":[366.54,23],"1-27":[361.26,23],"1-28":[355.98,23],"1-29":[350.7,23],"1-30":[345.43,23],"1-31":[424.35,23],"1-32":[416.1,23],"1-33":[407.85,23],"1-34":[399.6,23],"1-35":[391.35,23],"1-36":[383.1,23],"1-37":[374.85,23],"1-38":[366.6,23],"1-39":[null,23],"2-1":[380.47,35],"2-2":[368.87,35],"2-3":[null,35],"1-4":[390.16,35],"1-3":[347.44,35],"1-2":[null,35],"1-1":[317.88,35],"2-49":[264.72,20],"2-48":[356.01,20],"2-47":[355.14,20],"2-46":[354.27,20],"2-45":[328.17,20],"1-40":[null,20],"1-41":[null,20],"3-7":[250.0,35],"3-6":[250.0,35],"3-5":[250.0,35],"3-4":[250.0,35],"3-3":[250.0,35],"3-2":[250.0,35],"3-1":[250.0,35],"4-1":[515.05,null],"4-2":[511.51,null],"4-3":[507.97,null],"4-4":[504.43,null],"4-5":[500.89,null],"4-6":[497.35,null]};
-  // Reserva: usado só se o sistema não responder (mapa de 18/11/2026)
-  var DISP_PADRAO={"2":[12,18,31,32,33,34,35,37],"1":[7,8,10,11,12,13,14,15,16,17,18,23,24,25,35]};
-  var SUPA='https://uftxcwcryqpkfdfxzlno.supabase.co', KEY='sb_publishable_8Nj_F2sAuA871CEwIam75Q_2J1wuNuH';
-  var WPP='5593992332012';
-  var status={}; // "q-n" -> 'disponivel' | 'reservado' | 'indisponivel'
-  var h=[300,420,560,720], z=0;
-  window.sbZoom=function(d){z=Math.max(0,Math.min(h.length-1,z+d));document.getElementById('sb-svg').style.height=(window.innerWidth<640?h[z]*0.8:h[z])+'px';};
+var SUPABASE_URL='https://uftxcwcryqpkfdfxzlno.supabase.co';
+var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmdHhjd2NyeXFwa2ZkZnh6bG5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NzU2NjcsImV4cCI6MjA5NDI1MTY2N30.Jrxm0Clp5P2KamDKsDSmwB5GLsuP2rbySeWuHEIuqyI';
+// Quando o São Braz for cadastrado no Rumo ao Milhão, coloque aqui o ID dele (opcional: sem ID, a página procura pelo nome "SÃO BRAZ").
+var SAOBRAZ_EMP_ID='';
+// Mapa recortado + posição das bolinhas, usados enquanto o sistema não tiver imagem/bolinhas próprias (situação de 18/11/2026)
+var MAPA_PADRAO={mapaImagemUrl:'/imagens/sao-braz-mapa-lotes.jpg',mapaPontos:[{"quadra":"1","lote":"1","xPercent":8.061,"yPercent":90.961,"status":"indisponivel"},{"quadra":"1","lote":"2","xPercent":7.992,"yPercent":81.194,"status":"indisponivel"},{"quadra":"1","lote":"3","xPercent":7.921,"yPercent":71.256,"status":"indisponivel"},{"quadra":"1","lote":"4","xPercent":7.846,"yPercent":61.052,"status":"indisponivel"},{"quadra":"1","lote":"5","xPercent":9.738,"yPercent":61.543,"status":"indisponivel"},{"quadra":"1","lote":"6","xPercent":11.336,"yPercent":61.722,"status":"indisponivel"},{"quadra":"1","lote":"7","xPercent":12.933,"yPercent":61.901,"status":"disponivel"},{"quadra":"1","lote":"8","xPercent":14.531,"yPercent":62.08,"status":"disponivel"},{"quadra":"1","lote":"9","xPercent":16.129,"yPercent":62.258,"status":"indisponivel"},{"quadra":"1","lote":"10","xPercent":17.726,"yPercent":62.437,"status":"disponivel"},{"quadra":"1","lote":"11","xPercent":19.324,"yPercent":62.616,"status":"disponivel"},{"quadra":"1","lote":"12","xPercent":20.921,"yPercent":62.794,"status":"disponivel"},{"quadra":"1","lote":"13","xPercent":22.519,"yPercent":62.973,"status":"disponivel"},{"quadra":"1","lote":"14","xPercent":24.117,"yPercent":63.152,"status":"disponivel"},{"quadra":"1","lote":"15","xPercent":25.714,"yPercent":63.331,"status":"disponivel"},{"quadra":"1","lote":"16","xPercent":27.312,"yPercent":63.509,"status":"disponivel"},{"quadra":"1","lote":"17","xPercent":28.91,"yPercent":63.688,"status":"disponivel"},{"quadra":"1","lote":"18","xPercent":30.507,"yPercent":63.867,"status":"disponivel"},{"quadra":"1","lote":"19","xPercent":32.105,"yPercent":64.046,"status":"indisponivel"},{"quadra":"1","lote":"20","xPercent":33.703,"yPercent":64.224,"status":"indisponivel"},{"quadra":"1","lote":"21","xPercent":35.306,"yPercent":64.404,"status":"indisponivel"},{"quadra":"1","lote":"22","xPercent":37.072,"yPercent":64.603,"status":"indisponivel"},{"quadra":"1","lote":"23","xPercent":38.991,"yPercent":64.817,"status":"disponivel"},{"quadra":"1","lote":"24","xPercent":40.904,"yPercent":65.031,"status":"disponivel"},{"quadra":"1","lote":"25","xPercent":42.817,"yPercent":65.245,"status":"disponivel"},{"quadra":"1","lote":"26","xPercent":44.73,"yPercent":65.459,"status":"indisponivel"},{"quadra":"1","lote":"27","xPercent":46.643,"yPercent":65.673,"status":"indisponivel"},{"quadra":"1","lote":"28","xPercent":48.556,"yPercent":65.887,"status":"indisponivel"},{"quadra":"1","lote":"29","xPercent":50.469,"yPercent":66.101,"status":"indisponivel"},{"quadra":"1","lote":"30","xPercent":52.381,"yPercent":66.314,"status":"indisponivel"},{"quadra":"1","lote":"31","xPercent":54.536,"yPercent":66.555,"status":"indisponivel"},{"quadra":"1","lote":"32","xPercent":56.935,"yPercent":66.824,"status":"indisponivel"},{"quadra":"1","lote":"33","xPercent":59.334,"yPercent":67.093,"status":"indisponivel"},{"quadra":"1","lote":"34","xPercent":61.734,"yPercent":67.361,"status":"indisponivel"},{"quadra":"1","lote":"35","xPercent":64.133,"yPercent":67.63,"status":"disponivel"},{"quadra":"1","lote":"36","xPercent":66.532,"yPercent":67.899,"status":"indisponivel"},{"quadra":"1","lote":"37","xPercent":68.932,"yPercent":68.167,"status":"indisponivel"},{"quadra":"1","lote":"38","xPercent":71.331,"yPercent":68.436,"status":"indisponivel"},{"quadra":"1","lote":"39","xPercent":73.731,"yPercent":68.705,"status":"indisponivel"},{"quadra":"1","lote":"40","xPercent":78.334,"yPercent":71.888,"status":"indisponivel"},{"quadra":"1","lote":"41","xPercent":78.336,"yPercent":83.494,"status":"indisponivel"},{"quadra":"2","lote":"1","xPercent":6.742,"yPercent":19.1,"status":"indisponivel"},{"quadra":"2","lote":"2","xPercent":6.819,"yPercent":30.205,"status":"indisponivel"},{"quadra":"2","lote":"3","xPercent":6.889,"yPercent":40.431,"status":"indisponivel"},{"quadra":"2","lote":"4","xPercent":8.697,"yPercent":41.01,"status":"indisponivel"},{"quadra":"2","lote":"5","xPercent":10.294,"yPercent":41.189,"status":"indisponivel"},{"quadra":"2","lote":"6","xPercent":11.891,"yPercent":41.369,"status":"indisponivel"},{"quadra":"2","lote":"7","xPercent":13.488,"yPercent":41.548,"status":"indisponivel"},{"quadra":"2","lote":"8","xPercent":15.085,"yPercent":41.728,"status":"indisponivel"},{"quadra":"2","lote":"9","xPercent":16.682,"yPercent":41.907,"status":"indisponivel"},{"quadra":"2","lote":"10","xPercent":18.279,"yPercent":42.086,"status":"indisponivel"},{"quadra":"2","lote":"11","xPercent":19.876,"yPercent":42.266,"status":"indisponivel"},{"quadra":"2","lote":"12","xPercent":21.473,"yPercent":42.445,"status":"disponivel"},{"quadra":"2","lote":"13","xPercent":23.07,"yPercent":42.625,"status":"indisponivel"},{"quadra":"2","lote":"14","xPercent":24.667,"yPercent":42.804,"status":"indisponivel"},{"quadra":"2","lote":"15","xPercent":26.264,"yPercent":42.983,"status":"indisponivel"},{"quadra":"2","lote":"16","xPercent":27.861,"yPercent":43.163,"status":"indisponivel"},{"quadra":"2","lote":"17","xPercent":29.458,"yPercent":43.342,"status":"indisponivel"},{"quadra":"2","lote":"18","xPercent":31.055,"yPercent":43.522,"status":"disponivel"},{"quadra":"2","lote":"19","xPercent":32.652,"yPercent":43.701,"status":"indisponivel"},{"quadra":"2","lote":"20","xPercent":34.249,"yPercent":43.88,"status":"indisponivel"},{"quadra":"2","lote":"21","xPercent":35.846,"yPercent":44.06,"status":"indisponivel"},{"quadra":"2","lote":"22","xPercent":37.443,"yPercent":44.239,"status":"indisponivel"},{"quadra":"2","lote":"23","xPercent":39.04,"yPercent":44.419,"status":"indisponivel"},{"quadra":"2","lote":"24","xPercent":40.637,"yPercent":44.598,"status":"indisponivel"},{"quadra":"2","lote":"25","xPercent":42.234,"yPercent":44.777,"status":"indisponivel"},{"quadra":"2","lote":"26","xPercent":43.831,"yPercent":44.957,"status":"indisponivel"},{"quadra":"2","lote":"27","xPercent":45.428,"yPercent":45.136,"status":"indisponivel"},{"quadra":"2","lote":"28","xPercent":47.025,"yPercent":45.316,"status":"indisponivel"},{"quadra":"2","lote":"29","xPercent":48.622,"yPercent":45.495,"status":"indisponivel"},{"quadra":"2","lote":"30","xPercent":50.219,"yPercent":45.674,"status":"indisponivel"},{"quadra":"2","lote":"31","xPercent":51.816,"yPercent":45.854,"status":"disponivel"},{"quadra":"2","lote":"32","xPercent":53.413,"yPercent":46.033,"status":"disponivel"},{"quadra":"2","lote":"33","xPercent":55.01,"yPercent":46.213,"status":"disponivel"},{"quadra":"2","lote":"34","xPercent":56.607,"yPercent":46.392,"status":"disponivel"},{"quadra":"2","lote":"35","xPercent":58.204,"yPercent":46.572,"status":"disponivel"},{"quadra":"2","lote":"36","xPercent":59.8,"yPercent":46.751,"status":"indisponivel"},{"quadra":"2","lote":"37","xPercent":61.397,"yPercent":46.93,"status":"disponivel"},{"quadra":"2","lote":"38","xPercent":62.994,"yPercent":47.11,"status":"indisponivel"},{"quadra":"2","lote":"39","xPercent":64.591,"yPercent":47.289,"status":"indisponivel"},{"quadra":"2","lote":"40","xPercent":66.188,"yPercent":47.469,"status":"indisponivel"},{"quadra":"2","lote":"41","xPercent":67.785,"yPercent":47.648,"status":"indisponivel"},{"quadra":"2","lote":"42","xPercent":69.382,"yPercent":47.827,"status":"indisponivel"},{"quadra":"2","lote":"43","xPercent":70.979,"yPercent":48.007,"status":"indisponivel"},{"quadra":"2","lote":"44","xPercent":72.576,"yPercent":48.186,"status":"indisponivel"},{"quadra":"2","lote":"45","xPercent":78.054,"yPercent":50.81,"status":"indisponivel"},{"quadra":"2","lote":"46","xPercent":78.05,"yPercent":40.776,"status":"indisponivel"},{"quadra":"2","lote":"47","xPercent":78.044,"yPercent":30.337,"status":"indisponivel"},{"quadra":"2","lote":"48","xPercent":78.039,"yPercent":20.118,"status":"indisponivel"},{"quadra":"2","lote":"49","xPercent":78.034,"yPercent":10.994,"status":"indisponivel"},{"quadra":"3","lote":"1","xPercent":83.921,"yPercent":84.121,"status":"indisponivel"},{"quadra":"3","lote":"2","xPercent":83.921,"yPercent":73.681,"status":"indisponivel"},{"quadra":"3","lote":"3","xPercent":83.921,"yPercent":63.462,"status":"indisponivel"},{"quadra":"3","lote":"4","xPercent":83.921,"yPercent":53.187,"status":"indisponivel"},{"quadra":"3","lote":"5","xPercent":83.921,"yPercent":42.747,"status":"indisponivel"},{"quadra":"3","lote":"6","xPercent":83.921,"yPercent":32.418,"status":"indisponivel"},{"quadra":"3","lote":"7","xPercent":83.921,"yPercent":22.143,"status":"indisponivel"},{"quadra":"4","lote":"1","xPercent":91.28,"yPercent":32.253,"status":"indisponivel"},{"quadra":"4","lote":"2","xPercent":91.28,"yPercent":42.527,"status":"indisponivel"},{"quadra":"4","lote":"3","xPercent":91.28,"yPercent":52.747,"status":"indisponivel"},{"quadra":"4","lote":"4","xPercent":91.28,"yPercent":63.132,"status":"indisponivel"},{"quadra":"4","lote":"5","xPercent":91.28,"yPercent":73.516,"status":"indisponivel"},{"quadra":"4","lote":"6","xPercent":91.28,"yPercent":83.791,"status":"indisponivel"}],lotesInfo:{}};
 
-  function br(v){return v==null?'—':v.toFixed(2).replace('.',',');}
-  function aplicar(origem){
-    var nd=0,nv=0,grupos={};
-    document.querySelectorAll('#sb-svg .sb-lote').forEach(function(g){
-      var k=g.getAttribute('data-q')+'-'+g.getAttribute('data-n');
-      var st=status[k]||'indisponivel', info=LOTES[k]||[], f=FAIXAS[info[1]];
-      g.classList.remove('disp','res');
-      var poly=g.querySelector('polygon');
-      if(st==='disponivel'&&f){g.classList.add('disp');poly.style.fill=f.cor;nd++;(grupos[info[1]]=grupos[info[1]]||[]).push(k);}
-      else if(st==='reservado'){g.classList.add('res');poly.style.fill='';}
-      else{poly.style.fill='';nv++;}
-    });
-    document.getElementById('sb-n-disp').textContent=nd;
-    document.getElementById('sb-n-vend').textContent=nv;
-    var leg='';[35,30,25,23,20].forEach(function(t){leg+='<span><i style="background:'+FAIXAS[t].cor+'"></i>'+FAIXAS[t].nome+'</span>';});
-    leg+='<span><i style="background:#a16207"></i>Reservado</span><span><i style="background:#2d2d2d;border:1px solid #444"></i>Vendido</span>';
-    document.getElementById('sb-leg').innerHTML=leg;
-    var lista='';
-    [35,30,25,23,20].forEach(function(t){
-      var ks=grupos[t];if(!ks)return;
-      ks.sort(function(a,b){var A=a.split('-'),B=b.split('-');return A[0]-B[0]||A[1]-B[1];});
-      lista+='<div class="sb-grupo"><h5><i style="background:'+FAIXAS[t].cor+'"></i>'+FAIXAS[t].nome+' · '+ks.length+' lote'+(ks.length>1?'s':'')+'</h5><div class="sb-chips">'+
-        ks.map(function(k){var p=k.split('-');return '<span class="sb-chip" onclick="sbAbrir(\''+k+'\',true)">Q'+p[0]+' · L'+p[1]+'</span>';}).join('')+'</div></div>';
-    });
-    document.getElementById('sb-lista').innerHTML=lista||'<p class="sb-hint">Nenhum lote disponível no momento. Fale com o Rafael para lista de espera.</p>';
-    document.getElementById('sb-upd').textContent=origem;
-  }
-  window.sbAbrir=function(k,rolar){
-    var info=LOTES[k]||[], f=FAIXAS[info[1]], p=k.split('-');
-    if(status[k]!=='disponivel'||!f)return;
-    document.querySelectorAll('#sb-svg .sb-lote.sel').forEach(function(e){e.classList.remove('sel');});
-    var g=document.querySelector('#sb-svg .sb-lote[data-q="'+p[0]+'"][data-n="'+p[1]+'"]');
-    if(g){g.classList.add('sel');
-      if(rolar){var sc=document.getElementById('sb-scroll'),r=g.getBoundingClientRect(),rs=sc.getBoundingClientRect();sc.scrollLeft+=r.left-rs.left-rs.width/2+r.width/2;}}
-    var msg='Olá Rafael! Tenho interesse no São Braz — Quadra '+p[0]+', Lote '+p[1]+' ('+f.nome+').';
-    var c=document.getElementById('sb-card');
-    c.innerHTML='<h4>Quadra '+p[0]+' · Lote '+p[1]+'</h4><div style="font-size:12px;color:var(--gold);margin-bottom:8px">Disponível · '+br(info[0])+' m²</div>'+
-      '<div class="row"><span>Valor parcelado</span><b>'+f.nome+',00</b></div><div class="row"><span>Entrada</span><b>'+f.ent+'</b></div>'+
-      '<div class="row"><span>Parcelas</span><b>'+f.parc+'</b></div><div class="row"><span>À vista</span><b style="color:var(--gold)">'+f.vista+'</b></div>'+
-      '<a href="https://wa.me/'+WPP+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Quero este lote no WhatsApp</a>';
-    c.style.display='block';
-    if(rolar)c.scrollIntoView({behavior:'smooth',block:'nearest'});
-  };
-  document.getElementById('sb-svg').addEventListener('click',function(e){
-    var g=e.target.closest('.sb-lote');if(g)sbAbrir(g.getAttribute('data-q')+'-'+g.getAttribute('data-n'));
+function corLote(s){
+  if(s==='disponivel')return'#3b82f6';
+  if(s==='reservado'||s==='pre-reserva')return'#eab308';
+  return'#ef4444';
+}
+var _cache=null;
+function aplicarDadosSaoBraz(data){
+  if(!data)return;
+  _cache=data;
+  var pontos=data.mapaPontos||[];
+  var lotesInfo=data.lotesInfo||{};
+  var total=pontos.length||(data.totalLotes!=null?data.totalLotes:103);
+  var disp=0,res=0;
+  pontos.forEach(function(p){
+    var inf=lotesInfo[p.key||(p.quadra+'-'+p.lote)]||{};
+    var st=inf.status||p.status||'disponivel';
+    if(st==='disponivel')disp++;else if(st==='reservado'||st==='pre-reserva')res++;
   });
-  // arrastar para rolar no computador
-  (function(){var sc=document.getElementById('sb-scroll'),x0=null,s0=0,mov=false;
-    sc.addEventListener('mousedown',function(e){x0=e.pageX;s0=sc.scrollLeft;mov=false;});
-    window.addEventListener('mousemove',function(e){if(x0===null)return;var dx=e.pageX-x0;if(Math.abs(dx)>4)mov=true;sc.scrollLeft=s0-dx;});
-    window.addEventListener('mouseup',function(){x0=null;});
-    sc.addEventListener('click',function(e){if(mov){e.stopPropagation();mov=false;}},true);})();
-
-  function padrao(){status={};Object.keys(DISP_PADRAO).forEach(function(q){DISP_PADRAO[q].forEach(function(n){status[q+'-'+n]='disponivel';});});
-    aplicar('Disponibilidade conforme mapa de 18/11/2026. Confirme com o Rafael.');}
-  function norm(s){return String(s||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();}
-  function aoVivo(){
-    fetch(SUPA+'/rest/v1/empreendimentos?select=id,nome:data->>nome,lotesInfo:data->lotesInfo,created_at&data->>nome=ilike.*bra*',
-      {headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
-      .then(function(r){if(!r.ok)throw 0;return r.json();})
-      .then(function(rows){
-        rows=(rows||[]).filter(function(r){var n=norm(r.nome);return n.indexOf('SAO BRA')===0;});
-        if(!rows.length||!rows.some(function(r){return r.lotesInfo&&Object.keys(r.lotesInfo).length;}))return;
-        rows.sort(function(a,b){return (b.created_at||'')>(a.created_at||'')?1:-1;});
-        var li=rows.filter(function(r){return r.lotesInfo&&Object.keys(r.lotesInfo).length;})[0].lotesInfo;
-        status={};
-        Object.keys(li).forEach(function(k){var s=String((li[k]||{}).status||'').toLowerCase();
-          var kk=k.toUpperCase().replace(/^Q/,'');
-          status[kk]=(s==='disponivel')?'disponivel':(s==='reservado'||s==='pre-reserva')?'reservado':'indisponivel';});
-        aplicar('Disponibilidade atualizada em tempo real pelo sistema.');
-      }).catch(function(){});
-  }
-  padrao(); aoVivo(); setInterval(aoVivo,30000);
+  var vend=Math.max(0,total-disp-res);
+  var stt=document.getElementById('mapa-stats');if(stt)stt.style.display='grid';
+  document.getElementById('stat-disp').textContent=disp;
+  document.getElementById('stat-res').textContent=res;
+  document.getElementById('stat-vend').textContent=vend;
+  document.getElementById('stat-total').textContent=Number(total).toLocaleString('pt-BR');
+  var wrap=document.getElementById('mapa-vis');
+  var imgUrl=data.mapaImagemUrl||'';
+  if(!imgUrl||!pontos.length){wrap.innerHTML='<div style="padding:40px;color:#666;text-align:center;font-size:13px">Mapa em preparação</div>';return;}
+  var imgW=wrap.offsetWidth||320;
+  var sz=Math.max(6,Math.min(12,Math.round(imgW*0.006)));
+  var h='<div style="position:relative;width:100%"><img src="'+imgUrl+'" style="width:100%;display:block" alt="Mapa de lotes São Braz"><div style="position:absolute;inset:0">';
+  pontos.forEach(function(p){
+    var info=lotesInfo[p.quadra+'-'+p.lote]||{};
+    var cor=corLote(info.status||p.status||'disponivel');
+    h+='<div style="position:absolute;left:'+p.xPercent+'%;top:'+p.yPercent+'%;transform:translate(-50%,-50%);width:'+sz+'px;height:'+sz+'px;pointer-events:none"><div style="width:100%;height:100%;border-radius:50%;background:'+cor+';border:1.5px solid rgba(255,255,255,0.9);box-shadow:0 1px 4px rgba(0,0,0,0.4)"></div></div>';
+  });
+  h+='</div></div>';
+  wrap.innerHTML=h;
+}
+window.addEventListener('resize',function(){if(_cache)aplicarDadosSaoBraz(_cache);});
+function norm(s){return String(s||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();}
+function buscarDadosSaoBrazRealtime(){
+  var url=SAOBRAZ_EMP_ID
+    ? SUPABASE_URL+'/rest/v1/empreendimentos?id=eq.'+SAOBRAZ_EMP_ID+'&select=id,data,created_at'
+    : SUPABASE_URL+'/rest/v1/empreendimentos?select=id,data,created_at&data->>nome=ilike.*bra*';
+  fetch(url,{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}})
+    .then(function(r){return r.json();})
+    .then(function(rows){
+      rows=(rows||[]).filter(function(r){return r&&r.data&&(SAOBRAZ_EMP_ID||norm(r.data.nome).indexOf('SAO BRA')===0);});
+      if(!rows.length)return;
+      rows.sort(function(a,b){return String(b.created_at||'')>String(a.created_at||'')?1:-1;});
+      var d=rows[0].data;
+      // Se o sistema ainda não tiver imagem/bolinhas, usa o mapa recortado com os status do sistema
+      if(!d.mapaImagemUrl||!(d.mapaPontos||[]).length){
+        d={mapaImagemUrl:MAPA_PADRAO.mapaImagemUrl,mapaPontos:MAPA_PADRAO.mapaPontos.map(function(p){return {quadra:p.quadra,lote:p.lote,xPercent:p.xPercent,yPercent:p.yPercent,status:'indisponivel'};}),lotesInfo:d.lotesInfo||{},totalLotes:d.totalLotes};
+      }
+      aplicarDadosSaoBraz(d);
+      try{localStorage.setItem('mapa_cache_saobraz',JSON.stringify(d));}catch(e){}
+    }).catch(function(e){console.warn('São Braz Supabase Realtime:',e);});
+}
+var _c=null;try{_c=localStorage.getItem('mapa_cache_saobraz');}catch(e){}
+aplicarDadosSaoBraz(_c?JSON.parse(_c):MAPA_PADRAO);
+buscarDadosSaoBrazRealtime();
+setInterval(buscarDadosSaoBrazRealtime,8000);
+window.addEventListener('focus',buscarDadosSaoBrazRealtime);
+window.addEventListener('online',buscarDadosSaoBrazRealtime);
 })();
 </script>
 
