@@ -59,12 +59,17 @@
 
     /* MAPA DE LOTES */
     .mapa-wrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);margin-top:24px;background:var(--bg3)}
-    .pz{position:relative;height:420px;overflow:hidden;touch-action:none;cursor:grab;background:#141414;-webkit-user-select:none;user-select:none}
-    .pz.arrastando{cursor:grabbing}
-    .pz img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;-webkit-user-drag:none;pointer-events:none;will-change:transform}
-    .dica-pc{display:none}
-    @media(hover:hover) and (pointer:fine){.dica-cel{display:none}.dica-pc{display:inline}.pz{height:460px}}
-    .mapa-dica{font-size:11px;color:var(--text3);text-align:center;margin-top:10px;letter-spacing:.5px}
+    .mapa-abrir{position:relative;display:block;width:100%;height:240px;padding:0;border:none;background:#141414;cursor:zoom-in;overflow:hidden}
+    .mapa-abrir img{width:100%;height:100%;object-fit:cover;display:block}
+    .mapa-abrir-tag{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:rgba(0,0,0,0.85);color:#E8C96A;border:1.5px solid rgba(201,168,76,0.6);padding:10px 18px;border-radius:100px;font-family:"Inter",sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.3px}
+    .mapa-fs{position:fixed;inset:0;z-index:1000;background:#111;display:none}
+    .mapa-fs.aberto{display:block}
+    #mapa-fs-leaflet{position:absolute;inset:0;background:#111}
+    .mapa-fs-fechar{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:1001;width:46px;height:46px;border-radius:50%;background:#000;border:1.5px solid rgba(201,168,76,0.7);color:#E8C96A;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,0.6)}
+    .mapa-fs-dica{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1001;background:rgba(0,0,0,0.8);color:rgba(242,237,228,0.8);font-size:12px;padding:8px 14px;border-radius:100px;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+    .mapa-fs .leaflet-control-attribution{display:none}
+    body.fs-aberto{overflow:hidden}
+    body.fs-aberto .wpp-float,body.fs-aberto #menu-btn{display:none!important}
     .mapa-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
     .mapa-stat{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
     .mapa-stat-num{font-family:"Cormorant Garamond",serif;font-size:28px;font-weight:700;line-height:1}
@@ -156,11 +161,13 @@
   <div class="section-inner">
     <div class="section-tag">Mapa de implantação</div>
     <h2 class="section-title">Mapa dos <em>Lotes</em></h2>
-    <p class="section-sub">São 759 lotes no total. Dê zoom no mapa para ver o número de cada lote.</p>
+    <p class="section-sub">São 759 lotes no total. Abra o mapa em tela cheia e dê zoom para ver o número e o tamanho de cada lote.</p>
     <div class="mapa-wrap">
-      <div class="pz" id="pz-mapa"><img src="/imagens/paes-de-carvalho-mapa.jpg" width="5600" height="1356" alt="Mapa de lotes do Empreendimento Paes de Carvalho" draggable="false"></div>
+      <button type="button" class="mapa-abrir" id="btn-mapa-abrir" aria-label="Abrir mapa dos lotes em tela cheia">
+        <img src="/imagens/paes-de-carvalho-mapa.jpg" alt="Mapa de lotes do Empreendimento Paes de Carvalho" loading="lazy">
+        <span class="mapa-abrir-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Toque para abrir em tela cheia</span>
+      </button>
     </div>
-    <div class="mapa-dica"><span class="dica-cel">Use dois dedos para dar zoom e um dedo para arrastar o mapa</span><span class="dica-pc">Role o mouse sobre o mapa para dar zoom e clique e arraste para mover</span></div>
     <div class="mapa-legenda"><div class="mapa-leg-item"><div class="mapa-leg-dot"></div>Disponível</div></div>
     <div class="mapa-stats">
       <div class="mapa-stat"><div class="mapa-stat-num" style="color:#C9A84C">759</div><div class="mapa-stat-lbl">Total de lotes</div></div>
@@ -206,7 +213,7 @@
       <span class="ref">Posto Diamante</span>
     </div>
     <div class="mini-mapa">
-      <iframe src="https://maps.google.com/maps?q=-1.9233197,-54.7318192&t=k&z=16&iwloc=&output=embed" loading="lazy" allowfullscreen title="Localização do Empreendimento Paes de Carvalho"></iframe>
+      <iframe src="https://maps.google.com/maps?q=-1.9233197,-54.7318192&t=k&z=14&iwloc=&output=embed" loading="lazy" allowfullscreen title="Localização do Empreendimento Paes de Carvalho"></iframe>
     </div>
     <div style="text-align:center;margin-top:20px">
       <a href="https://www.google.com/maps/dir/?api=1&destination=-1.9233197,-54.7318192" target="_blank" rel="noopener" class="btn-outline">Como chegar</a>
@@ -245,6 +252,12 @@
     </div>
   </div>
 </section>
+
+<div class="mapa-fs" id="mapa-fs" role="dialog" aria-label="Mapa dos lotes em tela cheia">
+  <div id="mapa-fs-leaflet"></div>
+  <button type="button" class="mapa-fs-fechar" id="btn-mapa-fechar" aria-label="Fechar mapa">&times;</button>
+  <div class="mapa-fs-dica" id="mapa-fs-dica">Use dois dedos para dar zoom</div>
+</div>
 
 <footer>
   © 2026 <strong>Rafael Tavares</strong> · Corretor de Imóveis · CRECI 13919<br>
@@ -379,51 +392,33 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
   });
 });
 </script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script>
 (function(){
-  var box=document.getElementById('pz-mapa'); if(!box) return;
-  var img=box.querySelector('img'), IW=5600, IH=1356;
-  var s=1, x=0, y=0, sMin=1, sIni=1, sMax=1.2, pts={}, ini=null, ultimoToque=0;
-  function W(){return box.clientWidth;} function H(){return box.clientHeight;}
-  function limitar(){
-    s=Math.max(sMin,Math.min(sMax,s));
-    var sw=IW*s, sh=IH*s;
-    x = sw<=W() ? (W()-sw)/2 : Math.min(0,Math.max(W()-sw,x));
-    y = sh<=H() ? (H()-sh)/2 : Math.min(0,Math.max(H()-sh,y));
-  }
-  function desenhar(){limitar(); img.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';}
-  function zoomEm(px,py,ns){var ix=(px-x)/s, iy=(py-y)/s; s=Math.max(sMin,Math.min(sMax,ns)); x=px-ix*s; y=py-iy*s; desenhar();}
-  function inicial(){sMin=Math.min(W()/IW,H()/IH); sIni=H()/IH; s=sIni; x=(W()-IW*s)/2; y=0; desenhar();}
-  function pos(e){var r=box.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top};}
-  function lista(){return Object.keys(pts).map(function(k){return pts[k];});}
-  function comecar(){
-    var l=lista();
-    if(l.length===1){ini={tipo:1,px:l[0].x,py:l[0].y,x:x,y:y};}
-    else if(l.length>=2){var a=l[0],b=l[1],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-      ini={tipo:2,d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:s,ix:(mx-x)/s,iy:(my-y)/s};}
-    else ini=null;
-  }
-  box.addEventListener('pointerdown',function(e){
-    box.setPointerCapture(e.pointerId); pts[e.pointerId]=pos(e); box.classList.add('arrastando'); comecar();
-    if(e.pointerType==='touch' && lista().length===1){
-      var agora=Date.now();
-      if(agora-ultimoToque<300){var p=pos(e); if(s>sIni*1.8) inicial(); else zoomEm(p.x,p.y,s*2.5); ultimoToque=0; comecar();}
-      else ultimoToque=agora;
+  var W=13965, H=3383, ZN=6, fs=document.getElementById('mapa-fs'), mapa=null, limites=null;
+  function abrir(){
+    if(typeof L==='undefined') return;
+    fs.classList.add('aberto'); document.body.classList.add('fs-aberto');
+    var dica=document.getElementById('mapa-fs-dica'); dica.style.opacity='1';
+    if(!('ontouchstart' in window)) dica.textContent='Role o mouse para dar zoom e arraste para mover';
+    setTimeout(function(){dica.style.opacity='0';},3500);
+    if(!mapa){
+      mapa=L.map('mapa-fs-leaflet',{crs:L.CRS.Simple,zoomControl:false,attributionControl:false,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:90,maxBoundsViscosity:0.8,bounceAtZoomLimits:false});
+      limites=L.latLngBounds(mapa.unproject([0,H],ZN),mapa.unproject([W,0],ZN));
+      L.tileLayer('/imagens/paes-mapa-tiles/{z}/{x}/{y}.jpg',{tileSize:256,minNativeZoom:0,maxNativeZoom:ZN,maxZoom:ZN+0.5,noWrap:true,bounds:limites,keepBuffer:4}).addTo(mapa);
+      mapa.setMaxBounds(limites.pad(0.15));
     }
-  });
-  box.addEventListener('pointermove',function(e){
-    if(!pts[e.pointerId]) return; pts[e.pointerId]=pos(e); var l=lista(); if(!ini) return;
-    if(ini.tipo===1 && l.length===1){x=ini.x+(l[0].x-ini.px); y=ini.y+(l[0].y-ini.py); desenhar();}
-    else if(ini.tipo===2 && l.length>=2){var a=l[0],b=l[1],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-      s=Math.max(sMin,Math.min(sMax,ini.s*Math.hypot(a.x-b.x,a.y-b.y)/ini.d)); x=mx-ini.ix*s; y=my-ini.iy*s; desenhar();}
-  });
-  function soltar(e){delete pts[e.pointerId]; if(!lista().length) box.classList.remove('arrastando'); comecar();}
-  box.addEventListener('pointerup',soltar); box.addEventListener('pointercancel',soltar);
-  box.addEventListener('wheel',function(e){e.preventDefault(); var p=pos(e); zoomEm(p.x,p.y,s*Math.exp(-e.deltaY*0.0015));},{passive:false});
-  box.addEventListener('dblclick',function(e){var p=pos(e); if(s>sIni*1.8) inicial(); else zoomEm(p.x,p.y,s*2.5);});
-  ['gesturestart','gesturechange'].forEach(function(t){box.addEventListener(t,function(e){e.preventDefault();});});
-  var larg=0; window.addEventListener('resize',function(){if(W()!==larg){larg=W(); inicial();}});
-  larg=W(); inicial();
+    mapa.invalidateSize();
+    var zf=mapa.getBoundsZoom(limites,false);
+    mapa.setMinZoom(Math.floor(zf*4)/4); mapa.setMaxZoom(ZN+0.5);
+    mapa.fitBounds(limites,{animate:false});
+  }
+  function fechar(){fs.classList.remove('aberto'); document.body.classList.remove('fs-aberto');}
+  document.getElementById('btn-mapa-abrir').addEventListener('click',abrir);
+  document.getElementById('btn-mapa-fechar').addEventListener('click',fechar);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')fechar();});
+  window.addEventListener('resize',function(){if(mapa&&fs.classList.contains('aberto')){mapa.invalidateSize();var zf=mapa.getBoundsZoom(limites,false);mapa.setMinZoom(Math.floor(zf*4)/4);}});
 })();
 </script>
 </body>
