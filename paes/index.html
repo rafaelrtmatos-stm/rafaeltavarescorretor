@@ -60,7 +60,9 @@
     /* MAPA DE LOTES */
     .mapa-wrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);margin-top:24px;background:var(--bg3)}
     .mapa-abrir{position:relative;display:block;width:100%;height:240px;padding:0;border:none;background:#141414;cursor:zoom-in;overflow:hidden}
-    .mapa-abrir img{width:100%;height:100%;object-fit:cover;display:block}
+    .mapa-abrir-in{position:absolute;top:0;left:50%;height:100%;aspect-ratio:13965/3383;transform:translateX(-50%)}
+    .mapa-abrir-in img{width:100%;height:100%;display:block}
+    .mapa-abrir-in .dot{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;border:1px solid rgba(255,255,255,0.85);box-shadow:0 1px 3px rgba(0,0,0,0.4)}
     .mapa-abrir-tag{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:rgba(0,0,0,0.85);color:#E8C96A;border:1.5px solid rgba(201,168,76,0.6);padding:10px 18px;border-radius:100px;font-family:"Inter",sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.3px}
     .mapa-fs{position:fixed;inset:0;z-index:1000;background:#111;display:none}
     .mapa-fs.aberto{display:block}
@@ -70,13 +72,13 @@
     .mapa-fs .leaflet-control-attribution{display:none}
     body.fs-aberto{overflow:hidden}
     body.fs-aberto .wpp-float,body.fs-aberto #menu-btn{display:none!important}
-    .mapa-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+    .mapa-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
     .mapa-stat{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
     .mapa-stat-num{font-family:"Cormorant Garamond",serif;font-size:28px;font-weight:700;line-height:1}
     .mapa-stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-top:3px}
     .mapa-legenda{display:flex;justify-content:center;gap:18px;margin-top:14px}
     .mapa-leg-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text3)}
-    .mapa-leg-dot{width:12px;height:12px;border-radius:50%;background:#1a5aff;box-shadow:0 0 6px rgba(26,90,255,0.6);border:1.5px solid #fff}
+    .mapa-leg-dot{width:12px;height:12px;border-radius:50%;background:#3b82f6;border:1.5px solid #fff}
 
     /* INFORMAÇÕES */
     .info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:28px}
@@ -161,17 +163,22 @@
   <div class="section-inner">
     <div class="section-tag">Mapa de implantação</div>
     <h2 class="section-title">Mapa dos <em>Lotes</em></h2>
-    <p class="section-sub">São 759 lotes no total. Abra o mapa em tela cheia e dê zoom para ver o número e o tamanho de cada lote.</p>
+    <p class="section-sub">São 759 lotes no total. As bolinhas mostram a situação de cada lote em tempo real. Abra o mapa em tela cheia e dê zoom para ver o número e o tamanho de cada lote.</p>
     <div class="mapa-wrap">
       <button type="button" class="mapa-abrir" id="btn-mapa-abrir" aria-label="Abrir mapa dos lotes em tela cheia">
-        <img src="/imagens/paes-de-carvalho-mapa.jpg" alt="Mapa de lotes do Empreendimento Paes de Carvalho" loading="lazy">
+        <span class="mapa-abrir-in" id="mapa-mini"><img src="/imagens/paes-de-carvalho-mapa-limpo.jpg" alt="Mapa de lotes do Empreendimento Paes de Carvalho" loading="lazy"></span>
         <span class="mapa-abrir-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Toque para abrir em tela cheia</span>
       </button>
     </div>
-    <div class="mapa-legenda"><div class="mapa-leg-item"><div class="mapa-leg-dot"></div>Disponível</div></div>
+    <div class="mapa-legenda">
+      <div class="mapa-leg-item"><div class="mapa-leg-dot"></div>Disponível</div>
+      <div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#eab308"></div>Reservado</div>
+      <div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#ef4444"></div>Vendido</div>
+    </div>
     <div class="mapa-stats">
-      <div class="mapa-stat"><div class="mapa-stat-num" style="color:#C9A84C">759</div><div class="mapa-stat-lbl">Total de lotes</div></div>
-      <div class="mapa-stat"><div class="mapa-stat-num" style="color:#3b82f6">759</div><div class="mapa-stat-lbl">Disponíveis</div></div>
+      <div class="mapa-stat"><div class="mapa-stat-num" style="color:#3b82f6" id="stat-disp">–</div><div class="mapa-stat-lbl">Disponíveis</div></div>
+      <div class="mapa-stat"><div class="mapa-stat-num" style="color:#eab308" id="stat-res">–</div><div class="mapa-stat-lbl">Reservados</div></div>
+      <div class="mapa-stat"><div class="mapa-stat-num" style="color:#ef4444" id="stat-vend">–</div><div class="mapa-stat-lbl">Vendidos</div></div>
     </div>
   </div>
 </section>
@@ -372,7 +379,40 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script>
 (function(){
-  var W=13965, H=3383, ZN=6, fs=document.getElementById('mapa-fs'), mapa=null, limites=null;
+  var W=13965, H=3383, ZN=6, ID='1797304168748';
+  var SB='https://uftxcwcryqpkfdfxzlno.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmdHhjd2NyeXFwa2ZkZnh6bG5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NzU2NjcsImV4cCI6MjA5NDI1MTY2N30.Jrxm0Clp5P2KamDKsDSmwB5GLsuP2rbySeWuHEIuqyI';
+  var fs=document.getElementById('mapa-fs'), mini=document.getElementById('mapa-mini');
+  var mapa=null, limites=null, camada=null, pontos=[], info={};
+  function cor(s){ if(s==='disponivel')return'#3b82f6'; if(s==='reservado'||s==='pre-reserva')return'#eab308'; return'#ef4444'; }
+  function status(p){ var i=info[p.quadra+'-'+p.lote]||{}; return i.status||p.status||'disponivel'; }
+  function raio(){ return Math.max(2.5, 14*Math.pow(2, mapa.getZoom()-ZN)); }
+  function desenhar(){
+    var d=0,r=0,v=0;
+    pontos.forEach(function(p){ var s=status(p); if(s==='disponivel')d++; else if(s==='reservado'||s==='pre-reserva')r++; else v++; });
+    var e; if(e=document.getElementById('stat-disp'))e.textContent=d; if(e=document.getElementById('stat-res'))e.textContent=r; if(e=document.getElementById('stat-vend'))e.textContent=v;
+    if(mini){ mini.querySelectorAll('.dot').forEach(function(x){x.remove();});
+      var f=document.createDocumentFragment();
+      pontos.forEach(function(p){ var el=document.createElement('i'); el.className='dot'; el.style.left=p.xPercent+'%'; el.style.top=p.yPercent+'%'; el.style.background=cor(status(p)); f.appendChild(el); });
+      mini.appendChild(f); }
+    if(mapa){
+      if(camada) camada.remove();
+      camada=L.layerGroup(); var rr=raio();
+      pontos.forEach(function(p){
+        var ll=mapa.unproject([p.xPercent/100*W, p.yPercent/100*H], ZN);
+        L.circleMarker(ll,{radius:rr,color:'#fff',weight:1.5,fillColor:cor(status(p)),fillOpacity:1,interactive:false}).addTo(camada);
+      });
+      camada.addTo(mapa);
+    }
+  }
+  function carregar(campos){
+    return fetch(SB+'/rest/v1/empreendimentos?id=eq.'+ID+'&select='+campos,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+      .then(function(r){return r.json();}).then(function(rows){return rows&&rows[0];});
+  }
+  carregar('pontos:data->mapaPontos,info:data->lotesInfo').then(function(d){
+    if(!d)return; pontos=d.pontos||[]; info=d.info||{}; desenhar();
+  }).catch(function(e){console.warn('Mapa Paes:',e);});
+  function atualizar(){ carregar('info:data->lotesInfo').then(function(d){ if(d&&d.info){ info=d.info; desenhar(); } }).catch(function(){}); }
+  setInterval(atualizar,15000); window.addEventListener('focus',atualizar);
   function abrir(){
     if(typeof L==='undefined') return;
     fs.classList.add('aberto'); document.body.classList.add('fs-aberto');
@@ -380,15 +420,17 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
     if(!('ontouchstart' in window)) dica.textContent='Role o mouse para dar zoom e arraste para mover';
     setTimeout(function(){dica.style.opacity='0';},3500);
     if(!mapa){
-      mapa=L.map('mapa-fs-leaflet',{crs:L.CRS.Simple,zoomControl:false,attributionControl:false,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:90,maxBoundsViscosity:0.8,bounceAtZoomLimits:false});
+      mapa=L.map('mapa-fs-leaflet',{crs:L.CRS.Simple,zoomControl:false,attributionControl:false,preferCanvas:true,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:90,maxBoundsViscosity:0.8,bounceAtZoomLimits:false});
       limites=L.latLngBounds(mapa.unproject([0,H],ZN),mapa.unproject([W,0],ZN));
-      L.tileLayer('/imagens/paes-mapa-tiles/{z}/{x}/{y}.jpg',{tileSize:256,minNativeZoom:0,maxNativeZoom:ZN,maxZoom:ZN+0.5,noWrap:true,bounds:limites,keepBuffer:4}).addTo(mapa);
+      L.tileLayer('/imagens/paes-mapa-tiles-v2/{z}/{x}/{y}.jpg',{tileSize:256,minNativeZoom:0,maxNativeZoom:ZN,maxZoom:ZN+0.5,noWrap:true,bounds:limites,keepBuffer:4}).addTo(mapa);
       mapa.setMaxBounds(limites.pad(0.15));
+      mapa.on('zoomend',function(){ if(camada){ var rr=raio(); camada.eachLayer(function(c){c.setRadius(rr);}); } });
     }
     mapa.invalidateSize();
     var zf=mapa.getBoundsZoom(limites,false);
     mapa.setMinZoom(Math.floor(zf*4)/4); mapa.setMaxZoom(ZN+0.5);
     mapa.fitBounds(limites,{animate:false});
+    desenhar();
   }
   function fechar(){fs.classList.remove('aberto'); document.body.classList.remove('fs-aberto');}
   document.getElementById('btn-mapa-abrir').addEventListener('click',abrir);
