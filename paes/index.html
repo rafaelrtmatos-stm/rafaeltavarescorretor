@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Empreendimento Paes de Carvalho — Lotes em Alenquer, PA</title>
+  <meta name="description" content="Lotes no Empreendimento Paes de Carvalho, em Alenquer/PA, perto do aeroporto. Entrada de R$ 500 e parcelas a partir de R$ 300 no boleto, sem consulta ao SPC/Serasa.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Empreendimento Paes de Carvalho — Lotes em Alenquer, PA">
+  <meta property="og:description" content="Entrada de R$ 500 e parcelas a partir de R$ 300 no boleto. Sem consulta ao SPC/Serasa. Energia, água e ruas abertas.">
+  <meta property="og:image" content="https://www.rafaeltavarescorretor.com.br/imagens/paes-de-carvalho-hero.jpg">
+  <meta property="og:url" content="https://www.rafaeltavarescorretor.com.br/paes/">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.rafaeltavarescorretor.com.br/imagens/paes-de-carvalho-hero.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --gold:#C9A84C;--gold2:rgba(201,168,76,0.15);--gold3:rgba(201,168,76,0.08);
+      --bg:#000;--bg2:#0a0a0a;--bg3:#141414;
+      --text:#F2EDE4;--text2:rgba(242,237,228,0.6);--text3:rgba(242,237,228,0.35);
+      --border:rgba(255,255,255,0.08);--border2:rgba(201,168,76,0.25);
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:"Inter",sans-serif;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%}
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(0,0,0,0.35);border-bottom:1px solid rgba(255,255,255,0.06);padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+
+    /* HERO (modelo Mararu) */
+    .hero{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;overflow:hidden;background:var(--bg)}
+    .hero-bg{position:relative;width:100%;line-height:0;overflow:hidden;background:#000}
+    .hero-bg img{width:100%;height:auto;display:block}
+    .hero-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.55) 0%,rgba(0,0,0,0.15) 14%,rgba(0,0,0,0.08) 38%,rgba(0,0,0,0.25) 62%,rgba(0,0,0,0.75) 80%,rgba(0,0,0,0.97) 100%)}
+    .hero-content{position:relative;z-index:2;text-align:center;padding:0 24px 40px;max-width:700px;margin:-40px auto 0}
+    .hero-tag{background:linear-gradient(135deg,#E8C96A 0%,#C9A84C 100%);border:3px solid #9D7E2C;padding:12px 28px;border-radius:100px;display:inline-block;margin-bottom:20px;box-shadow:0 8px 30px rgba(201,168,76,0.5),0 0 20px rgba(201,168,76,0.3),inset 0 1px 0 rgba(255,255,255,0.3);font-weight:700;color:#0A1209;letter-spacing:2px;font-size:11px;text-transform:uppercase}
+    .hero-title{font-family:"Cormorant Garamond",serif;font-size:clamp(44px,7vw,80px);font-weight:700;line-height:.95;letter-spacing:-2px;margin-bottom:20px;text-shadow:0 4px 20px rgba(0,0,0,0.95)}
+    .hero-title em{font-style:italic;color:var(--gold)}
+    .hero-sub{font-size:15px;color:#fff;line-height:1.7;max-width:500px;margin:0 auto 24px;font-weight:500;background:rgba(0,0,0,0.35);padding:20px 28px;border-radius:14px;border:1.5px solid rgba(201,168,76,0.25)}
+    .hero-btns{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px}
+    .btn-gold{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#B8902A,#E8C96A,#B8902A);color:#000;padding:15px 30px;border-radius:100px;font-size:13.5px;font-weight:700;letter-spacing:.5px;box-shadow:0 8px 28px rgba(201,168,76,0.35);border:none;cursor:pointer;font-family:"Inter",sans-serif}
+    .btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:rgba(201,168,76,0.08);border:1.5px solid rgba(201,168,76,0.5);color:#E8C96A;padding:15px 26px;border-radius:100px;font-size:13.5px;font-weight:700;letter-spacing:.5px;transition:all .2s}
+    .btn-outline:hover{background:rgba(201,168,76,0.18);border-color:var(--gold)}
+    .btn-wpp{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#25d366;color:#000;padding:15px 28px;border-radius:100px;font-size:13.5px;font-weight:700;letter-spacing:.3px;box-shadow:0 8px 24px rgba(37,211,102,0.25)}
+
+    .stats-band{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:26px 20px}
+    .stats-band-inner{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:20px;text-align:center}
+    .stat-num{font-family:"Cormorant Garamond",serif;font-size:clamp(32px,4vw,48px);font-weight:700;color:var(--gold);line-height:1}
+    .stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:2px;margin-top:4px}
+
+    section{padding:72px 24px;border-bottom:1px solid var(--border)}
+    .section-inner{max-width:900px;margin:0 auto}
+    .section-tag{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:600}
+    .section-title{font-family:"Cormorant Garamond",serif;font-size:clamp(32px,4vw,52px);font-weight:700;line-height:.95;letter-spacing:-1.5px;margin-bottom:16px}
+    .section-title em{font-style:italic;color:var(--gold)}
+    .section-sub{font-size:14px;color:var(--text2);line-height:1.7;font-weight:300}
+
+    /* MAPA DE LOTES */
+    .mapa-wrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);margin-top:24px;background:var(--bg3)}
+    .mapa-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;line-height:0}
+    .mapa-scroll img{display:block;height:320px;width:auto;max-width:none}
+    .mapa-dica{font-size:11px;color:var(--text3);text-align:center;margin-top:10px;letter-spacing:.5px}
+    .mapa-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+    .mapa-stat{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+    .mapa-stat-num{font-family:"Cormorant Garamond",serif;font-size:28px;font-weight:700;line-height:1}
+    .mapa-stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-top:3px}
+    .mapa-legenda{display:flex;justify-content:center;gap:18px;margin-top:14px}
+    .mapa-leg-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text3)}
+    .mapa-leg-dot{width:12px;height:12px;border-radius:50%;background:#1a5aff;box-shadow:0 0 6px rgba(26,90,255,0.6);border:1.5px solid #fff}
+    .btn-mapa-full{position:absolute;top:12px;right:12px;z-index:5;width:42px;height:42px;border-radius:10px;background:#000;border:none;box-shadow:0 0 0 1.5px rgba(201,168,76,0.7),0 4px 14px rgba(0,0,0,0.6);color:#C9A84C;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+    /* INFORMAÇÕES */
+    .info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:28px}
+    .info-card{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:24px}
+    .info-card.destaque{border-color:var(--border2);background:linear-gradient(135deg,rgba(201,168,76,0.06),var(--bg3))}
+    .info-card h3{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:700;margin-bottom:14px;line-height:1}
+    .info-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:13.5px;color:var(--text2);line-height:1.5}
+    .info-item:last-child{margin-bottom:0}
+    .info-check{color:var(--gold);font-weight:700;flex-shrink:0}
+
+    /* LOCALIZAÇÃO */
+    .mini-mapa{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(201,168,76,0.25);height:360px;margin-top:24px;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+    .mini-mapa iframe{width:100%;height:100%;border:0}
+    .refs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+    .ref{font-size:12px;color:var(--text2);border:1px solid var(--border2);border-radius:100px;padding:7px 14px;background:var(--gold3)}
+
+    /* FAQ ACORDEÃO */
+    .faq-list{margin-top:28px;border-top:1px solid var(--border)}
+    .faq-item{border-bottom:1px solid var(--border)}
+    .faq-q{width:100%;background:none;border:none;color:var(--text);font-family:"Inter",sans-serif;font-size:15px;font-weight:600;text-align:left;padding:20px 4px;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer}
+    .faq-icon{position:relative;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;transition:all .3s}
+    .faq-icon::before,.faq-icon::after{content:"";position:absolute;top:50%;left:50%;width:12px;height:1.8px;background:var(--gold);transform:translate(-50%,-50%);transition:transform .3s}
+    .faq-icon::after{transform:translate(-50%,-50%) rotate(90deg)}
+    .faq-item.open .faq-icon{background:var(--gold2);border-color:var(--gold)}
+    .faq-item.open .faq-icon::after{transform:translate(-50%,-50%) rotate(0deg)}
+    .faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease}
+    .faq-a p{padding:0 4px 20px;font-size:14px;color:var(--text2);line-height:1.7}
+
+    /* CONTATO */
+    .contato{text-align:center}
+    .contato .hero-btns{margin-top:26px}
+
+    footer{background:var(--bg2);padding:36px 24px 28px;text-align:center;font-size:11px;color:var(--text3);line-height:1.8}
+    footer strong{color:var(--text2)}
+
+    .wpp-float{position:fixed;right:18px;bottom:18px;z-index:200;width:56px;height:56px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,0.5)}
+
+    @media(max-width:768px){
+      .hero-content{margin-top:-24px;padding:0 16px 32px}
+      .hero-title{font-size:clamp(36px,9vw,50px);letter-spacing:-1px;margin-bottom:14px}
+      .hero-sub{font-size:13.5px;padding:14px 18px;margin-bottom:18px}
+      section{padding:56px 20px}
+    }
+    @media(max-width:640px){
+      .info-grid{grid-template-columns:1fr}
+    }
+  </style>
+  <style>
+    @media(min-width:769px){#menu-btn{top:18px!important}}
+    @media(max-width:768px){#menu-btn{top:20px!important;right:14px!important;width:40px!important;height:40px!important}}
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/" style="display:inline-flex;line-height:0"><img src="/logo-rt.png" alt="RT Corretor" style="width:52px;height:52px;object-fit:contain;border-radius:12px"></a>
+</nav>
+
+<section class="hero" style="padding:0;border:none">
+  <div class="hero-bg">
+    <img src="/imagens/paes-de-carvalho-hero.jpg" alt="Vista aérea do Empreendimento Paes de Carvalho, em Alenquer" loading="eager" fetchpriority="high">
+    <div class="hero-overlay"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-tag">Vendas abertas — Alenquer, PA</div>
+    <h1 class="hero-title">Paes de <em>Carvalho</em></h1>
+    <p class="hero-sub">Lotes perto do aeroporto de Alenquer. Entrada de R$ 500 e parcelas a partir de R$ 300 no boleto, sem consulta ao SPC/Serasa.</p>
+    <div class="hero-btns">
+      <a href="https://wa.me/5593992332012?text=Ol%C3%A1%2C%20tenho%20interesse%20em%20empreendimento%20em%20Alenquer" target="_blank" rel="noopener" class="btn-wpp"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Falar no WhatsApp</a>
+      <a href="#sec-mapa" class="btn-outline">Ver mapa dos lotes ↓</a>
+    </div>
+  </div>
+</section>
+
+<div class="stats-band">
+  <div class="stats-band-inner">
+    <div><div class="stat-num">R$ 500</div><div class="stat-label">Entrada</div></div>
+    <div><div class="stat-num">R$ 300</div><div class="stat-label">Parcelas a partir de</div></div>
+  </div>
+</div>
+
+<section id="sec-mapa">
+  <div class="section-inner">
+    <div class="section-tag">Mapa de implantação</div>
+    <h2 class="section-title">Mapa dos <em>Lotes</em></h2>
+    <p class="section-sub">São 759 lotes no total. Arraste o mapa para o lado ou abra em tela cheia para ver os números.</p>
+    <div class="mapa-wrap">
+      <div class="mapa-scroll"><img src="/imagens/paes-de-carvalho-mapa.jpg" alt="Mapa de lotes do Empreendimento Paes de Carvalho" loading="lazy"></div>
+      <a class="btn-mapa-full" href="/imagens/paes-de-carvalho-mapa.jpg" target="_blank" rel="noopener" title="Abrir em tela cheia" aria-label="Abrir mapa em tela cheia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </a>
+    </div>
+    <div class="mapa-dica">Deslize para o lado para ver o mapa inteiro</div>
+    <div class="mapa-legenda"><div class="mapa-leg-item"><div class="mapa-leg-dot"></div>Disponível</div></div>
+    <div class="mapa-stats">
+      <div class="mapa-stat"><div class="mapa-stat-num" style="color:#C9A84C">759</div><div class="mapa-stat-lbl">Total de lotes</div></div>
+      <div class="mapa-stat"><div class="mapa-stat-num" style="color:#3b82f6">759</div><div class="mapa-stat-lbl">Disponíveis</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="sec-info">
+  <div class="section-inner">
+    <div class="section-tag">O empreendimento</div>
+    <h2 class="section-title">Informações <em>principais</em></h2>
+    <div class="info-grid">
+      <div class="info-card destaque">
+        <h3>Condições de pagamento</h3>
+        <div class="info-item"><span class="info-check">✓</span>Entrada de R$ 500,00</div>
+        <div class="info-item"><span class="info-check">✓</span>Parcelas a partir de R$ 300,00</div>
+        <div class="info-item"><span class="info-check">✓</span>Pagamento por boleto bancário</div>
+        <div class="info-item"><span class="info-check">✓</span>Sem consulta ao SPC/Serasa</div>
+      </div>
+      <div class="info-card">
+        <h3>Infraestrutura</h3>
+        <div class="info-item"><span class="info-check">✓</span>Energia elétrica</div>
+        <div class="info-item"><span class="info-check">✓</span>Microssistema de abastecimento de água</div>
+        <div class="info-item"><span class="info-check">✓</span>Ruas abertas e largas</div>
+        <div class="info-item"><span class="info-check">✓</span>Lotes demarcados de 10 x 30 m (300 m²)</div>
+        <div class="info-item"><span class="info-check">✓</span>Assinou o contrato, pode construir</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sec-localizacao">
+  <div class="section-inner">
+    <div class="section-tag">Localização</div>
+    <h2 class="section-title">Onde <em>fica</em></h2>
+    <p class="section-sub">Em Alenquer/PA, perto do Aeroporto Municipal e da rodovia. Pontos de referência próximos:</p>
+    <div class="refs">
+      <span class="ref">Aeroporto Municipal</span>
+      <span class="ref">Auto Peças</span>
+      <span class="ref">Construforte Material de Construção</span>
+      <span class="ref">Ultragaz</span>
+      <span class="ref">Posto Diamante</span>
+    </div>
+    <div class="mini-mapa">
+      <iframe src="https://maps.google.com/maps?q=-1.9233197,-54.7318192&t=k&z=16&iwloc=&output=embed" loading="lazy" allowfullscreen title="Localização do Empreendimento Paes de Carvalho"></iframe>
+    </div>
+    <div style="text-align:center;margin-top:20px">
+      <a href="https://www.google.com/maps/dir/?api=1&destination=-1.9233197,-54.7318192" target="_blank" rel="noopener" class="btn-outline">Como chegar</a>
+    </div>
+  </div>
+</section>
+
+<section id="sec-faq">
+  <div class="section-inner">
+    <div class="section-tag">Tire suas dúvidas</div>
+    <h2 class="section-title">Perguntas <em>frequentes</em></h2>
+    <div class="faq-list">
+      <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Qual o valor da entrada?<span class="faq-icon"></span></button><div class="faq-a"><p>R$ 500,00.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Qual o valor das parcelas?<span class="faq-icon"></span></button><div class="faq-a"><p>A partir de R$ 300,00.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Qual o tamanho dos lotes?<span class="faq-icon"></span></button><div class="faq-a"><p>Os lotes têm 10 x 30 metros, 300 m².</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Precisa consultar SPC ou Serasa?<span class="faq-icon"></span></button><div class="faq-a"><p>Não. Não fazemos consulta ao SPC/Serasa.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Como posso pagar?<span class="faq-icon"></span></button><div class="faq-a"><p>Por boleto bancário.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Tem energia elétrica?<span class="faq-icon"></span></button><div class="faq-a"><p>Sim, o empreendimento tem energia elétrica.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Tem abastecimento de água?<span class="faq-icon"></span></button><div class="faq-a"><p>Sim, possui microssistema de abastecimento de água.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Posso construir?<span class="faq-icon"></span></button><div class="faq-a"><p>Sim. Depois de assinar o contrato, você já pode construir.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Como é o acesso?<span class="faq-icon"></span></button><div class="faq-a"><p>O empreendimento tem ruas abertas e largas, e fica perto do Aeroporto Municipal de Alenquer e da rodovia.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Onde fica o empreendimento?<span class="faq-icon"></span></button><div class="faq-a"><p>Em Alenquer/PA, perto do Aeroporto Municipal, com Auto Peças, Construforte Material de Construção, Ultragaz e Posto Diamante nas proximidades.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Como faço para visitar e escolher meu lote?<span class="faq-icon"></span></button><div class="faq-a"><p>Fale com o corretor Rafael Tavares pelo WhatsApp (93) 99233-2012. Ele agenda e acompanha você na visita ao empreendimento.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="sec-contato" class="contato">
+  <div class="section-inner">
+    <div class="section-tag">Atendimento</div>
+    <h2 class="section-title">Fale com <em>Rafael Tavares</em></h2>
+    <p class="section-sub" style="max-width:520px;margin:0 auto">Procure o corretor Rafael Tavares para escolher seu lote. Ele acompanha você na visita ao empreendimento.</p>
+    <div class="hero-btns">
+      <a href="https://wa.me/5593992332012?text=Ol%C3%A1%2C%20tenho%20interesse%20em%20empreendimento%20em%20Alenquer" target="_blank" rel="noopener" class="btn-wpp"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Falar no WhatsApp</a>
+      <a href="https://chat.whatsapp.com/EDcT6HhKTGgC3lHzhQswyM?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener" class="btn-outline">Entrar no grupo de Alenquer</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 <strong>Rafael Tavares</strong> · Corretor de Imóveis · CRECI 13919<br>
+  WhatsApp (93) 99233-2012 · Atendimento em Alenquer, Pará<br>
+  <a href="/onde-estamos/alenquer/" style="color:var(--gold)">Onde estamos</a>
+</footer>
+
+<a href="https://wa.me/5593992332012?text=Ol%C3%A1%2C%20tenho%20interesse%20em%20empreendimento%20em%20Alenquer" target="_blank" rel="noopener" class="wpp-float" aria-label="Falar no WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+
+<!-- ═══ MENU HAMBÚRGUER ═══ -->
+<!-- ═══ MENU HAMBÚRGUER PADRÃO ═══ -->
+<button id="menu-btn" onclick="toggleMenu()" style="position:fixed;top:16px;right:18px;z-index:300;width:44px;height:44px;border-radius:10px;background:rgba(0,0,0,0.92);border:1px solid rgba(201,168,76,0.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;">
+  <span class="hbl"></span><span class="hbl"></span><span class="hbl"></span>
+</button>
+
+<div id="menu-overlay" onclick="fecharMenu()" style="position:fixed;inset:0;z-index:250;background:rgba(0,0,0,0.75);display:none;opacity:0;transition:opacity .3s"></div>
+
+<div id="menu-drawer" style="position:fixed;top:0;right:-320px;bottom:0;z-index:260;width:290px;background:#000;border-left:1px solid rgba(201,168,76,0.2);transition:right .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;overflow-y:auto">
+  <!-- HEADER -->
+  <div style="padding:22px 20px 14px;border-bottom:1px solid rgba(201,168,76,0.12);flex-shrink:0">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:#C9A84C;letter-spacing:2px">Rafael Tavares</div>
+    <div style="font-size:9px;letter-spacing:2px;color:rgba(242,237,228,0.28);text-transform:uppercase;margin-top:3px">Corretor · CRECI 13919</div>
+  </div>
+  <!-- ITENS -->
+  <div style="padding:8px 0;flex:1;overflow-y:auto">
+    <div class="dmi" onclick="ir('/')">
+      <svg class="dico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Início</span>
+    </div>
+    <div class="dmi" onclick="ir('/#regioes')">
+      <svg class="dico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>Regiões</span>
+    </div>
+    <div class="dmi" onclick="ir('/#grupos')">
+      <svg class="dico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Grupo VIP</span>
+    </div>
+    <div class="dmi" onclick="ir('/#depoimentos')">
+      <svg class="dico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span>Depoimentos</span>
+    </div>
+    <div class="dmi" onclick="ir('/#sobre')">
+      <svg class="dico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Sobre &amp; Contato</span>
+    </div>
+    <div style="height:1px;background:rgba(201,168,76,0.1);margin:6px 18px"></div>
+    <div class="dmi" onclick="ir('/onde-estamos/santarem/')">
+      <svg class="dico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>Onde Estamos</span>
+    </div>
+    <div style="height:1px;background:rgba(201,168,76,0.1);margin:6px 18px"></div>
+    <div class="dmi" onclick="ir('/reserva/')">
+      <svg class="dico" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <span>Formulário de Reserva</span>
+      <em class="dbg" style="background:rgba(201,168,76,0.15);color:#C9A84C;border:1px solid rgba(201,168,76,0.3)">RESERVAR</em>
+    </div>
+    <div class="dmi" onclick="ir('/alugueis/')">
+      <svg class="dico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Imóveis para Alugar</span>
+      <em class="dbg" style="background:rgba(37,211,102,0.12);color:#25d366;border:1px solid rgba(37,211,102,0.25)">NOVO</em>
+    </div>
+  </div>
+  <!-- RODAPÉ -->
+  <div style="padding:14px 18px;border-top:1px solid rgba(201,168,76,0.12);flex-shrink:0">
+    <a href="https://wa.me/5593992332012?text=Ol%C3%A1%2C%20tenho%20interesse%20em%20empreendimento%20em%20Alenquer" target="_blank" onclick="fecharMenu()" style="display:flex;align-items:center;justify-content:center;gap:9px;background:#25d366;color:#000;padding:13px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      Falar com Rafael
+    </a>
+  </div>
+</div>
+
+<style>
+.hbl{display:block;width:20px;height:2px;background:#C9A84C;border-radius:2px;transition:all .3s;transform-origin:center}
+.menu-open .hbl:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-open .hbl:nth-child(2){opacity:0;transform:scaleX(0)}
+.menu-open .hbl:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.dmi{display:flex;align-items:center;gap:12px;padding:12px 20px;cursor:pointer;transition:all .2s;border-left:2px solid transparent}
+.dmi:hover,.dmi:active{background:rgba(201,168,76,0.07);border-left-color:#C9A84C}
+.dmi:hover span,.dmi:active span{color:#C9A84C}
+.dico{width:18px;height:18px;flex-shrink:0;fill:none;stroke:#C9A84C;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dmi span{font-size:13px;font-weight:500;color:rgba(242,237,228,0.82);flex:1}
+.dbg{font-size:9px;padding:2px 8px;border-radius:100px;font-style:normal;font-weight:700;letter-spacing:.5px}
+.dbg.red{background:rgba(248,113,113,0.15);color:#f87171;border:1px solid rgba(248,113,113,0.3)}
+@media(max-width:768px){
+  #menu-btn{top:72px;right:14px;width:40px;height:40px}
+}
+</style>
+
+<script>
+(function(){
+var _open=false;
+window.toggleMenu=function(){_open?fecharMenu():abrirMenu();};
+window.abrirMenu=function(){
+  _open=true;
+  document.getElementById('menu-btn').classList.add('menu-open');
+  var o=document.getElementById('menu-overlay'),d=document.getElementById('menu-drawer');
+  o.style.display='block';setTimeout(function(){o.style.opacity='1';},10);
+  d.style.right='0';document.body.style.overflow='hidden';
+};
+window.fecharMenu=function(){
+  _open=false;
+  document.getElementById('menu-btn').classList.remove('menu-open');
+  var o=document.getElementById('menu-overlay'),d=document.getElementById('menu-drawer');
+  o.style.opacity='0';d.style.right='-320px';
+  setTimeout(function(){o.style.display='none';},300);
+  document.body.style.overflow='';
+};
+window.ir=function(href){
+  fecharMenu();
+  setTimeout(function(){
+    if(!href||href==='#')return;
+    if(href.startsWith('#')){
+      var el=document.querySelector(href);
+      if(el)el.scrollIntoView({behavior:'smooth'});
+      else window.scrollTo({top:0,behavior:'smooth'});
+    } else {
+      window.location.href=href;
+    }
+  },350);
+};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')fecharMenu();});
+})();
+</script>
+<!-- ═══ FIM MENU ═══ -->
+
+<script>
+document.querySelectorAll('.faq-q').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var item=btn.parentElement, a=item.querySelector('.faq-a'), aberto=item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(function(o){o.classList.remove('open');o.querySelector('.faq-a').style.maxHeight=null;o.querySelector('.faq-q').setAttribute('aria-expanded','false');});
+    if(!aberto){item.classList.add('open');a.style.maxHeight=a.scrollHeight+'px';btn.setAttribute('aria-expanded','true');}
+  });
+});
+</script>
+</body>
+</html>
