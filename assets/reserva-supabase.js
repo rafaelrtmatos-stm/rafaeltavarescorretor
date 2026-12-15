@@ -14,7 +14,17 @@
       .replace(/[\u0300-\u036f]/g, '');
   }
 
-  function inferirCidade(nomeNorm) {
+  // Cidade vem do campo "cidade" do cadastro no Rumo ao Milhão.
+  // Sem cidade preenchida, cai no palpite antigo pelo nome (padrão: Santarém).
+  function inferirCidade(nomeNorm, cidadeCadastro) {
+    var c = normalizarNome(cidadeCadastro).replace(/\s*[-\/,]?\s*(PA|PARA)$/, '').trim();
+    if (c) {
+      if (c.indexOf('ALENQUER') !== -1) return { id: 'alenquer', nome: 'Alenquer' };
+      if (c.indexOf('MONTE ALEGRE') !== -1) return { id: 'monte-alegre', nome: 'Monte Alegre' };
+      if (c.indexOf('SANTAREM') !== -1) return { id: 'santarem', nome: 'Santarém' };
+      var nomeBonito = (cidadeCadastro || '').trim().toLowerCase().replace(/(^|\s)\S/g, function (l) { return l.toUpperCase(); });
+      return { id: c.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), nome: nomeBonito };
+    }
     if (nomeNorm.indexOf('ALENQUER') !== -1) return { id: 'alenquer', nome: 'Alenquer' };
     if (nomeNorm.indexOf('JUSSARAMIA') !== -1) return { id: 'monte-alegre', nome: 'Monte Alegre' };
     return { id: 'santarem', nome: 'Santarém' };
@@ -48,7 +58,7 @@
     porNome.forEach(function (item) {
       var d = item.data;
       var nomeNorm = normalizarNome(d.nome);
-      var cidadeInfo = inferirCidade(nomeNorm);
+      var cidadeInfo = inferirCidade(nomeNorm, d.cidade);
 
       if (!cidadesMap.has(cidadeInfo.id)) {
         cidadesMap.set(cidadeInfo.id, { id: cidadeInfo.id, nome: cidadeInfo.nome, empreendimentos: [] });
