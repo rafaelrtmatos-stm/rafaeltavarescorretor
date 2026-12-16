@@ -6,6 +6,36 @@
   "framework": null,
   "redirects": [
     {
+      "source": "/alenquer/reserva",
+      "destination": "/reserva/",
+      "permanent": false
+    },
+    {
+      "source": "/alenquer/reserva/",
+      "destination": "/reserva/",
+      "permanent": false
+    },
+    {
+      "source": "/alenquer/reserva/index.html",
+      "destination": "/reserva/",
+      "permanent": false
+    },
+    {
+      "source": "/monte-alegre/reserva",
+      "destination": "/reserva/",
+      "permanent": false
+    },
+    {
+      "source": "/monte-alegre/reserva/",
+      "destination": "/reserva/",
+      "permanent": false
+    },
+    {
+      "source": "/monte-alegre/reserva/index.html",
+      "destination": "/reserva/",
+      "permanent": false
+    },
+    {
       "source": "/cucuruna",
       "destination": "/vitoriaregia/",
       "permanent": true
