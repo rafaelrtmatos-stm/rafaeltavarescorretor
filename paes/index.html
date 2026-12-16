@@ -166,7 +166,7 @@
     <p class="section-sub">São 208 lotes no total. As bolinhas mostram a situação de cada lote em tempo real. Abra o mapa em tela cheia e dê zoom para ver o número e o tamanho de cada lote.</p>
     <div class="mapa-wrap">
       <button type="button" class="mapa-abrir" id="btn-mapa-abrir" aria-label="Abrir mapa dos lotes em tela cheia">
-        <span class="mapa-abrir-in" id="mapa-mini"><img src="/imagens/paes-de-carvalho-mapa-v3.jpg" alt="Mapa de lotes do Empreendimento Paes de Carvalho" loading="lazy"></span>
+        <span class="mapa-abrir-in" id="mapa-mini"><img src="/imagens/paes-de-carvalho-mapa-v4.jpg" alt="Mapa de lotes do Empreendimento Paes de Carvalho" loading="lazy"></span>
         <span class="mapa-abrir-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Toque para abrir em tela cheia</span>
       </button>
     </div>
@@ -425,7 +425,7 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
     if(!mapa){
       mapa=L.map('mapa-fs-leaflet',{crs:L.CRS.Simple,zoomControl:false,attributionControl:false,preferCanvas:true,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:90,maxBoundsViscosity:0.8,bounceAtZoomLimits:false});
       limites=L.latLngBounds(mapa.unproject([0,H],ZN),mapa.unproject([W,0],ZN));
-      L.tileLayer('/imagens/paes-mapa-tiles-v3/{z}/{x}/{y}.jpg',{tileSize:256,minNativeZoom:0,maxNativeZoom:ZN,maxZoom:ZN+0.5,noWrap:true,bounds:limites,keepBuffer:4}).addTo(mapa);
+      L.tileLayer('/imagens/paes-mapa-tiles-v4/{z}/{x}/{y}.jpg',{tileSize:256,minNativeZoom:0,maxNativeZoom:ZN,maxZoom:ZN+0.5,noWrap:true,bounds:limites,keepBuffer:4}).addTo(mapa);
       mapa.setMaxBounds(limites.pad(0.15));
       mapa.on('zoomend',function(){ if(camada){ var rr=raio(); camada.eachLayer(function(c){c.setRadius(rr);}); } });
     }
