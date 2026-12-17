@@ -321,6 +321,18 @@ select.input option{background:#FFFFFF;color:#1A1710}
 
 /* ── POP-UP DE CONCLUSÃO ── */
 .popup-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(10,9,6,0.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);align-items:flex-end;justify-content:center;padding:0}
+.doc-paes-overlay{display:none;position:fixed;inset:0;z-index:600;background:rgba(10,9,6,0.62);align-items:center;justify-content:center;padding:22px}
+.doc-paes-overlay.aberto{display:flex}
+.doc-paes-box{background:#fff;color:var(--text);border-radius:16px;padding:24px 20px 20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.doc-paes-ic{width:52px;height:52px;border-radius:50%;background:rgba(169,130,47,.13);border:1px solid rgba(169,130,47,.45);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px}
+.doc-paes-box h3{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold);margin-bottom:8px}
+.doc-paes-box p{font-size:14px;line-height:1.5;color:var(--text2)}
+.doc-paes-box p b{color:var(--text)}
+.doc-paes-chk{display:flex;gap:10px;align-items:center;text-align:left;margin:16px 0 14px;font-size:13px;background:var(--bg3);border-radius:10px;padding:11px 12px;cursor:pointer}
+.doc-paes-chk input{width:20px;height:20px;accent-color:var(--gold);flex:none}
+.doc-paes-ok{width:100%;background:var(--gold);color:#fff;border:0;padding:14px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}
+.doc-paes-ok:disabled{opacity:.45;cursor:not-allowed}
+.doc-paes-voltar{margin-top:10px;font-size:12px;color:var(--text3);background:none;border:0;cursor:pointer}
 .popup-overlay.aberto{display:flex;animation:popupFundoFade .35s ease-out both}
 @keyframes popupFundoFade{from{opacity:0}to{opacity:1}}
 .popup-confete{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:600}
@@ -2844,6 +2856,10 @@ function gerarResumoRevisao(){
       <span class="resumo-label">Valor da Reserva:</span>
       <span class="resumo-val" style="color:var(--gold)">${lotes.length>0?valorReservaFmt(lotes.length)+' ('+lotes.length+' lote'+(lotes.length>1?'s':'')+' x R$ 600,00)':'—'}</span>
     </div>`:''}
+    ${empEhPaes()?`<div class="resumo-item">
+      <span class="resumo-label">Plano:</span>
+      <span class="resumo-val">Entrada de R$ 500,00 + 100x de R$ 300,00 (total R$ 30.500,00)</span>
+    </div>`:''}
     ${planoResumo!==null?`<div class="resumo-item">
       <span class="resumo-label">Plano:</span>
       <span class="resumo-val">${planoResumo}</span>
@@ -2923,6 +2939,34 @@ function validarFormulario(){
   return true;
 }
 
+// ── Paes de Carvalho: plano único + aviso de documento ──
+function empEhPaes(){
+  const sel=document.getElementById('emp-lote');
+  if(!sel||!sel.value) return false;
+  const opt=sel.options[sel.selectedIndex];
+  const nome=((opt&&opt.textContent)||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return nome.indexOf('PAES DE CARVALHO')!==-1;
+}
+function confirmarDocumentoPaes(cb){
+  if(!empEhPaes()){cb();return;}
+  window.__cbDocPaes=cb;
+  document.getElementById('doc-paes-aceite').checked=false;
+  document.getElementById('doc-paes-ok').disabled=true;
+  document.getElementById('doc-paes-overlay').classList.add('aberto');
+}
+function docPaesMarcar(){
+  document.getElementById('doc-paes-ok').disabled=!document.getElementById('doc-paes-aceite').checked;
+}
+function docPaesFechar(){
+  document.getElementById('doc-paes-overlay').classList.remove('aberto');
+}
+function docPaesAceitar(){
+  if(!document.getElementById('doc-paes-aceite').checked) return;
+  docPaesFechar();
+  const cb=window.__cbDocPaes; window.__cbDocPaes=null;
+  if(cb) cb();
+}
+
 function montarMensagemCadastro(){
   // Formatar nascimento titular
   let nasc=document.getElementById('nascimento').value;
@@ -2973,7 +3017,7 @@ CONTATO: ${contatosString}
 LOTE: ${listaLotes || '—'}
 QUADRA: ${listaQuadras || '—'}
 EMPREENDIMENTO: ${empNome ? empNome.toUpperCase() : '—'}
-${empUsaPlano()?`VALOR DA RESERVA: ${lotes.length>0?valorReservaFmt(lotes.length):'—'}\n`:''}${linhaPlano}DATA DE VENCIMENTO: ${vencFmt}
+${empUsaPlano()?`VALOR DA RESERVA: ${lotes.length>0?valorReservaFmt(lotes.length):'—'}\n`:''}${linhaPlano}${empEhPaes()?'ENTRADA: R$ 500,00\nPARCELAS: 100x de R$ 300,00\nVALOR TOTAL: R$ 30.500,00\n':''}DATA DE VENCIMENTO: ${vencFmt}
 VENDEDOR: RAFAEL TAVARES`;
 
   return msg;
@@ -3014,7 +3058,7 @@ function enviar(){
     }
   } catch(e) {}
 
-  window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank');
+  confirmarDocumentoPaes(function(){window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank');});
 }
 
 function copiarCadastro(){
@@ -3132,7 +3176,7 @@ function fecharPopupConclusao(){
 
 function popupEnviarWhatsapp(){
   const msg=montarMensagemCadastro();
-  window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank');
+  confirmarDocumentoPaes(function(){window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank');});
 }
 
 function popupCopiarDados(){
@@ -3226,5 +3270,15 @@ function copiarChavePix(){
 }
 </script>
 <script src="/assets/lead-modal.js" defer></script>
+<div id="doc-paes-overlay" class="doc-paes-overlay" onclick="if(event.target===this)docPaesFechar()">
+  <div class="doc-paes-box">
+    <div class="doc-paes-ic">📄</div>
+    <h3>Documento com foto</h3>
+    <p>Lembre-se de enviar a <b>frente e verso</b> da documentação: <b>RG e CPF</b>, ou apenas a <b>CNH</b>.</p>
+    <label class="doc-paes-chk"><input type="checkbox" id="doc-paes-aceite" onchange="docPaesMarcar()"> Li e aceito os termos</label>
+    <button type="button" id="doc-paes-ok" class="doc-paes-ok" onclick="docPaesAceitar()" disabled>Aceitar e enviar</button>
+    <button type="button" class="doc-paes-voltar" onclick="docPaesFechar()">Voltar</button>
+  </div>
+</div>
 </body>
 </html>
