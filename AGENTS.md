@@ -70,3 +70,11 @@ Nesta ordem:
 - O conteúdo editável da página inicial mora no Supabase, tabela `site_config`, chave `site_data` (o formulário/chat é a chave `chat_contato`). Salvar no painel grava via `api/save-site-data.js` → RPC `salvar_site_config` e vale na home na hora; `/site_data.json` é só reserva se o banco falhar. Não voltar a depender de token do GitHub no navegador para publicar.
 - Visitas: aba "Visitas do Site" no painel, via RPC `visitas_resumo` protegida pela senha do admin. Leads do formulário gravam em `site_leads` via `api/leads.js` e são geridos na aba Leads via RPCs `leads_listar/atualizar/excluir`.
 - Páginas de empreendimento ainda são HTML fixo (preço, FAQ e textos no código; só o mapa de lotes vem do Supabase). Para torná-las editáveis pelo painel, migrar os dados de cada uma para `site_config` e fazer a página ler de lá, uma por vez, no padrão do Paes.
+
+## Padrão visual e organização do painel ADM
+
+- Visual profissional e limpo (redesenhado em 18/12/2026): fundo claro, menu lateral e cabeçalho em verde escuro (`#0b3d2e`), dourado (`#c9a227`) só como destaque, cartões brancos, formulários alinhados e botões consistentes. Nada de tema escuro genérico.
+- Menu agrupado nesta ordem: **Visão geral** (Início, com cartões de visitas/leads e atalhos) → **Atendimento** (Leads e contatos, Visitas do site, Botão do WhatsApp) → **Site** (Dados do corretor, Capa, Textos e rodapé, Lançamento Mararu, Mapa e pinos, Números, Diferenciais, Depoimentos) → **Empreendimentos e regiões** → **Sistema** (Histórico e backup, GitHub, Alterar senha, Sair).
+- Sem emoji como ícone de menu, título ou barra do celular: texto limpo. Barra inferior do celular: Início, Leads, Visitas, Menu, Salvar.
+- O painel abre na Visão geral. Função nova entra no grupo certo do menu, com nome em português claro (o que a pessoa faz, não jargão), e reaproveita os estilos existentes (camada `adm-profissional` no `admin/index.html`) em vez de criar visual próprio.
+- Não remover função existente ao reorganizar; login, salvamento no banco, leads, visitas e mapa continuam como estão.

@@ -1528,6 +1528,95 @@
       border-color: rgba(212, 175, 55, 0.4);
     }
   </style>
+
+<style id="adm-profissional">
+/* ===== Painel ADM profissional — verde escuro + dourado + branco (18/12/2026) ===== */
+:root{
+  --bg-base:#eef2ee; --bg-surface:#ffffff; --bg-card:#ffffff;
+  --bg-input:#ffffff; --bg-input-focus:#ffffff;
+  --gold:#a87f14; --gold-light:#c9a227; --gold-dark:#8a680e;
+  --gold-glow:rgba(201,162,39,.14); --gold-border:rgba(168,127,20,.35);
+  --text:#16241c; --text-muted:#5b6b60; --text-dim:#84938a;
+  --border:#dde5dd; --border-focus:#0b3d2e;
+  --green:#0b7a55; --red:#c0392b; --blue:#1d6fb8;
+  --shadow:0 2px 10px rgba(11,61,46,.08);
+  --adm-verde:#0b3d2e; --adm-verde-2:#0e4d39; --adm-dourado:#c9a227;
+}
+body{background:var(--bg-base);color:var(--text)}
+/* Cabecalho */
+.app-header{background:var(--adm-verde);border-bottom:3px solid var(--adm-dourado);color:#fff}
+.brand-text h1{color:#fff;font-family:'DM Sans',sans-serif;font-size:17px;letter-spacing:.2px}
+.brand-text p{color:rgba(255,255,255,.75)}
+.brand-avatar{border:2px solid var(--adm-dourado)}
+.menu-toggle-btn{color:#fff}
+.preview-btn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.preview-btn.active{background:#fff;color:var(--adm-verde)}
+.save-main-btn{background:var(--adm-dourado);color:#1a1405;border:none;font-weight:700;border-radius:10px}
+.save-main-btn:hover{background:#dcb63a}
+/* Menu lateral */
+.app-sidebar{background:var(--adm-verde);color:#e8f0ea;border-right:none}
+.sidebar-label{color:rgba(255,255,255,.55);font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700}
+.nav-item{color:#e8f0ea;border-radius:10px;font-weight:500}
+.nav-item:hover{background:rgba(255,255,255,.10);color:#fff}
+.nav-item.active{background:#fff;color:var(--adm-verde);font-weight:700;box-shadow:inset 4px 0 0 var(--adm-dourado)}
+.nav-item .icon{display:none}
+.nav-badge{background:rgba(255,255,255,.16);color:#fff;border:none}
+.nav-item.active .nav-badge{background:var(--adm-verde);color:#fff}
+.sidebar-search-input{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px}
+.sidebar-search-input::placeholder{color:rgba(255,255,255,.6)}
+.sidebar-mobile-header{border-bottom:1px solid rgba(255,255,255,.15)}
+.sidebar-close-btn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px}
+/* Area de edicao */
+.app-editor{background:var(--bg-base)}
+.editor-header h2,.editor-title{font-family:'DM Sans',sans-serif;color:var(--adm-verde);font-size:24px;font-weight:800;letter-spacing:-.3px}
+.editor-header h2 span,.editor-title span{color:var(--gold)}
+.editor-header p,.editor-desc{color:var(--text-muted)}
+.card,.history-card{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+.card-title{color:var(--adm-verde);font-weight:700}
+.form-label{color:var(--text);font-weight:600;font-size:13px}
+.form-hint{color:var(--text-muted)}
+.form-control,input[type=text],input[type=email],input[type=tel],input[type=number],input[type=password],input[type=url],textarea,select{
+  background:#fff;border:1px solid #c9d4ca;color:var(--text);border-radius:10px}
+.form-control:focus,input:focus,textarea:focus,select:focus{border-color:var(--adm-verde);outline:2px solid rgba(11,61,46,.18)}
+.btn{border-radius:10px;font-weight:600}
+.btn-gold,.btn-primary{background:var(--adm-verde);color:#fff;border:none}
+.btn-gold:hover,.btn-primary:hover{background:var(--adm-verde-2)}
+.btn-outline{background:#fff;color:var(--adm-verde);border:1px solid #b9c8bc}
+.btn-danger{background:#fff;color:var(--red);border:1px solid #e3b3ad}
+table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-spacing:.8px}
+/* Previa */
+.app-preview-pane{background:#fff;border-left:1px solid var(--border)}
+.preview-pane-title{color:var(--adm-verde);font-weight:700}
+.preview-action-icon{background:#eef2ee;color:var(--adm-verde);border:1px solid var(--border);border-radius:8px}
+/* Login */
+#auth-screen{background:linear-gradient(160deg,#0b3d2e 0%,#072a20 70%)}
+.auth-card{background:#fff;border:none;border-top:4px solid var(--adm-dourado);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.auth-title{color:var(--adm-verde);font-family:'DM Sans',sans-serif;font-weight:800}
+.auth-sub{color:var(--text-muted)}
+/* Barra inferior celular */
+.mobile-bottom-bar{background:#fff;border-top:1px solid var(--border);box-shadow:0 -4px 16px rgba(11,61,46,.10)}
+.mobile-nav-btn{color:var(--text-muted);font-weight:600}
+.mobile-nav-btn.active{color:var(--adm-verde)}
+.mobile-nav-btn .icon{display:none}
+/* Visao geral */
+.vg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.vg-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--adm-dourado);border-radius:14px;padding:16px;box-shadow:var(--shadow);cursor:pointer;text-align:left;width:100%}
+.vg-card:hover{border-color:var(--adm-verde)}
+.vg-card .vg-num{font-size:32px;font-weight:800;color:var(--adm-verde);line-height:1.1}
+.vg-card .vg-rot{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:700}
+.vg-card .vg-sub{font-size:13px;color:var(--text-muted)}
+.vg-atalhos{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:8px}
+.vg-atalho{background:var(--adm-verde);color:#fff;border:none;border-radius:14px;padding:18px 16px;text-align:left;cursor:pointer}
+.vg-atalho b{display:block;font-size:16px;margin-bottom:4px}
+.vg-atalho span{font-size:13px;color:rgba(255,255,255,.8)}
+.vg-atalho.claro{background:#fff;color:var(--adm-verde);border:1px solid var(--border)}
+.vg-atalho.claro span{color:var(--text-muted)}
+@media(max-width:768px){
+  .editor-header h2,.editor-title{font-size:21px}
+  .vg-card .vg-num{font-size:26px}
+  .nav-item{padding:13px 14px;font-size:15px}
+}
+</style>
 </head>
 <body>
 
@@ -1558,15 +1647,15 @@
         <img src="../rafael-foto.jpg" alt="Foto Rafael" class="brand-avatar" onerror="this.style.display='none'">
         <div class="brand-text">
           <h1>Rafael Tavares</h1>
-          <p>CRECI 13919 · Gestor Imobiliário</p>
+          <p>Painel de gestão do site · CRECI 13919</p>
         </div>
       </div>
     </div>
 
     <div class="header-right">
       <div class="preview-mode-switch" id="desktop-preview-mode">
-        <button class="preview-btn active" id="btn-pv-desktop" onclick="setPreviewDevice('desktop')">💻 Desktop</button>
-        <button class="preview-btn" id="btn-pv-mobile" onclick="setPreviewDevice('mobile')">📱 Celular</button>
+        <button class="preview-btn active" id="btn-pv-desktop" onclick="setPreviewDevice('desktop')">Computador</button>
+        <button class="preview-btn" id="btn-pv-mobile" onclick="setPreviewDevice('mobile')">Celular</button>
       </div>
       <button class="save-main-btn" id="btn-save-global" onclick="salvarTudoGlobal()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/></svg>
@@ -1598,59 +1687,47 @@
 
       <!-- Filtro rápido de itens no menu -->
       <div class="sidebar-search-box">
-        <input type="text" class="sidebar-search-input" id="sidebar-filter-input" placeholder="🔍 Filtrar seções e regiões..." oninput="filterSidebarItems(this.value)">
+        <input type="text" class="sidebar-search-input" id="sidebar-filter-input" placeholder="Buscar no menu..." oninput="filterSidebarItems(this.value)">
       </div>
 
       <!-- Área rolável da barra lateral com padding seguro -->
       <div class="sidebar-scroll-area" id="sidebar-scroll-area">
         <div class="sidebar-section" data-sidebar-section>
-          <div class="sidebar-label">Início & Identidade</div>
-          <a class="nav-item active" id="nav-item-geral" onclick="goTab('geral')"><span class="icon">👤</span> Dados do Corretor</a>
-          <a class="nav-item" id="nav-item-hero" onclick="goTab('hero')"><span class="icon">✨</span> Hero & Capa</a>
-          <a class="nav-item" id="nav-item-textos" onclick="goTab('textos')"><span class="icon">📝</span> Textos & Rodapé</a>
+          <div class="sidebar-label">Visão geral</div>
+          <a class="nav-item active" id="nav-item-inicio" onclick="goTab('inicio')">Início</a>
         </div>
-
         <div class="sidebar-section" data-sidebar-section>
-          <div class="sidebar-label">Atendimento & CRM</div>
-          <a class="nav-item" id="nav-item-leads" onclick="goTab('leads')">
-            <span class="icon">📥</span> Leads & Contatos
-            <span class="nav-badge" id="badge-leads-count" style="background:var(--gold);color:#000;display:none;">0</span>
-          </a>
-          <a class="nav-item" id="nav-item-visitas" onclick="goTab('visitas')">
-            <span class="icon">👁️</span> Visitas do Site
-          </a>
-          <a class="nav-item" id="nav-item-chat-contato" onclick="goTab('chat-contato')">
-            <span class="icon">💬</span> Botão WhatsApp
-            <span class="nav-badge" style="background:rgba(37,211,102,0.2);color:#25d366;border:1px solid rgba(37,211,102,0.35);">Configurar</span>
-          </a>
+          <div class="sidebar-label">Atendimento</div>
+          <a class="nav-item" id="nav-item-leads" onclick="goTab('leads')">Leads e contatos
+            <span class="nav-badge" id="badge-leads-count" style="display:none;">0</span></a>
+          <a class="nav-item" id="nav-item-visitas" onclick="goTab('visitas')">Visitas do site</a>
+          <a class="nav-item" id="nav-item-chat-contato" onclick="goTab('chat-contato')">Botão do WhatsApp</a>
         </div>
-
+        <div class="sidebar-section" data-sidebar-section>
+          <div class="sidebar-label">Site</div>
+          <a class="nav-item" id="nav-item-geral" onclick="goTab('geral')">Dados do corretor</a>
+          <a class="nav-item" id="nav-item-hero" onclick="goTab('hero')">Capa da página inicial</a>
+          <a class="nav-item" id="nav-item-textos" onclick="goTab('textos')">Textos e rodapé</a>
+          <a class="nav-item" id="nav-item-mararu-vip" onclick="goTab('mararu-vip')">Lançamento Mararu</a>
+          <a class="nav-item" id="nav-item-mapa" onclick="goTab('mapa')">Mapa e pinos</a>
+          <a class="nav-item" id="nav-item-stats" onclick="goTab('stats')">Números e resultados</a>
+          <a class="nav-item" id="nav-item-beneficios" onclick="goTab('beneficios')">Diferenciais</a>
+          <a class="nav-item" id="nav-item-depoimentos" onclick="goTab('depoimentos')">Depoimentos</a>
+        </div>
         <div class="sidebar-section" data-sidebar-section>
           <div class="sidebar-label" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;" onclick="toggleRegioesCollapse()">
-            <span id="label-regioes-count">Empreendimentos & Regiões</span>
-            <span id="regioes-toggle-icon" style="font-size:10px;color:var(--gold);padding:2px 6px;border-radius:4px;background:rgba(212,175,55,0.1)">▼</span>
+            <span id="label-regioes-count">Empreendimentos e regiões</span>
+            <span id="regioes-toggle-icon" style="font-size:10px;padding:2px 6px;">▼</span>
           </div>
-          <div id="sidebar-regioes-list">
-            <!-- Injected dynamically -->
-          </div>
-          <a class="nav-item" onclick="novoEmpreendimentoModal()" style="color:var(--gold);font-weight:600;"><span class="icon">➕</span> Cadastrar Região</a>
+          <div id="sidebar-regioes-list"></div>
+          <a class="nav-item" onclick="novoEmpreendimentoModal()" style="font-weight:700;">+ Cadastrar região</a>
         </div>
-
         <div class="sidebar-section" data-sidebar-section>
-          <div class="sidebar-label">Páginas & Conteúdo</div>
-          <a class="nav-item" id="nav-item-mararu-vip" onclick="goTab('mararu-vip')"><span class="icon">⭐</span> Lançamento Mararu</a>
-          <a class="nav-item" id="nav-item-mapa" onclick="goTab('mapa')"><span class="icon">📍</span> Mapa & Coordenadas</a>
-          <a class="nav-item" id="nav-item-stats" onclick="goTab('stats')"><span class="icon">📊</span> Números & Métricas</a>
-          <a class="nav-item" id="nav-item-beneficios" onclick="goTab('beneficios')"><span class="icon">🛡️</span> Diferenciais</a>
-          <a class="nav-item" id="nav-item-depoimentos" onclick="goTab('depoimentos')"><span class="icon">💬</span> Depoimentos</a>
-        </div>
-
-        <div class="sidebar-section" data-sidebar-section>
-          <div class="sidebar-label">Sistema & Segurança</div>
-          <a class="nav-item" id="nav-item-historico" onclick="goTab('historico')"><span class="icon">⏱️</span> Histórico & Backup</a>
-          <a class="nav-item" id="nav-item-github" onclick="goTab('github')"><span class="icon">🐙</span> Sincronização GitHub</a>
-          <a class="nav-item" id="nav-item-seguranca" onclick="goTab('seguranca')"><span class="icon">🔒</span> Alterar Senha</a>
-          <a class="nav-item" onclick="logoutAdmin()" style="color:var(--red);font-weight:600;"><span class="icon">🚪</span> Sair</a>
+          <div class="sidebar-label">Sistema</div>
+          <a class="nav-item" id="nav-item-historico" onclick="goTab('historico')">Histórico e backup</a>
+          <a class="nav-item" id="nav-item-github" onclick="goTab('github')">Sincronização GitHub</a>
+          <a class="nav-item" id="nav-item-seguranca" onclick="goTab('seguranca')">Alterar senha</a>
+          <a class="nav-item" onclick="logoutAdmin()" style="font-weight:700;">Sair</a>
         </div>
       </div>
     </nav>
@@ -1684,14 +1761,12 @@
 
   <!-- ═══ MOBILE BOTTOM NAVIGATION ═══ -->
   <div class="mobile-bottom-bar" id="mobile-bottom-bar">
-    <button class="mobile-nav-btn active" id="mb-btn-menu" onclick="toggleSidebar()"><span class="icon">☰</span> Menu</button>
-    <button class="mobile-nav-btn" id="mb-btn-leads" onclick="goTab('leads')">
-      <span class="icon">📥</span> Leads
-      <span class="mobile-nav-badge" id="badge-leads-mobile" style="display:none;">0</span>
-    </button>
-    <button class="mobile-nav-btn" id="mb-btn-chat" onclick="goTab('chat-contato')"><span class="icon">💬</span> WhatsApp</button>
-    <button class="mobile-nav-btn" id="mb-btn-preview" onclick="openMobilePreview()"><span class="icon">👁️</span> Prévia</button>
-    <button class="mobile-nav-btn" id="mb-btn-save" style="color:var(--gold);" onclick="salvarTudoGlobal()"><span class="icon">💾</span> Salvar</button>
+    <button class="mobile-nav-btn active" id="mb-btn-inicio" onclick="goTab('inicio')">Início</button>
+    <button class="mobile-nav-btn" id="mb-btn-leads" onclick="goTab('leads')">Leads
+      <span class="mobile-nav-badge" id="badge-leads-mobile" style="display:none;">0</span></button>
+    <button class="mobile-nav-btn" id="mb-btn-visitas" onclick="goTab('visitas')">Visitas</button>
+    <button class="mobile-nav-btn" id="mb-btn-menu" onclick="toggleSidebar()">Menu</button>
+    <button class="mobile-nav-btn" id="mb-btn-save" onclick="salvarTudoGlobal()">Salvar</button>
   </div>
 
   <!-- ═══ MODAL CADASTRAR NOVA REGIÃO ═══ -->
@@ -1837,7 +1912,7 @@
       checkAuth();
       await carregarDadosCompletos();
       buildSidebarRegioes();
-      goTab('geral');
+      goTab('inicio');
       limparHistoricoAntigo();
     });
 
@@ -1940,6 +2015,8 @@
       document.querySelectorAll('.mobile-nav-btn').forEach(function(b) {
         b.classList.remove('active');
       });
+      var mbMap = {inicio:'mb-btn-inicio', leads:'mb-btn-leads', visitas:'mb-btn-visitas'};
+      if (mbMap[tabId]) { var mbB = document.getElementById(mbMap[tabId]); if (mbB) mbB.classList.add('active'); }
       if (tabId === 'leads') {
         var mbL = document.getElementById('mb-btn-leads');
         if (mbL) mbL.classList.add('active');
@@ -1962,7 +2039,9 @@
       }
 
       // Roteamento de telas
-      if (tabId === 'leads') {
+      if (tabId === 'inicio') {
+        renderInicioEditor(editor);
+      } else if (tabId === 'leads') {
         renderLeadsEditor(editor);
       } else if (tabId === 'visitas') {
         renderVisitasEditor(editor);
@@ -2008,7 +2087,7 @@
       if (!container) return;
       container.innerHTML = REGIOES_LISTA.map(function(r) {
         return '<a class="nav-item" id="nav-reg-' + r.id + '" onclick="goTab(\'regiao-' + r.id + '\')">' +
-          '<span class="icon">' + (r.emoji || '🏡') + '</span> ' + r.nome +
+          r.nome +
           '<span class="nav-badge">' + (r.badge || 'Região') + '</span>' +
         '</a>';
       }).join('');
@@ -4372,9 +4451,52 @@
     }
 
     // ── VISITAS DO SITE ──
-    function renderVisitasEditor(editor) {
+    
+    // ── VISÃO GERAL (tela inicial do painel) ──
+    function renderInicioEditor(editor) {
       editor.innerHTML =
-        '<div class="editor-header"><h2>👁️ Visitas do Site</h2>' +
+        '<div class="editor-header"><h2>Visão <span>geral</span></h2>' +
+        '<p>Resumo do site e atalhos para o que você mais usa. Toque num cartão para abrir.</p></div>' +
+        '<div class="vg-grid">' +
+          '<button class="vg-card" onclick="goTab(\'visitas\')"><div class="vg-rot">Visitas hoje</div><div class="vg-num" id="vg-vis-hoje">…</div><div class="vg-sub" id="vg-vis-hoje-sub">carregando</div></button>' +
+          '<button class="vg-card" onclick="goTab(\'visitas\')"><div class="vg-rot">Visitas na semana</div><div class="vg-num" id="vg-vis-semana">…</div><div class="vg-sub" id="vg-vis-semana-sub">carregando</div></button>' +
+          '<button class="vg-card" onclick="goTab(\'visitas\')"><div class="vg-rot">Visitas no mês</div><div class="vg-num" id="vg-vis-mes">…</div><div class="vg-sub" id="vg-vis-mes-sub">carregando</div></button>' +
+          '<button class="vg-card" onclick="goTab(\'leads\')"><div class="vg-rot">Leads recebidos</div><div class="vg-num" id="vg-leads">…</div><div class="vg-sub">toque para atender</div></button>' +
+        '</div>' +
+        '<h3 style="color:var(--adm-verde);margin:18px 0 4px;">Atalhos</h3>' +
+        '<div class="vg-atalhos">' +
+          '<button class="vg-atalho" onclick="goTab(\'leads\')"><b>Leads e contatos</b><span>Quem pediu contato pelo site</span></button>' +
+          '<button class="vg-atalho" onclick="goTab(\'visitas\')"><b>Visitas do site</b><span>Dia, semana, mês e páginas mais acessadas</span></button>' +
+          '<button class="vg-atalho claro" onclick="goTab(\'hero\')"><b>Capa da página inicial</b><span>Foto, título e botões do topo</span></button>' +
+          '<button class="vg-atalho claro" onclick="goTab(\'mararu-vip\')"><b>Lançamento Mararu</b><span>Bloco do grupo VIP</span></button>' +
+          '<button class="vg-atalho claro" onclick="goTab(\'mapa\')"><b>Mapa e pinos</b><span>Empreendimentos no mapa da home</span></button>' +
+          '<button class="vg-atalho claro" onclick="openLiveTab()"><b>Ver o site</b><span>Abre a página inicial em nova aba</span></button>' +
+        '</div>';
+      carregarResumoInicio();
+    }
+    async function carregarResumoInicio() {
+      try {
+        var res = await rpcAdmin('visitas_resumo', {});
+        if (res.ok && res.dados) {
+          var d = res.dados;
+          var set = function(id, v, sub) { var e = document.getElementById(id); if (e) e.textContent = v;
+            var s = document.getElementById(id + '-sub'); if (s && sub) s.textContent = sub; };
+          set('vg-vis-hoje', d.hoje ? d.hoje.visitas : 0, (d.hoje ? d.hoje.visitantes : 0) + ' visitante(s) único(s)');
+          set('vg-vis-semana', d.semana ? d.semana.visitas : 0, (d.semana ? d.semana.visitantes : 0) + ' visitante(s) único(s)');
+          set('vg-vis-mes', d.mes ? d.mes.visitas : 0, (d.mes ? d.mes.visitantes : 0) + ' visitante(s) único(s)');
+        }
+      } catch (e) {}
+      try {
+        var rl = await rpcAdmin('leads_listar', {});
+        var el = document.getElementById('vg-leads');
+        if (el && rl.ok && Array.isArray(rl.dados)) el.textContent = rl.dados.length;
+        else if (el) el.textContent = '–';
+      } catch (e) {}
+    }
+
+function renderVisitasEditor(editor) {
+      editor.innerHTML =
+        '<div class="editor-header"><h2>Visitas do <span>site</span></h2>' +
         '<p>Contagem instalada em 18/12/2026. Mostra hoje, semana, mês, páginas mais acessadas, origem e celular x computador.</p></div>' +
         '<div id="visitas-conteudo"><p style="padding:20px;">Carregando visitas...</p></div>';
       carregarVisitas();
