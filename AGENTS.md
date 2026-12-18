@@ -52,3 +52,8 @@ Nesta ordem:
 - Não inventar preço, entrada, parcela, tamanho de lote nem infraestrutura: usar só dado confirmado pelo Rafael ou já publicado na página. Dado faltando fica pendente, não chutado.
 - Nada é publicado, enviado ou gasto sem aprovação do Rafael. Mudança de página é mostrada antes, aplicada por etapas e conferida ao vivo depois (o site publica sozinho a partir da branch `main`; conferir em `www.rafaeltavarescorretor.com.br`).
 - Lote nunca volta para "disponível" sem o Rafael pedir.
+
+## Rolagem suave nos botões internos
+
+- Botões de âncora internos ("Ver Tabela de Preços", "Ver Mapa de Lotes", "Ver Fotos e Vídeos" etc., links `href^="#"`) rolam a página de forma suave em cerca de **1 segundo** (animação JS de ~1000ms com easing), em vez de pular de uma vez — o cliente vê a página deslizando e percebe o que tem nela.
+- Respeitar `prefers-reduced-motion`: nesse caso, sem animação.
