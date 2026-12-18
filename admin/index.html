@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <!-- admin v2026-12-18-visitas-fix -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Painel de Gestão — Rafael Tavares Corretor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1941,8 +1943,6 @@
       if (tabId === 'leads') {
         var mbL = document.getElementById('mb-btn-leads');
         if (mbL) mbL.classList.add('active');
-      } else if (tabId === 'visitas') {
-        renderVisitasEditor(editor);
       } else if (tabId === 'chat-contato') {
         var mbC = document.getElementById('mb-btn-chat');
         if (mbC) mbC.classList.add('active');
@@ -1964,6 +1964,8 @@
       // Roteamento de telas
       if (tabId === 'leads') {
         renderLeadsEditor(editor);
+      } else if (tabId === 'visitas') {
+        renderVisitasEditor(editor);
       } else if (tabId === 'chat-contato') {
         renderChatContatoEditor(editor);
       } else if (tabId === 'geral') {
