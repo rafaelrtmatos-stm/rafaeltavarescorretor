@@ -192,6 +192,22 @@ footer { background: var(--bg2); border-top: 1px solid rgba(201,168,76,0.15); pa
   .stats-band-inner{grid-template-columns:repeat(2,1fr);gap:14px}
 }
 </style>
+<style>
+/* Hero mobile padrão Paes de Carvalho (regra AGENTS.md) */
+@media(max-width:768px){
+  .hero-bg{position:absolute;inset:0}
+  .hero-bg img{height:100%;max-height:none}
+  .hero-content{margin:0 auto;padding:4cm 16px 36px;display:flex;flex-direction:column;align-items:center;width:100%;box-sizing:border-box}
+  .hero-btns{width:min(320px,100%);margin:0;gap:12px}
+  .hero-btns a{width:100%;box-sizing:border-box;justify-content:center}
+  .hero-overlay{background:linear-gradient(180deg,rgba(0,0,0,0.62) 0%,rgba(0,0,0,0.48) 22%,rgba(0,0,0,0.34) 42%,rgba(0,0,0,0.42) 62%,rgba(0,0,0,0.82) 84%,rgba(0,0,0,0.97) 100%)}
+  .hero-btns .btn-wpp{background:rgba(0,0,0,0.72);box-shadow:0 10px 28px rgba(0,0,0,0.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .hero-btns .btn-outline{background:rgba(0,0,0,0.72);border-color:rgba(232,201,106,0.85);color:#E8C96A;box-shadow:0 10px 28px rgba(0,0,0,0.45)}
+  .hero-tag{margin-bottom:16px}
+  .hero-title{font-size:clamp(36px,9vw,50px);letter-spacing:-1px;margin-bottom:14px}
+  .hero-sub{font-size:13.5px;padding:14px 18px;margin-bottom:18px}
+}
+</style>
 </head>
 <body>
 
@@ -445,6 +461,32 @@ footer { background: var(--bg2); border-top: 1px solid rgba(201,168,76,0.15); pa
     </div>
   </div>
 </section>
+<section id="sec-faq" style="background:var(--bg);padding:64px 24px;border-top:1px solid var(--border)">
+<style>.faq-list{margin-top:28px;border-top:1px solid var(--border)}
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-q{width:100%;background:none;border:none;color:var(--text);font-family:"Inter",sans-serif;font-size:15px;font-weight:600;text-align:left;padding:20px 4px;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer}
+.faq-icon{position:relative;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;transition:all .3s}
+.faq-icon::before,.faq-icon::after{content:"";position:absolute;top:50%;left:50%;width:12px;height:1.8px;background:var(--gold);transform:translate(-50%,-50%);transition:transform .3s}
+.faq-icon::after{transform:translate(-50%,-50%) rotate(90deg)}
+.faq-item.open .faq-icon{background:var(--gold2);border-color:var(--gold)}
+.faq-item.open .faq-icon::after{transform:translate(-50%,-50%) rotate(0deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.faq-a p{padding:0 4px 20px;font-size:14px;color:var(--text2);line-height:1.7}</style>
+<div style="max-width:860px;margin:0 auto">
+<h2 class="section-title">Perguntas <em>frequentes</em></h2>
+<div class="faq-list"><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Qual o valor da entrada?<span class="faq-icon"></span></button><div class="faq-a"><p>A entrada é a partir de R$ 500,00.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Qual o valor das parcelas?<span class="faq-icon"></span></button><div class="faq-a"><p>As parcelas são a partir de R$ 312,50 por mês, fixas, sem reajuste anual.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Em quantas vezes posso pagar?<span class="faq-icon"></span></button><div class="faq-a"><p>O parcelamento varia conforme o empreendimento: 70 parcelas de R$ 350,00, 75 parcelas de R$ 312,50 ou 100 parcelas de R$ 400,00, no boleto, depois da entrada.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Qual o tamanho dos lotes?<span class="faq-icon"></span></button><div class="faq-a"><p>Os lotes têm 10 x 30 metros, 300 m².</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Precisa consultar SPC ou Serasa?<span class="faq-icon"></span></button><div class="faq-a"><p>Não. Não fazemos consulta ao SPC/Serasa.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Como posso pagar?<span class="faq-icon"></span></button><div class="faq-a"><p>Por boleto bancário, direto com a imobiliária.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Tem energia elétrica?<span class="faq-icon"></span></button><div class="faq-a"><p>Sim. Já tem postes de energia elétrica; o cliente faz a ligação até a casa.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Tem abastecimento de água?<span class="faq-icon"></span></button><div class="faq-a"><p>A água fica por conta do proprietário, por poço ou dos vizinhos.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Posso construir?<span class="faq-icon"></span></button><div class="faq-a"><p>Sim. Depois de assinar o contrato, você já pode construir.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Como é o acesso?<span class="faq-icon"></span></button><div class="faq-a"><p>Em Santa Maria, Santarém, PA. Fale com o Rafael pelo WhatsApp que ele passa o ponto de encontro da visita.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Onde fica o empreendimento?<span class="faq-icon"></span></button><div class="faq-a"><p>Em Santa Maria, em Santarém/PA, com os empreendimentos Porto Belo, Tapajós e Bom Sossego.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Como faço para visitar e escolher meu lote?<span class="faq-icon"></span></button><div class="faq-a"><p>Fale com o corretor Rafael Tavares pelo WhatsApp (93) 99233-2012. Ele agenda e acompanha você na visita ao empreendimento.</p></div></div></div>
+</div>
+<script>
+document.querySelectorAll('#sec-faq .faq-q').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var item=btn.parentElement, a=item.querySelector('.faq-a'), aberto=item.classList.contains('open');
+    document.querySelectorAll('#sec-faq .faq-item.open').forEach(function(o){o.classList.remove('open');o.querySelector('.faq-a').style.maxHeight=null;o.querySelector('.faq-q').setAttribute('aria-expanded','false');});
+    if(!aberto){item.classList.add('open');a.style.maxHeight=a.scrollHeight+'px';btn.setAttribute('aria-expanded','true');}
+  });
+});
+</script>
+</section>
+
 
 <div id="menu-overlay" onclick="fecharMenu()" style="position:fixed;inset:0;z-index:250;background:rgba(0,0,0,0.75);display:none;opacity:0;transition:opacity .3s"></div>
 
@@ -709,5 +751,21 @@ function compartilharPagina(){
 <link rel="stylesheet" href="/assets/lead-modal.css">
 <script src="/assets/lead-modal.js" defer></script>
 
+<script>
+/* Rolagem suave de ~1s nos botões internos (regra AGENTS.md) */
+(function(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.addEventListener('click',function(ev){
+    var a=ev.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute('href'); if(id.length<2) return;
+    var el=document.querySelector(id); if(!el) return;
+    ev.preventDefault();
+    var start=window.scrollY, end=el.getBoundingClientRect().top+start-70, t0=null, dur=1000;
+    function step(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/dur,1), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      window.scrollTo(0,start+(end-start)*e); if(p<1)requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  });
+})();
+</script>
 </body>
 </html>
