@@ -103,6 +103,16 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;ove
 </style>
 </head>
 <body>
+<script>
+/* Utilidades de escape (seguranca XSS) */
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function escBr(v){return esc(v).replace(/\n/g,'<br>');}
+function escRich(v){return escBr(v).replace(/&lt;(\/?)(em|strong|br)\s*\/?&gt;/gi,'<$1$2>');}
+function safeUrl(v){var u=String(v==null?'':v).trim();if(!u||/[\s"'<>`\\]/.test(u))return '';if(/^data:image\/(png|jpe?g|webp);base64,/i.test(u))return u;if(/^(https?:)?\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u))return '';return u;}
+function safeColor(v){var c=String(v==null?'':v).trim();return /^#[0-9a-fA-F]{3,8}$/.test(c)?c:'';}
+function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+</script>
+
 
 <!-- NAV -->
 <nav class="nav">
@@ -116,7 +126,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;ove
     <a href="../reserva/">Reserva</a>
     <a href="./" class="ativo">🏠 Aluguéis</a>
   </div>
-  <a href="?form=1" class="btn-wpp" target="_blank">WhatsApp</a>
+  <a href="?form=1" class="btn-wpp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
 </nav>
 
 <!-- HERO -->
@@ -180,11 +190,11 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;ove
           <span class="card-preco-label">/mês</span>
         </div>
         <div class="card-btns">
-                    <a href="?form=1" class="card-btn card-btn-wpp" target="_blank">
+                    <a href="?form=1" class="card-btn card-btn-wpp" target="_blank" rel="noopener noreferrer">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.555 4.122 1.524 5.855L0 24l6.341-1.494A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.8 9.8 0 01-4.989-1.366l-.357-.212-3.766.887.937-3.667-.233-.376A9.818 9.818 0 012.182 12C2.182 6.58 6.58 2.182 12 2.182c5.421 0 9.818 4.398 9.818 9.818 0 5.421-4.397 9.818-9.818 9.818z"/></svg>
             Tenho interesse
           </a>
-          <a href="https://maps.google.com/?q=Av+Maracan%C3%A3+1149+Santar%C3%A9m+PA" class="card-btn card-btn-maps" target="_blank">
+          <a href="https://maps.google.com/?q=Av+Maracan%C3%A3+1149+Santar%C3%A9m+PA" class="card-btn card-btn-maps" target="_blank" rel="noopener noreferrer">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
             Ver no mapa
           </a>
@@ -207,11 +217,11 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;ove
           <span class="card-preco-label">/mês</span>
         </div>
         <div class="card-btns">
-                    <a href="?form=1" class="card-btn card-btn-wpp" target="_blank">
+                    <a href="?form=1" class="card-btn card-btn-wpp" target="_blank" rel="noopener noreferrer">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.555 4.122 1.524 5.855L0 24l6.341-1.494A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.8 9.8 0 01-4.989-1.366l-.357-.212-3.766.887.937-3.667-.233-.376A9.818 9.818 0 012.182 12C2.182 6.58 6.58 2.182 12 2.182c5.421 0 9.818 4.398 9.818 9.818 0 5.421-4.397 9.818-9.818 9.818z"/></svg>
             Tenho interesse
           </a>
-          <a href="https://maps.google.com/?q=Rua+Palestina+Amparo+Santar%C3%A9m+PA" class="card-btn card-btn-maps" target="_blank">
+          <a href="https://maps.google.com/?q=Rua+Palestina+Amparo+Santar%C3%A9m+PA" class="card-btn card-btn-maps" target="_blank" rel="noopener noreferrer">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
             Ver no mapa
           </a>
@@ -234,11 +244,11 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;ove
           <span class="card-preco-label">/mês</span>
         </div>
         <div class="card-btns">
-                    <a href="?form=1" class="card-btn card-btn-wpp" target="_blank">
+                    <a href="?form=1" class="card-btn card-btn-wpp" target="_blank" rel="noopener noreferrer">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.555 4.122 1.524 5.855L0 24l6.341-1.494A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.8 9.8 0 01-4.989-1.366l-.357-.212-3.766.887.937-3.667-.233-.376A9.818 9.818 0 012.182 12C2.182 6.58 6.58 2.182 12 2.182c5.421 0 9.818 4.398 9.818 9.818 0 5.421-4.397 9.818-9.818 9.818z"/></svg>
             Tenho interesse
           </a>
-          <a href="https://maps.google.com/?q=Alter+do+Ch%C3%A3o+Par%C3%A1" class="card-btn card-btn-maps" target="_blank">
+          <a href="https://maps.google.com/?q=Alter+do+Ch%C3%A3o+Par%C3%A1" class="card-btn card-btn-maps" target="_blank" rel="noopener noreferrer">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
             Ver no mapa
           </a>

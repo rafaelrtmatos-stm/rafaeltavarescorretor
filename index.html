@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Rafael Tavares — Corretor de Imóveis | Santarém, PA</title>
   <meta name="description" content="Rafael Tavares Corretor de Imóveis CRECI 13919 — Empreendimentos em Santarém, Alenquer e Monte Alegre, Pará. Lotes com entrada facilitada e parcelas acessíveis.">
@@ -474,7 +474,7 @@ section#hero{z-index:0;overflow:hidden!important}
     .btn-luxury{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:transparent;border:1.5px solid rgba(201,168,76,0.35);color:#C9A84C;padding:14px 28px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;transition:all .3s}
     .btn-luxury:hover{background:rgba(201,168,76,0.08);border-color:#C9A84C;box-shadow:0 4px 20px rgba(201,168,76,0.15);transform:translateY(-2px)}
   </style>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 
 <style>
 /* LEAFLET CLEAN */
@@ -519,6 +519,17 @@ section#hero{z-index:0;overflow:hidden!important}
 </style>
 </head>
 <body>
+<script>
+/* Utilidades de escape (seguranca XSS) */
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function escBr(v){return esc(v).replace(/\n/g,'<br>');}
+function escRich(v){return escBr(v).replace(/&lt;(\/?)(em|strong|br)\s*\/?&gt;/gi,'<$1$2>');}
+function safeUrl(v){var u=String(v==null?'':v).trim();if(!u||/[\s"'<>`\\]/.test(u))return '';if(/^data:image\/(png|jpe?g|webp);base64,/i.test(u))return u;if(/^(https?:)?\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u))return '';return u;}
+function safeColor(v){var c=String(v==null?'':v).trim();return /^#[0-9a-fA-F]{3,8}$/.test(c)?c:'';}
+function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+</script>
+<style>#hero-titulo em{font-style:italic;color:var(--gold)}</style>
+
 
 <!-- ════════════════════════════════════════
      SEÇÃO 01 — HERO PRINCIPAL
@@ -548,7 +559,7 @@ section#hero{z-index:0;overflow:hidden!important}
       </div>
     </div>
     <div style="display:flex;gap:12px;align-items:center">
-      <a href="?form=1" target="_blank" style="display:inline-flex;align-items:center;gap:7px;background:var(--gold);color:#000;font-size:10px;font-weight:800;letter-spacing:.4px;text-decoration:none;white-space:nowrap;padding:10px 16px;border-radius:100px" class="nav-falar-txt" onmouseover="this.style.background='#E8C96A'" onmouseout="this.style.background='var(--gold)'">
+      <a href="?form=1" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:7px;background:var(--gold);color:#000;font-size:10px;font-weight:800;letter-spacing:.4px;text-decoration:none;white-space:nowrap;padding:10px 16px;border-radius:100px" class="nav-falar-txt" onmouseover="this.style.background='#E8C96A'" onmouseout="this.style.background='var(--gold)'">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="#000" style="flex-shrink:0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.555 4.122 1.524 5.855L0 24l6.341-1.494A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.8 9.8 0 01-4.989-1.366l-.357-.212-3.766.887.937-3.667-.233-.376A9.818 9.818 0 012.182 12C2.182 6.58 6.58 2.182 12 2.182c5.421 0 9.818 4.398 9.818 9.818 0 5.421-4.397 9.818-9.818 9.818z"/></svg>
         <span class="nav-falar-label">FALAR COM RAFAEL</span>
       </a>
@@ -1342,11 +1353,11 @@ section#hero{z-index:0;overflow:hidden!important}
         <div id="modal-lotes-info" style="background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.12);border-radius:10px;padding:14px;margin-bottom:14px;font-size:12px;color:rgba(242,237,228,0.6);line-height:1.7;display:none"></div>
         <div id="modal-fotos" style="display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px;display:none"></div>
         <div id="modal-tags" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px"></div>
-        <a id="modal-wpp" href="#" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;background:#25d366;color:#000;padding:13px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none">
+        <a id="modal-wpp" href="#" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:8px;background:#25d366;color:#000;padding:13px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
           Tenho interesse
         </a>
-        <a id="modal-gmaps" href="#" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1.5px solid rgba(201,168,76,0.35);color:#C9A84C;padding:12px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none;margin-top:8px">
+        <a id="modal-gmaps" href="#" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1.5px solid rgba(201,168,76,0.35);color:#C9A84C;padding:12px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none;margin-top:8px">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
           Ver no Google Maps
         </a>
@@ -1403,7 +1414,7 @@ function abrirModal(p){
     if(p.fotos&&p.fotos.length){
       fotosEl.style.display='flex';
       fotosEl.innerHTML=p.fotos.map(function(f){
-        return '<img src="'+f+'" style="height:80px;border-radius:8px;flex-shrink:0;object-fit:cover">';
+        return '<img src="'+safeUrl(f)+'" style="height:80px;border-radius:8px;flex-shrink:0;object-fit:cover">';
       }).join('');
     } else {
       fotosEl.style.display='none';
@@ -1411,7 +1422,7 @@ function abrirModal(p){
   }
   document.getElementById('modal-tags').innerHTML='';
   document.getElementById('modal-wpp').href='https://wa.me/5593992332012?text='+encodeURIComponent(p.msg||'Olá Rafael!');
-  document.getElementById('modal-gmaps').href='https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lng;
+  document.getElementById('modal-gmaps').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.lat)+','+encodeURIComponent(p.lng);
   document.getElementById('mapa-modal').style.display='flex';
   document.body.style.overflow='hidden';
 }
@@ -1570,13 +1581,13 @@ function adicionarPinoMapa(map, p){
       :'<circle cx="18" cy="18" r="4.5" fill="rgba(201,168,76,0.3)"/><circle cx="18" cy="18" r="2" fill="#E8C96A"/>'
     )
     +'</svg>'
-    +'<div style="background:linear-gradient(135deg,rgba(8,8,8,0.97),rgba(20,16,8,0.97));border:1px solid '+(isRed?'rgba(248,113,113,0.6)':'rgba(201,168,76,0.55)')+';color:'+(isRed?'#f87171':'#E8C96A')+';font-size:9.5px;font-weight:700;padding:3px 10px;border-radius:5px;white-space:nowrap;margin-top:2px;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,0.5)">'+p.nome+'</div>'
+    +'<div style="background:linear-gradient(135deg,rgba(8,8,8,0.97),rgba(20,16,8,0.97));border:1px solid '+(isRed?'rgba(248,113,113,0.6)':'rgba(201,168,76,0.55)')+';color:'+(isRed?'#f87171':'#E8C96A')+';font-size:9.5px;font-weight:700;padding:3px 10px;border-radius:5px;white-space:nowrap;margin-top:2px;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,0.5)">'+esc(p.nome)+'</div>'
     +'</div>';
 
   var icon=L.divIcon({className:'',html:pinoHtml,iconSize:[sz*3,Math.round(sz*1.8)],iconAnchor:[Math.round(sz*1.5),Math.round(sz*1.4)]});
   var marker=L.marker([p.lat,p.lng],{icon:icon});
   marker.on('click',function(){
-    var destino=p.link||_linksPorNome[p.nome];
+    var destino=safeUrl(p.link||_linksPorNome[p.nome]);
     if(destino){window.location.href=destino;}
     else if(typeof irParaCatalogoPino==='function'){irParaCatalogoPino(p);}
   });
@@ -1836,11 +1847,11 @@ function trocarCidade(cidade,btn){
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px">
-      <a href="?form=1" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:9px;background:#25d366;color:#0A1209;padding:14px 20px;border-radius:10px;font-size:12.5px;font-weight:700;text-decoration:none;letter-spacing:.3px">
+      <a href="?form=1" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:9px;background:#25d366;color:#0A1209;padding:14px 20px;border-radius:10px;font-size:12.5px;font-weight:700;text-decoration:none;letter-spacing:.3px">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="#0A1209"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.555 4.122 1.524 5.855L0 24l6.341-1.494A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.8 9.8 0 01-4.989-1.366l-.357-.212-3.766.887.937-3.667-.233-.376A9.818 9.818 0 012.182 12C2.182 6.58 6.58 2.182 12 2.182c5.421 0 9.818 4.398 9.818 9.818 0 5.421-4.397 9.818-9.818 9.818z"/></svg>
         FALAR NO WHATSAPP
       </a>
-      <a href="?form=1" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:9px;background:transparent;border:1.5px solid var(--border2);color:var(--gold);padding:13px 20px;border-radius:10px;font-size:12.5px;font-weight:700;text-decoration:none;letter-spacing:.3px">
+      <a href="?form=1" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:9px;background:transparent;border:1.5px solid var(--border2);color:var(--gold);padding:13px 20px;border-radius:10px;font-size:12.5px;font-weight:700;text-decoration:none;letter-spacing:.3px">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
         ENTRAR NO GRUPO VIP
       </a>
@@ -1947,7 +1958,7 @@ function trocarCidade(cidade,btn){
     if(!id||!FOTOS_INLINE[id])return;
     var img=card.querySelector('.rc2-img');
     if(img){
-      img.style.backgroundImage='url("'+FOTOS_INLINE[id]+'")';
+      img.style.backgroundImage='url("'+safeUrl(FOTOS_INLINE[id])+'")';
       img.style.backgroundSize='cover';
       img.style.backgroundPosition='center';
     }
@@ -1979,8 +1990,8 @@ fetch('/site_data.json').then(function(r){return r.json();}).then(function(d){
         if(!id||!map[id])return;
         var r=map[id];
         var img=card.querySelector('.rc2-img');
-        if(img&&r.foto&&r.foto.trim()){
-          img.style.backgroundImage='url("'+r.foto.replace(/"/g,'%22')+'")';
+        if(img&&r.foto&&safeUrl(r.foto)){
+          img.style.backgroundImage='url("'+safeUrl(r.foto)+'")';
           img.style.backgroundSize='cover';
           img.style.backgroundPosition='center';
         }
@@ -1998,7 +2009,7 @@ fetch('/site_data.json').then(function(r){return r.json();}).then(function(d){
             var dot=(r.badgeTipo==='lancamento')?'<span style="width:5px;height:5px;border-radius:50%;background:#f87171;animation:pulse 1.2s infinite;flex-shrink:0;display:inline-block"></span> ':'';
             var bs=BADGE_STYLE[r.badgeTipo]||'';
             if(bs)badgeEl.setAttribute('style',bs);
-            badgeEl.innerHTML=dot+r.badge;
+            badgeEl.innerHTML=dot+esc(r.badge);
           }
         }
       });
@@ -2477,7 +2488,7 @@ function galTab(el,panel){
 
     </div>
     <div style="text-align:center;margin-top:36px">
-      <a href="?form=1" target="_blank" style="display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border2);color:var(--gold);padding:11px 22px;border-radius:9px;font-size:12px;font-weight:500;text-decoration:none;transition:all .2s" onmouseover="this.style.background='var(--gold3)'" onmouseout="this.style.background='transparent'">Deixar meu depoimento →</a>
+      <a href="?form=1" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border2);color:var(--gold);padding:11px 22px;border-radius:9px;font-size:12px;font-weight:500;text-decoration:none;transition:all .2s" onmouseover="this.style.background='var(--gold3)'" onmouseout="this.style.background='transparent'">Deixar meu depoimento →</a>
     </div>
   </div>
 </section>
@@ -2503,7 +2514,7 @@ function galTab(el,panel){
     <h2 id="cta-titulo" style="font-family:'Cormorant Garamond',serif;font-size:clamp(38px,5vw,60px);font-weight:700;color:var(--text);line-height:.95;letter-spacing:-2px;margin-bottom:18px">Vamos encontrar o empreendimento <em style="font-style:italic;color:var(--gold)">ideal para você</em></h2>
     <p id="cta-desc" style="font-size:15px;color:var(--text2);line-height:1.8;margin-bottom:36px;font-weight:300">Atendimento personalizado, transparência total e as melhores condições do mercado. Entre em contato agora.</p>
     <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
-      <a href="?form=1" target="_blank" style="display:inline-flex;align-items:center;gap:9px;background:var(--gold);color:#0A1209;padding:16px 36px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;transition:all .25s;letter-spacing:.3px" onmouseover="this.style.background='var(--gold2)';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='var(--gold)';this.style.transform='none'">
+      <a href="?form=1" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:9px;background:var(--gold);color:#0A1209;padding:16px 36px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;transition:all .25s;letter-spacing:.3px" onmouseover="this.style.background='var(--gold2)';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='var(--gold)';this.style.transform='none'">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A84C"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
         Falar no WhatsApp
       </a>
@@ -2554,11 +2565,11 @@ function galTab(el,panel){
         </div>
 
         <div style="display:flex;gap:12px;flex-wrap:wrap">
-          <a href="?form=1" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#0A1209;padding:13px 24px;border-radius:9px;font-size:13px;font-weight:700;text-decoration:none;transition:all .2s" onmouseover="this.style.background='var(--gold2)'" onmouseout="this.style.background='var(--gold)'">
+          <a href="?form=1" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#0A1209;padding:13px 24px;border-radius:9px;font-size:13px;font-weight:700;text-decoration:none;transition:all .2s" onmouseover="this.style.background='var(--gold2)'" onmouseout="this.style.background='var(--gold)'">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="#C9A84C"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
             Falar no WhatsApp
           </a>
-          <a href="https://instagram.com/rafaeltavarescorretorstm" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--border2);color:var(--gold);padding:12px 20px;border-radius:9px;font-size:13px;font-weight:500;text-decoration:none;transition:all .2s" onmouseover="this.style.background='var(--gold3)'" onmouseout="this.style.background='transparent'">
+          <a href="https://instagram.com/rafaeltavarescorretorstm" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--border2);color:var(--gold);padding:12px 20px;border-radius:9px;font-size:13px;font-weight:500;text-decoration:none;transition:all .2s" onmouseover="this.style.background='var(--gold3)'" onmouseout="this.style.background='transparent'">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
             Instagram
           </a>
@@ -2634,9 +2645,9 @@ function galTab(el,panel){
         <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:16px">Corretor de Imóveis · CRECI 13919</div>
         <p style="font-size:12px;color:var(--text3);line-height:1.7;margin-bottom:20px">Terrenos e empreendimentos em Santarém — PA. Documentação regularizada e atendimento personalizado.</p>
         <div style="display:flex;gap:10px">
-          <a href="https://instagram.com/rafaeltavarescorretorstm" target="_blank" style="color:#C9A84C;transition:color .2s"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg></a>
-          <a href="https://facebook.com/rafaeltavarescorretorstm" target="_blank" style="color:#C9A84C;transition:color .2s"><svg width="17" height="17" viewBox="0 0 24 24" fill="#C9A84C"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
-          <a href="https://linkedin.com/in/rafaeltavarescorretorstm" target="_blank" style="color:#C9A84C;transition:color .2s"><svg width="17" height="17" viewBox="0 0 24 24" fill="#C9A84C"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
+          <a href="https://instagram.com/rafaeltavarescorretorstm" target="_blank" rel="noopener noreferrer" style="color:#C9A84C;transition:color .2s"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg></a>
+          <a href="https://facebook.com/rafaeltavarescorretorstm" target="_blank" rel="noopener noreferrer" style="color:#C9A84C;transition:color .2s"><svg width="17" height="17" viewBox="0 0 24 24" fill="#C9A84C"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
+          <a href="https://linkedin.com/in/rafaeltavarescorretorstm" target="_blank" rel="noopener noreferrer" style="color:#C9A84C;transition:color .2s"><svg width="17" height="17" viewBox="0 0 24 24" fill="#C9A84C"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
         </div>
       </div>
 
@@ -2655,7 +2666,7 @@ function galTab(el,panel){
       <div>
         <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:16px;font-weight:600">Contato</div>
         <div style="display:flex;flex-direction:column;gap:10px">
-          <a href="?form=1" target="_blank" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">(93) 99233-2012</a>
+          <a href="?form=1" target="_blank" rel="noopener noreferrer" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">(93) 99233-2012</a>
           <a href="mailto:rafaelrtmatos@gmail.com" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">rafaelrtmatos@gmail.com</a>
           <span style="font-size:13px;color:var(--text3)">Santarém, Pará</span>
           <a href="/onde-estamos/santarem/" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">📍 Onde Estamos</a>
@@ -2792,7 +2803,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
       </div>
 
       <!-- Botão principal — link do grupo WhatsApp -->
-      <a id="btn-entrar-grupo" href="https://chat.whatsapp.com/JAHYKgGSDTy5lXAfwNo1Zl?s=cl&p=i&iam=2" target="_blank" onclick="fecharModalVIP()" style="display:flex;align-items:center;justify-content:center;gap:10px;background:#25d366;color:#000;padding:15px;border-radius:11px;font-size:14px;font-weight:700;text-decoration:none;margin-bottom:10px;transition:all .2s" onmouseover="this.style.background='#20b858'" onmouseout="this.style.background='#25d366'">
+      <a id="btn-entrar-grupo" href="https://chat.whatsapp.com/JAHYKgGSDTy5lXAfwNo1Zl?s=cl&p=i&iam=2" target="_blank" rel="noopener noreferrer" onclick="fecharModalVIP()" style="display:flex;align-items:center;justify-content:center;gap:10px;background:#25d366;color:#000;padding:15px;border-radius:11px;font-size:14px;font-weight:700;text-decoration:none;margin-bottom:10px;transition:all .2s" onmouseover="this.style.background='#20b858'" onmouseout="this.style.background='#25d366'">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
         Entrar no Grupo VIP
       </a>
@@ -2870,7 +2881,7 @@ document.getElementById('modal-vip').addEventListener('click',function(e){ if(e.
   </nav>
   <!-- RODAPÉ -->
   <div style="padding:14px 18px;border-top:1px solid rgba(201,168,76,0.12);flex-shrink:0">
-    <a href="?form=1" target="_blank" onclick="fecharMenu()" style="display:flex;align-items:center;justify-content:center;gap:9px;background:#25d366;color:#000;padding:13px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none">
+    <a href="?form=1" target="_blank" rel="noopener noreferrer" onclick="fecharMenu()" style="display:flex;align-items:center;justify-content:center;gap:9px;background:#25d366;color:#000;padding:13px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
       Falar com Rafael
     </a>
@@ -3032,14 +3043,14 @@ function aplicarDadosSite(d){
   var nig = document.getElementById('nav-ig-link');
   if(nig && c.ig) nig.href = 'https://instagram.com/' + c.ig.replace('@','');
   var nfb = document.getElementById('nav-fb-link');
-  if(nfb && c.fb) nfb.href = c.fb.startsWith('http') ? c.fb : 'https://facebook.com/' + c.fb;
+  if(nfb && c.fb) nfb.href = safeUrl(c.fb) || ('https://facebook.com/' + String(c.fb).replace(/[^A-Za-z0-9_.-]/g,''));
 
   // ── HERO ──
   var h = d.hero || {};
   var hb = document.getElementById('hero-badge-txt');
   if(hb && h.badge) hb.textContent = h.badge;
   var ht = document.getElementById('hero-titulo');
-  if(ht && h.titulo) ht.innerHTML = h.titulo.replace(/\n/g,'<br>');
+  if(ht && h.titulo) ht.innerHTML = escRich(h.titulo);
   var hs = document.getElementById('hero-subtitulo');
   if(hs && h.subtitulo) hs.textContent = h.subtitulo;
   var ha = document.getElementById('hero-assinatura-txt');
@@ -3063,9 +3074,9 @@ function aplicarDadosSite(d){
   var bens = d.beneficios || [];
   if(benContainer && bens.length){
     benContainer.innerHTML = bens.map(function(b){
-      return '<div class="ben-card"><div class="ben-icon">' + (b.icone || b.ico || '⭐') + '</div>'
-        +'<div class="ben-titulo">' + (b.titulo || b.tit || '') + '</div>'
-        +'<div class="ben-desc">' + (b.desc || '') + '</div></div>';
+      return '<div class="ben-card"><div class="ben-icon">' + esc(b.icone || b.ico || '⭐') + '</div>'
+        +'<div class="ben-titulo">' + esc(b.titulo || b.tit || '') + '</div>'
+        +'<div class="ben-desc">' + escBr(b.desc || '') + '</div></div>';
     }).join('');
   }
 
@@ -3076,14 +3087,14 @@ function aplicarDadosSite(d){
     depContainer.innerHTML = deps.map(function(dep){
       var initials = dep.iniciais || (dep.nome ? dep.nome.split(' ').filter(Boolean).map(function(n){return n[0];}).join('').slice(0,2).toUpperCase() : '??');
       var subtitulo = dep.cidade || dep.cargo || dep.empreendimento || dep.sub || '';
-      var avatarStyle = dep.cor ? 'style="background:'+dep.cor+';color:#fff"' : '';
+      var _corDep = safeColor(dep.cor); var avatarStyle = _corDep ? 'style="background:'+_corDep+';color:#fff"' : '';
       return '<div class="dep-card">'
         +'<div class="dep-stars">★★★★★</div>'
-        +'<div class="dep-text">"' + (dep.texto || '') + '"</div>'
+        +'<div class="dep-text">"' + escBr(dep.texto || '') + '"</div>'
         +'<div class="dep-author">'
-        +'<div class="dep-avatar" ' + avatarStyle + '>' + initials + '</div>'
-        +'<div><div class="dep-name">' + (dep.nome || '') + '</div>'
-        +(subtitulo ? '<div class="dep-role">' + subtitulo + '</div>' : '') + '</div>'
+        +'<div class="dep-avatar" ' + avatarStyle + '>' + esc(initials) + '</div>'
+        +'<div><div class="dep-name">' + esc(dep.nome || '') + '</div>'
+        +(subtitulo ? '<div class="dep-role">' + esc(subtitulo) + '</div>' : '') + '</div>'
         +'</div></div>';
     }).join('');
   }
@@ -3101,16 +3112,16 @@ function aplicarDadosSite(d){
     vitens.innerHTML = v.itens.map(function(item){
       return '<li style="display:flex;align-items:flex-start;gap:10px;font-size:14px;color:rgba(242,237,228,0.7);line-height:1.6">'
         +'<svg style="flex-shrink:0;margin-top:3px" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>'
-        + item + '</li>';
+        + escBr(item) + '</li>';
     }).join('');
   }
   var vlnk = document.getElementById('vip-link-btn');
-  if(vlnk && v.link) vlnk.href = v.link;
+  if(vlnk && v.link && safeUrl(v.link)) vlnk.href = safeUrl(v.link);
 
   // ── CTA ──
   var ct = d.cta || {};
   var ctTit = document.getElementById('cta-titulo');
-  if(ctTit && ct.titulo) ctTit.innerHTML = ct.titulo;
+  if(ctTit && ct.titulo) ctTit.innerHTML = escRich(ct.titulo);
   var ctDesc = document.getElementById('cta-desc');
   if(ctDesc && ct.desc) ctDesc.textContent = ct.desc;
   var ctAs = document.getElementById('cta-assinatura-txt');
@@ -3139,6 +3150,7 @@ function aplicarDadosSite(d){
 
   // Ouvir atualizações ao vivo enviadas pelo painel admin (syncLive via postMessage)
   window.addEventListener('message', function(event){
+    if(event.origin!==window.location.origin) return;
     if(event.data && event.data.type === 'UPDATE_DATA' && event.data.data){
       aplicarDadosSite(event.data.data);
     }
@@ -3197,7 +3209,7 @@ function aplicarDadosSite(d){
       <div class="rm-sec">
         <div class="rm-desc-txt" id="rm-desc" style="margin-bottom:18px"></div>
         <div id="rm-diferenciais" style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px"></div>
-        <a id="rm-wpp-final" href="#" target="_blank" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;border-radius:12px;background:rgba(37,211,102,0.1);border:1.5px solid rgba(37,211,102,0.3);color:#25d366;font-size:14px;font-weight:700;text-decoration:none;box-sizing:border-box">
+        <a id="rm-wpp-final" href="#" target="_blank" rel="noopener noreferrer" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;border-radius:12px;background:rgba(37,211,102,0.1);border:1.5px solid rgba(37,211,102,0.3);color:#25d366;font-size:14px;font-weight:700;text-decoration:none;box-sizing:border-box">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
           <span id="rm-wpp-txt">Tenho interesse — Falar com Rafael</span>
         </a>
@@ -3304,7 +3316,7 @@ function abrirCatalogo(id){
         return '<div style="display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(242,237,228,0.75)">'
           +'<div style="width:18px;height:18px;border-radius:50%;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0">'
           +'<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>'
-          +'</div><span>'+d+'</span></div>';
+          +'</div><span>'+esc(d)+'</span></div>';
       }).join('');
     } else {
       difEl.style.display='none';
@@ -3387,7 +3399,7 @@ function enviarInteresse(e){
     console.warn('Erro ao salvar lead:', err);
   }
 
-  window.open('https://wa.me/5593992332012?text='+encodeURIComponent(txt),'_blank');
+  window.open('https://wa.me/5593992332012?text='+encodeURIComponent(txt),'_blank', 'noopener');
   document.getElementById('rm-form').style.display='none';
   document.getElementById('rm-form-ok').style.display='block';
 }
@@ -3512,11 +3524,11 @@ body.bf-shake{animation:bfShake .35s linear 2}
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4z"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
     Regiões
   </a>
-  <a href="?form=1" target="_blank" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--text2);font-size:9px;font-weight:600;letter-spacing:.2px">
+  <a href="?form=1" target="_blank" rel="noopener noreferrer" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--text2);font-size:9px;font-weight:600;letter-spacing:.2px">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
     Como Comprar
   </a>
-  <a href="?form=1" target="_blank" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--text2);font-size:9px;font-weight:600;letter-spacing:.2px">
+  <a href="?form=1" target="_blank" rel="noopener noreferrer" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--text2);font-size:9px;font-weight:600;letter-spacing:.2px">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.362 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
     Contato
   </a>

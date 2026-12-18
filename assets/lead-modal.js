@@ -94,6 +94,62 @@
     return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  // Texto puro com quebras de linha (nunca vira HTML)
+  function escBr(str) {
+    return escapeHtml(typeof str === 'string' ? str : String(str == null ? '' : str)).replace(/\n/g, '<br>');
+  }
+
+  // URL segura para src/href vindos de configuracao editavel
+  function safeUrlLead(v) {
+    var u = String(v == null ? '' : v).trim();
+    if (!u || /[\s"'<>`\\]/.test(u)) return '';
+    if (/^data:image\/(png|jpe?g|webp);base64,/i.test(u)) return u;
+    if (/^(https?:)?\/\//i.test(u)) return u;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return '';
+    return u;
+  }
+
+  // Anti-spam: carimbo de abertura do modal (honeypot lido do campo oculto)
+  var _leadAbertoEm = Date.now();
+  function lerHoneypot() {
+    var el = document.querySelector('.lead-honeypot');
+    return el ? String(el.value || '') : '';
+  }
+  function camposAntiSpam() {
+    return {
+      confirmacao_site: lerHoneypot(),
+      tempo_preenchimento_ms: Math.max(0, Date.now() - _leadAbertoEm),
+      aberto_em: new Date(_leadAbertoEm).toISOString()
+    };
+  }
+
+  // Envio unico do lead: fetch keepalive; sendBeacon apenas se o fetch falhar
+  // (em caso de sucesso nao ha segundo envio, sem duplicar o lead).
+  function enviarLeadUnico(payloadStr) {
+    var enviado = false;
+    function viaBeacon() {
+      if (enviado) return;
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon('/api/leads', new Blob([payloadStr], { type: 'application/json' }))) {
+          enviado = true;
+        }
+      } catch (e) {}
+    }
+    try {
+      fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payloadStr,
+        keepalive: true
+      }).then(function (r) {
+        if (r && r.ok) { enviado = true; } else { viaBeacon(); }
+      }).catch(function () { viaBeacon(); });
+    } catch (e) { viaBeacon(); }
+  }
+
+  var HONEYPOT_HTML = '<input type="text" name="confirmacao_site" class="lead-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0" value="">';
+  var AVISO_PRIVACIDADE_HTML = '<div class="lead-privacy-note" style="font-size:11px;line-height:1.5;opacity:.75;margin:6px 2px">Seu nome e telefone serão usados apenas para contato sobre o empreendimento. <a href="/privacidade/" target="_blank" rel="noopener noreferrer">Política de privacidade</a></div>';
+
   function aplicarConfigChat(nova) {
     if (!nova || typeof nova !== 'object') return;
     delete configChat.perguntas_fluxo;
@@ -189,6 +245,7 @@
 
   // Sincronização em tempo real via postMessage com o painel ADM
   window.addEventListener('message', function (e) {
+    if (e.origin !== window.location.origin) return;
     if (!e.data) return;
     if (e.data.type === 'UPDATE_DATA' && e.data.data && e.data.data.chat_contato) {
       aplicarConfigChat(e.data.data.chat_contato);
@@ -725,7 +782,7 @@
       '        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
       '      </button>',
       '      <div class="lead-avatar-wrap">',
-      '        <img src="' + (configChat.assistente_avatar || '/imagens/rafael-foto.jpg') + '" alt="Corretor Rafael" class="lead-chat-avatar" id="lead-header-avatar" onerror="this.src=\'/apple-touch-icon.png\'">',
+      '        <img src="' + (escapeHtml(safeUrlLead(configChat.assistente_avatar) || '/imagens/rafael-foto.jpg')) + '" alt="Corretor Rafael" class="lead-chat-avatar" id="lead-header-avatar" onerror="this.src=\'/apple-touch-icon.png\'">',
       '        <span class="lead-online-badge" title="Online agora"></span>',
       '      </div>',
       '      <div class="lead-corretor-meta">',
@@ -815,7 +872,7 @@
     }
     var avatarEl = document.getElementById('lead-header-avatar');
     if (avatarEl && configChat.assistente_avatar) {
-      avatarEl.src = configChat.assistente_avatar;
+      avatarEl.src = safeUrlLead(configChat.assistente_avatar) || '/imagens/rafael-foto.jpg';
     }
     var statusEl = document.getElementById('lead-header-status');
     if (statusEl && !statusEl.querySelector('.lead-status-typing')) {
@@ -936,7 +993,7 @@
 
     var bubble = document.createElement('div');
     bubble.className = 'lead-msg-rafael';
-    bubble.innerHTML = texto + '<span class="lead-msg-time-rafael">' + getHoraAtual() + '</span>';
+    bubble.innerHTML = escBr(texto) + '<span class="lead-msg-time-rafael">' + getHoraAtual() + '</span>';
 
     row.appendChild(bubble);
     return row;
@@ -992,7 +1049,7 @@
     meta.appendChild(timeSpan);
     meta.appendChild(checksSpan);
 
-    bubble.innerHTML = texto;
+    bubble.innerHTML = escBr(texto);
     bubble.appendChild(meta);
     row.appendChild(bubble);
     return row;
@@ -1076,7 +1133,7 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'lead-choice-btn';
-      btn.innerHTML = '<span class="lead-choice-label">' + opt.nome + '</span><span class="lead-choice-arrow">›</span>';
+      btn.innerHTML = '<span class="lead-choice-label">' + escapeHtml(opt.nome) + '</span><span class="lead-choice-arrow">›</span>';
       btn.addEventListener('click', function () {
         leadData.empreendimento = opt.nome;
         leadData.empreendimento_slug = opt.slug;
@@ -1127,7 +1184,7 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'lead-skip-step-btn';
-    btn.innerHTML = texto;
+    btn.innerHTML = escapeHtml(texto);
     btn.addEventListener('click', callback);
     return btn;
   }
@@ -1591,6 +1648,10 @@
         respostas_extras: null,
         whatsapp_enviado: true
       };
+      var _anti = camposAntiSpam();
+      payload.confirmacao_site = _anti.confirmacao_site;
+      payload.tempo_preenchimento_ms = _anti.tempo_preenchimento_ms;
+      payload.aberto_em = _anti.aberto_em;
       var payloadStr = JSON.stringify(payload);
 
       try {
@@ -1600,19 +1661,7 @@
         localStorage.setItem('rt_leads_backup', JSON.stringify(backup.slice(0, 50)));
       } catch (eBkp) {}
 
-      if (navigator.sendBeacon) {
-        try {
-          navigator.sendBeacon('/api/leads', new Blob([payloadStr], { type: 'application/json' }));
-        } catch (eBeacon) {}
-      }
-      fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payloadStr,
-        keepalive: true
-      }).catch(function (err) {
-        console.warn('Registro de lead via fetch:', err);
-      });
+      enviarLeadUnico(payloadStr);
     } catch (eGeral) {
       console.warn('Erro ao disparar envio do lead:', eGeral);
     }
@@ -1638,7 +1687,7 @@
     var numDestino = (configChat.numero_whatsapp || NUMERO_RAFAEL).replace(/\D/g, '');
     var wppUrl = 'https://wa.me/' + numDestino + '?text=' + encodeURIComponent(mensagemFinal);
 
-    window.open(wppUrl, '_blank');
+    window.open(wppUrl, '_blank', 'noopener');
     setTimeout(fecharModal, 500);
   }
 
@@ -1655,7 +1704,9 @@
     var card = document.createElement('div');
     card.className = 'lead-input-card';
     card.innerHTML = [
-      '<input type="text" id="chat-input-nome" class="lead-chat-field" placeholder="' + escapeHtml(placeholder) + '" autocomplete="name" autocapitalize="words" value="' + (leadData.nome || '') + '">',
+      '<input type="text" id="chat-input-nome" class="lead-chat-field" placeholder="' + escapeHtml(placeholder) + '" autocomplete="name" autocapitalize="words" value="' + escapeHtml(leadData.nome || '') + '">',
+      HONEYPOT_HTML,
+      AVISO_PRIVACIDADE_HTML,
       '<div id="chat-error-nome" class="lead-error-msg">Por favor, informe seu nome.</div>',
       '<button type="button" id="chat-btn-nome" class="lead-btn-submit-action">',
       '  ' + escapeHtml(btnTexto) + ' <span>→</span>',
@@ -2320,7 +2371,7 @@
       function criarGrupoHorarios(titulo, icone, listaHoras) {
         var grp = document.createElement('div');
         grp.className = 'lead-time-group';
-        grp.innerHTML = '<div class="lead-time-group-title"><span>' + icone + '</span> ' + titulo + ' (08h às 18h)</div>';
+        grp.innerHTML = '<div class="lead-time-group-title"><span>' + escapeHtml(icone) + '</span> ' + escapeHtml(titulo) + ' (08h às 18h)</div>';
         var grid = document.createElement('div');
         grid.className = 'lead-time-grid';
 
@@ -2385,7 +2436,9 @@
       var cardWpp = document.createElement('div');
       cardWpp.className = 'lead-input-card';
       cardWpp.innerHTML = [
-        '<input type="tel" id="chat-input-tel" name="tel" class="lead-chat-field" placeholder="' + escapeHtml(placeholderTel) + '" autocomplete="tel" inputmode="numeric" required value="' + (leadData.telefone || '') + '">',
+        '<input type="tel" id="chat-input-tel" name="tel" class="lead-chat-field" placeholder="' + escapeHtml(placeholderTel) + '" autocomplete="tel" inputmode="numeric" required value="' + escapeHtml(leadData.telefone || '') + '">',
+        HONEYPOT_HTML,
+        AVISO_PRIVACIDADE_HTML,
         '<div id="chat-error-tel" class="lead-error-msg">Por favor, informe um número de WhatsApp válido com DDD.</div>',
         '<button type="button" id="chat-btn-final" class="lead-btn-submit-action">',
         '  <span>📲</span> ' + escapeHtml(btnTextoWpp),
@@ -2455,6 +2508,10 @@
             respostas_extras: dados.respostas_extras || null,
             whatsapp_enviado: true
           };
+          var _anti = camposAntiSpam();
+          payload.confirmacao_site = _anti.confirmacao_site;
+          payload.tempo_preenchimento_ms = _anti.tempo_preenchimento_ms;
+          payload.aberto_em = _anti.aberto_em;
 
           var payloadStr = JSON.stringify(payload);
 
@@ -2466,23 +2523,8 @@
             localStorage.setItem('rt_leads_backup', JSON.stringify(backup.slice(0, 50)));
           } catch (eBkp) {}
 
-          // 1. sendBeacon (garante envio mesmo se a aba fechar ou mudar de foco para o app do WhatsApp)
-          if (navigator.sendBeacon) {
-            try {
-              var blob = new Blob([payloadStr], { type: 'application/json' });
-              navigator.sendBeacon('/api/leads', blob);
-            } catch (eBeacon) {}
-          }
-
-          // 2. Fetch com keepalive: true (padrão W3C para garantir finalização da requisição)
-          fetch('/api/leads', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: payloadStr,
-            keepalive: true
-          }).catch(function (err) {
-            console.warn('Registro de lead via fetch:', err);
-          });
+          // Envio unico (fetch keepalive; beacon so em falha) para nao duplicar o lead
+          enviarLeadUnico(payloadStr);
         } catch (eGeral) {
           console.warn('Erro ao disparar envio do lead:', eGeral);
         }
@@ -2518,7 +2560,7 @@
         var wppUrl = 'https://wa.me/' + numDestino + '?text=' + encodeURIComponent(mensagemFinal);
 
         fecharModal();
-        window.open(wppUrl, '_blank');
+        window.open(wppUrl, '_blank', 'noopener');
 
         btnFinal.disabled = false;
         btnFinal.innerHTML = '<span>📲</span> ' + escapeHtml(btnTextoWpp);
@@ -2528,6 +2570,7 @@
 
   // Reiniciar/Resetar Conversa (limpa persistência e recomeça do zero para testes)
   function resetarConversa(empSobrescrito, etapaInicial) {
+    _leadAbertoEm = Date.now();
     injetarModalHTML();
     carregarConfiguracoesChat();
 
@@ -2578,6 +2621,7 @@
 
   // Abrir Modal de Chat
   function abrirModal(empSobrescrito, forcarNovo, etapaInicial) {
+    _leadAbertoEm = Date.now();
     injetarModalHTML();
     carregarConfiguracoesChat();
 

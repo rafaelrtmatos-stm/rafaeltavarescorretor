@@ -66,6 +66,16 @@ tbody tr{cursor:pointer}
 </style>
 </head>
 <body>
+<script>
+/* Utilidades de escape (seguranca XSS) */
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function escBr(v){return esc(v).replace(/\n/g,'<br>');}
+function escRich(v){return escBr(v).replace(/&lt;(\/?)(em|strong|br)\s*\/?&gt;/gi,'<$1$2>');}
+function safeUrl(v){var u=String(v==null?'':v).trim();if(!u||/[\s"'<>`\\]/.test(u))return '';if(/^data:image\/(png|jpe?g|webp);base64,/i.test(u))return u;if(/^(https?:)?\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u))return '';return u;}
+function safeColor(v){var c=String(v==null?'':v).trim();return /^#[0-9a-fA-F]{3,8}$/.test(c)?c:'';}
+function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+</script>
+
 <div class="wrap">
 <header>
   <div class="logo"><img src="/logo-rt.png" alt="">RAFAEL TAVARES</div>

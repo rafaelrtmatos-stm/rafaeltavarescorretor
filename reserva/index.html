@@ -516,6 +516,16 @@ select.input option{background:#FFFFFF;color:#1A1710}
 <script src="/assets/reserva-supabase.js"></script>
 </head>
 <body>
+<script>
+/* Utilidades de escape (seguranca XSS) */
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function escBr(v){return esc(v).replace(/\n/g,'<br>');}
+function escRich(v){return escBr(v).replace(/&lt;(\/?)(em|strong|br)\s*\/?&gt;/gi,'<$1$2>');}
+function safeUrl(v){var u=String(v==null?'':v).trim();if(!u||/[\s"'<>`\\]/.test(u))return '';if(/^data:image\/(png|jpe?g|webp);base64,/i.test(u))return u;if(/^(https?:)?\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u))return '';return u;}
+function safeColor(v){var c=String(v==null?'':v).trim();return /^#[0-9a-fA-F]{3,8}$/.test(c)?c:'';}
+function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+</script>
+
 
 <header class="header">
   <a href="../" class="header-brand">
@@ -1515,10 +1525,10 @@ function renderResultados(data, ampliado){
     div.onmouseout=function(){this.style.background='transparent';}
     div.innerHTML=
       '<div style="display:flex;align-items:center;gap:8px">'
-      +'<span style="background:rgba(169,130,47,0.12);border:1px solid rgba(169,130,47,0.3);color:#8C6B26;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px;white-space:nowrap">'+item.cep+'</span>'
-      +'<span style="color:#1A1710;font-weight:600">'+item.logradouro+'</span>'
+      +'<span style="background:rgba(169,130,47,0.12);border:1px solid rgba(169,130,47,0.3);color:#8C6B26;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px;white-space:nowrap">'+esc(item.cep)+'</span>'
+      +'<span style="color:#1A1710;font-weight:600">'+esc(item.logradouro)+'</span>'
       +'</div>'
-      +'<div style="font-size:11px;color:rgba(26,23,16,0.55);margin-top:3px;padding-left:2px">'+item.bairro+' · '+item.localidade+'/'+item.uf+'</div>';
+      +'<div style="font-size:11px;color:rgba(26,23,16,0.55);margin-top:3px;padding-left:2px">'+esc(item.bairro)+' · '+esc(item.localidade)+'/'+esc(item.uf)+'</div>';
     div.onclick=function(){
       document.getElementById('cep').value=item.cep;
       document.getElementById('cep').classList.add('ok');
@@ -1528,7 +1538,7 @@ function renderResultados(data, ampliado){
       document.getElementById('cidade').value=item.localidade||'';
       document.getElementById('uf').value=item.uf||'';
       const h=document.getElementById('h-cep');
-      h.className='hint ok-txt';h.textContent='✅ CEP '+item.cep+' selecionado!';
+      h.className='hint ok-txt';h.textContent='✅ CEP '+esc(item.cep)+' selecionado!';
       document.getElementById('busca-rua-wrap').style.display='none';
       const btn=document.getElementById('btn-nao-sei-cep');
       btn.textContent='🔍 Não sei o CEP — buscar por rua';
@@ -3058,7 +3068,7 @@ function enviar(){
     }
   } catch(e) {}
 
-  confirmarDocumentoPaes(function(){window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank');});
+  confirmarDocumentoPaes(function(){window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank', 'noopener');});
 }
 
 function copiarCadastro(){
@@ -3176,7 +3186,7 @@ function fecharPopupConclusao(){
 
 function popupEnviarWhatsapp(){
   const msg=montarMensagemCadastro();
-  confirmarDocumentoPaes(function(){window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank');});
+  confirmarDocumentoPaes(function(){window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank', 'noopener');});
 }
 
 function popupCopiarDados(){

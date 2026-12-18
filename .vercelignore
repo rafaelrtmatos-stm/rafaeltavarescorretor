@@ -1,0 +1,20 @@
+# Legado, fontes e dados internos: fora do deploy publico
+server.js
+site-server.js
+corretores-api.js
+src
+data
+temp_corretores
+blackfriday-src
+teste-layout
+sites
+public
+vite.config.ts
+package.json
+bun.lock
+AGENTS.md
+README.md
+metadata.json
+.replit
+.env.example
+.gitignore

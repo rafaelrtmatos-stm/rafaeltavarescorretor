@@ -97,6 +97,16 @@ footer { background: var(--bg2); border-top: 1px solid rgba(201,168,76,0.15); pa
 </style>
 </head>
 <body>
+<script>
+/* Utilidades de escape (seguranca XSS) */
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function escBr(v){return esc(v).replace(/\n/g,'<br>');}
+function escRich(v){return escBr(v).replace(/&lt;(\/?)(em|strong|br)\s*\/?&gt;/gi,'<$1$2>');}
+function safeUrl(v){var u=String(v==null?'':v).trim();if(!u||/[\s"'<>`\\]/.test(u))return '';if(/^data:image\/(png|jpe?g|webp);base64,/i.test(u))return u;if(/^(https?:)?\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u))return '';return u;}
+function safeColor(v){var c=String(v==null?'':v).trim();return /^#[0-9a-fA-F]{3,8}$/.test(c)?c:'';}
+function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+</script>
+
 
 <nav>
   <a href="/" style="display:inline-flex;line-height:0"><img src="/logo-rt.png" alt="RT Corretor" style="width:52px;height:52px;object-fit:contain;border-radius:12px;cursor:pointer"></a>
@@ -248,7 +258,7 @@ footer { background: var(--bg2); border-top: 1px solid rgba(201,168,76,0.15); pa
       </button>
     </div>
 
-    <a href="https://www.google.com/maps/search/?api=1&query=-2.442361,-54.82825" target="_blank" rel="noopener" onclick="return comoChegarClick(event, 'https://www.google.com/maps/search/?api=1&query=-2.442361,-54.82825')" style="display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:var(--gold);color:#000;padding:12px 24px;border-radius:100px;font-size:12px;font-weight:700;letter-spacing:.5px;text-decoration:none">
+    <a href="https://www.google.com/maps/search/?api=1&query=-2.442361,-54.82825" target="_blank" rel="noopener noreferrer" onclick="return comoChegarClick(event, 'https://www.google.com/maps/search/?api=1&query=-2.442361,-54.82825')" style="display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:var(--gold);color:#000;padding:12px 24px;border-radius:100px;font-size:12px;font-weight:700;letter-spacing:.5px;text-decoration:none">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
       Como chegar
     </a>
@@ -260,11 +270,11 @@ footer { background: var(--bg2); border-top: 1px solid rgba(201,168,76,0.15); pa
       <p style="font-size:13.5px;color:var(--text2);max-width:540px;margin:0 auto 24px;line-height:1.6;">Tire suas dúvidas sobre parcelas, metragens de lotes ou solicite um agendamento de visita no local.</p>
       
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-        <a href="?form=1" target="_blank" class="btn-wpp" style="font-size:14px;padding:15px 30px;box-shadow:0 6px 24px rgba(37,211,102,0.35);display:inline-flex;align-items:center;gap:10px;border-radius:100px;text-decoration:none;">
+        <a href="?form=1" target="_blank" rel="noopener noreferrer" class="btn-wpp" style="font-size:14px;padding:15px 30px;box-shadow:0 6px 24px rgba(37,211,102,0.35);display:inline-flex;align-items:center;gap:10px;border-radius:100px;text-decoration:none;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
           Falar com Rafael no WhatsApp
         </a>
-        <a href="https://chat.whatsapp.com/JAHYKgGSDTy5lXAfwNo1Zl?s=cl&p=i&iam=2" target="_blank" style="font-size:13px;padding:14px 24px;border-radius:100px;background:rgba(201,168,76,0.1);border:1.5px solid rgba(201,168,76,0.45);color:var(--gold);text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-weight:700;transition:all .2s;" onmouseover="this.style.background='rgba(201,168,76,0.2)';this.style.borderColor='var(--gold)'" onmouseout="this.style.background='rgba(201,168,76,0.1)';this.style.borderColor='rgba(201,168,76,0.45)'">
+        <a href="https://chat.whatsapp.com/JAHYKgGSDTy5lXAfwNo1Zl?s=cl&p=i&iam=2" target="_blank" rel="noopener noreferrer" style="font-size:13px;padding:14px 24px;border-radius:100px;background:rgba(201,168,76,0.1);border:1.5px solid rgba(201,168,76,0.45);color:var(--gold);text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-weight:700;transition:all .2s;" onmouseover="this.style.background='rgba(201,168,76,0.2)';this.style.borderColor='var(--gold)'" onmouseout="this.style.background='rgba(201,168,76,0.1)';this.style.borderColor='rgba(201,168,76,0.45)'">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
           Entrar no Grupo VIP
         </a>
@@ -351,7 +361,7 @@ document.addEventListener('keydown',function(e){
   </div>
   <!-- RODAPÉ -->
   <div style="padding:14px 18px;border-top:1px solid rgba(201,168,76,0.12);flex-shrink:0">
-    <a href="?form=1" target="_blank" onclick="fecharMenu()" style="display:flex;align-items:center;justify-content:center;gap:9px;background:#25d366;color:#000;padding:13px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none">
+    <a href="?form=1" target="_blank" rel="noopener noreferrer" onclick="fecharMenu()" style="display:flex;align-items:center;justify-content:center;gap:9px;background:#25d366;color:#000;padding:13px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
       Falar com Rafael
     </a>
@@ -423,9 +433,9 @@ function abrirGaleriaLightbox(idx){
   if(!track)return;
   track.innerHTML=galeria.map(function(url){
     if(glbIsVideo(url)){
-      return '<div style="min-width:100%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><video src="'+url+'" controls playsinline poster="'+url+'" style="max-width:92vw;max-height:85vh;width:auto;height:auto;border-radius:8px" autoplay muted loop></video></div>';
+      return '<div style="min-width:100%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><video src="'+safeUrl(url)+'" controls playsinline poster="'+safeUrl(url)+'" style="max-width:92vw;max-height:85vh;width:auto;height:auto;border-radius:8px" autoplay muted loop></video></div>';
     }
-    return '<div style="min-width:100%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="'+url+'" style="max-width:92vw;max-height:85vh;width:auto;height:auto;object-fit:contain;border-radius:8px;cursor:pointer" onclick="galeriaLightboxNav(1)" alt="Pajuçara"></div>';
+    return '<div style="min-width:100%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="'+safeUrl(url)+'" style="max-width:92vw;max-height:85vh;width:auto;height:auto;object-fit:contain;border-radius:8px;cursor:pointer" onclick="galeriaLightboxNav(1)" alt="Pajuçara"></div>';
   }).join('');
   var lb=document.getElementById('galeria-lightbox');
   if(lb) lb.style.display='flex';
@@ -516,9 +526,9 @@ document.addEventListener('DOMContentLoaded',function(){
       grid.innerHTML=galeria.map(function(url,idx){
         var isVideo=glbIsVideo(url);
         if(isVideo){
-          return '<div style="'+cardStyle+'" onclick="abrirGaleriaLightbox('+idx+')"><video src="'+url+'" muted playsinline preload="metadata" poster="'+url+'" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;pointer-events:none" autoplay muted loop></video><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"><div style="width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid #fff;margin-left:3px"></div></div></div></div>';
+          return '<div style="'+cardStyle+'" onclick="abrirGaleriaLightbox('+idx+')"><video src="'+safeUrl(url)+'" muted playsinline preload="metadata" poster="'+safeUrl(url)+'" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;pointer-events:none" autoplay muted loop></video><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"><div style="width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid #fff;margin-left:3px"></div></div></div></div>';
         }
-        return '<div style="'+cardStyle+';aspect-ratio:16/9" onclick="abrirGaleriaLightbox('+idx+')"><img src="'+url+'" alt="Pajuçara" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></div>';
+        return '<div style="'+cardStyle+';aspect-ratio:16/9" onclick="abrirGaleriaLightbox('+idx+')"><img src="'+safeUrl(url)+'" alt="Pajuçara" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></div>';
       }).join('');
     }).catch(function(){});
 });
@@ -589,7 +599,7 @@ function compartilharPagina(){
   if(navigator.share){
     navigator.share({title:titulo,url:url}).catch(function(){});
   } else {
-    window.open('https://wa.me/?text='+encodeURIComponent(titulo+' — '+url),'_blank');
+    window.open('https://wa.me/?text='+encodeURIComponent(titulo+' — '+url),'_blank', 'noopener');
   }
 }
 </script>
