@@ -6,6 +6,21 @@
   "framework": null,
   "redirects": [
     {
+      "source": "/adm",
+      "destination": "/admin/",
+      "permanent": false
+    },
+    {
+      "source": "/adm/",
+      "destination": "/admin/",
+      "permanent": false
+    },
+    {
+      "source": "/adm/:path*",
+      "destination": "/admin/:path*",
+      "permanent": false
+    },
+    {
       "source": "/alenquer/reserva",
       "destination": "/reserva/",
       "permanent": false
