@@ -1012,5 +1012,21 @@ function compartilharPagina(){
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&fs.classList.contains('aberto')) fecharFs(); });
 })();
 </script>
+<script>
+/* Rolagem suave de ~1s nos botões internos (regra AGENTS.md) */
+(function(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.addEventListener('click',function(ev){
+    var a=ev.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute('href'); if(id.length<2) return;
+    var el=document.querySelector(id); if(!el) return;
+    ev.preventDefault();
+    var start=window.scrollY, end=el.getBoundingClientRect().top+start-70, t0=null, dur=1000;
+    function step(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/dur,1), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      window.scrollTo(0,start+(end-start)*e); if(p<1)requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  });
+})();
+</script>
 </body>
 </html>
