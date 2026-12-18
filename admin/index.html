@@ -1624,7 +1624,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
   <div id="auth-screen">
     <div class="auth-card">
       <div class="auth-logo">
-        <img src="../rafael-foto.jpg" alt="Rafael Tavares" onerror="this.parentElement.innerHTML='👔'">
+        <img src="../rafael-foto.jpg" alt="Rafael Tavares" onerror="this.parentElement.innerHTML='RT'">
       </div>
       <div class="auth-title">Rafael Tavares</div>
       <div class="auth-sub">Painel de Gestão Imobiliária</div>
@@ -1682,7 +1682,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
             <div style="font-size:10.5px;color:var(--text-muted);">Painel do Administrador</div>
           </div>
         </div>
-        <button class="sidebar-close-btn" onclick="closeSidebar()" aria-label="Fechar Menu">✕ Fechar</button>
+        <button class="sidebar-close-btn" onclick="closeSidebar()" aria-label="Fechar Menu">Fechar</button>
       </div>
 
       <!-- Filtro rápido de itens no menu -->
@@ -1745,9 +1745,9 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           Prévia ao Vivo em Tempo Real
         </div>
         <div class="preview-actions">
-          <button class="preview-action-icon" title="Recarregar Prévia" onclick="refreshPreview()">🔄</button>
-          <button class="preview-action-icon" title="Abrir em Nova Aba" onclick="openLiveTab()">↗️</button>
-          <button class="preview-action-icon" title="Fechar Prévia (Mobile)" onclick="closeMobilePreview()">✕</button>
+          <button class="preview-action-icon" title="Recarregar Prévia" onclick="refreshPreview()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
+          <button class="preview-action-icon" title="Abrir em Nova Aba" onclick="openLiveTab()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>
+          <button class="preview-action-icon" title="Fechar Prévia (Mobile)" onclick="closeMobilePreview()" aria-label="Fechar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
       </div>
       <div class="preview-frame-container">
@@ -1773,8 +1773,8 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
   <div id="modal-nova-regiao" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);backdrop-filter:blur(6px);z-index:300;align-items:center;justify-content:center;padding:16px;">
     <div style="background:var(--bg-card);border:1px solid var(--gold-border);border-radius:var(--radius-md);max-width:480px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,0.9);animation:fadeIn 0.2s ease;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:10px;">
-        <h3 style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold);font-weight:700;">➕ Cadastrar Nova Região</h3>
-        <button onclick="fecharNovaRegiaoModal()" style="background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer;line-height:1;">✕</button>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold);font-weight:700;">Cadastrar Nova Região</h3>
+        <button onclick="fecharNovaRegiaoModal()" aria-label="Fechar" style="background:none;border:none;color:var(--text-muted);cursor:pointer;line-height:1;padding:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <div style="display:flex;flex-direction:column;gap:12px;">
         <div>
@@ -1783,7 +1783,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div>
-            <label class="form-label">Emoji / Ícone</label>
+            <label class="form-label">Ícone da região no site</label>
             <input type="text" id="nova-reg-emoji" class="form-control" value="🏡" style="text-align:center;font-size:18px;">
           </div>
           <div>
@@ -1798,8 +1798,8 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         <div>
           <label class="form-label">Status Inicial</label>
           <select id="nova-reg-status" class="form-control">
-            <option value="disponivel">🟢 Disponível para Venda</option>
-            <option value="lancamento" selected>⭐ Lançamento Oficial</option>
+            <option value="disponivel">Disponível para Venda</option>
+            <option value="lancamento" selected>Lançamento Oficial</option>
             <option value="em-breve">⏳ Em Breve</option>
           </select>
         </div>
@@ -1813,7 +1813,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
 
   <!-- ═══ FLOATING MOBILE PREVIEW BUTTON ═══ -->
   <button class="mobile-preview-fab" onclick="openMobilePreview()">
-    <span>👁️</span> Ver Prévia ao Vivo
+    Ver Prévia ao Vivo
   </button>
 
   <!-- ═══ TOAST CONTAINER ═══ -->
@@ -1944,12 +1944,12 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           localStorage.setItem(AUTH_KEY, inp); // usada só para publicar no Supabase (que valida o hash)
           sessionStorage.setItem('admin_logged', 'true');
           document.getElementById('auth-screen').style.display = 'none';
-          toast('✅ Bem-vindo ao painel!', 'ok');
+          toast('Bem-vindo ao painel!', 'ok');
         } else {
-          toast('❌ ' + ((res.d && res.d.error) || 'Senha incorreta!'), 'err');
+          toast(((res.d && res.d.error) || 'Senha incorreta!'), 'err');
         }
       }).catch(function() {
-        toast('❌ Sem conexão com o servidor.', 'err');
+        toast('Sem conexão com o servidor.', 'err');
       });
     }
 
@@ -2140,7 +2140,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">👔 Dados Principais</div>
+            <div class="card-title">Dados Principais</div>
           </div>
           <div class="form-grid">
             <div class="form-group">
@@ -2164,7 +2164,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">📱 Contato & WhatsApp</div>
+            <div class="card-title">Contato & WhatsApp</div>
           </div>
           <div class="form-grid">
             <div class="form-group">
@@ -2189,15 +2189,15 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🖼️ Foto de Perfil Oficial</div>
+            <div class="card-title">Foto de Perfil Oficial</div>
           </div>
           <div class="media-uploader" onclick="document.getElementById('file-foto-perfil').click()">
             <input type="file" id="file-foto-perfil" accept="image/*" onchange="uploadFotoPerfil(this)">
-            <p style="font-weight:600;font-size:14px;color:var(--gold)">📸 Clique ou arraste para alterar sua foto de perfil</p>
+            <p style="font-weight:600;font-size:14px;color:var(--gold)">Clique ou arraste para alterar sua foto de perfil</p>
             <p style="font-size:12px;color:var(--text-dim);margin-top:4px">Suporta JPG, PNG e WebP (até 5MB)</p>
           </div>
           <div class="media-preview-box" id="prev-foto-perfil" style="max-width:180px;height:180px;margin:14px auto 0;border-radius:50%;border:3px solid var(--gold)">
-            <img src="../rafael-foto.jpg?_=${Date.now()}" alt="Foto Perfil" onerror="this.parentElement.innerHTML='<span style=font-size:40px>👤</span>'">
+            <img src="../rafael-foto.jpg?_=${Date.now()}" alt="Foto Perfil" onerror="this.parentElement.innerHTML='<span style=font-size:28px;font-weight:800>RT</span>'">
           </div>
         </div>
       `;
@@ -2216,7 +2216,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">✨ Textos de Destaque</div>
+            <div class="card-title">Textos de Destaque</div>
           </div>
           <div class="form-grid full">
             <div class="form-group">
@@ -2249,7 +2249,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">📖 Sobre Rafael Tavares</div>
+            <div class="card-title">Sobre Rafael Tavares</div>
           </div>
           <div class="form-grid full">
             <div class="form-group">
@@ -2289,14 +2289,14 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
             <p class="editor-desc">Padronização unificada de dados, valores, mapa e galeria para ${regMeta.nome}.</p>
           </div>
           <div style="display:flex;gap:8px">
-            <button class="btn btn-gold btn-sm" onclick="salvarRegiaoEspecifica('${regId}')">💾 Salvar ${regMeta.nome}</button>
+            <button class="btn btn-gold btn-sm" onclick="salvarRegiaoEspecifica('${regId}')">Salvar ${regMeta.nome}</button>
           </div>
         </div>
 
         <!-- 1. IDENTIFICAÇÃO E STATUS -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🏷️ Informações Básicas</div>
+            <div class="card-title">Informações Básicas</div>
             <span class="nav-badge gold">${regMeta.badge || 'Região'}</span>
           </div>
           <div class="form-grid">
@@ -2311,11 +2311,11 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
             <div class="form-group">
               <label class="form-label">Status do Imóvel</label>
               <select class="form-control" id="reg-status-${regId}" onchange="syncLive()">
-                <option value="disponivel" ${regData.status==='disponivel'?'selected':''}>🟢 Disponível para Venda</option>
-                <option value="lancamento" ${regData.status==='lancamento'?'selected':''}>⭐ Lançamento Oficial</option>
+                <option value="disponivel" ${regData.status==='disponivel'?'selected':''}>Disponível para Venda</option>
+                <option value="lancamento" ${regData.status==='lancamento'?'selected':''}>Lançamento Oficial</option>
                 <option value="em-breve" ${regData.status==='em-breve'?'selected':''}>⏳ Em Breve / Pré-Reserva</option>
-                <option value="ultimas-unidades" ${regData.status==='ultimas-unidades'?'selected':''}>🔥 Últimas Unidades</option>
-                <option value="esgotado" ${regData.status==='esgotado'?'selected':''}>🚫 100% Vendido</option>
+                <option value="ultimas-unidades" ${regData.status==='ultimas-unidades'?'selected':''}>Últimas Unidades</option>
+                <option value="esgotado" ${regData.status==='esgotado'?'selected':''}>100% Vendido</option>
               </select>
             </div>
             <div class="form-group">
@@ -2328,7 +2328,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         <!-- 2. PREÇOS, CONDIÇÕES & WHATSAPP -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">💰 Valores & Mensagem WhatsApp</div>
+            <div class="card-title">Valores & Mensagem WhatsApp</div>
           </div>
           <div class="form-grid">
             <div class="form-group">
@@ -2350,7 +2350,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         <!-- 3. LOCALIZAÇÃO NO MAPA & COORDENADAS -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">📍 Coordenadas Geográficas (GPS)</div>
+            <div class="card-title">Coordenadas Geográficas (GPS)</div>
           </div>
           <div class="form-grid">
             <div class="form-group">
@@ -2364,14 +2364,14 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
             <div class="form-group">
               <label class="form-label">Cor do Pino no Mapa</label>
               <select class="form-control" id="reg-cor-${regId}" onchange="syncLive()">
-                <option value="gold" ${(pino.cor||regMeta.cor)==='gold'?'selected':''}>🟡 Dourado (Destaque)</option>
-                <option value="green" ${(pino.cor||regMeta.cor)==='green'?'selected':''}>🟢 Verde (Disponível)</option>
-                <option value="blue" ${(pino.cor||regMeta.cor)==='blue'?'selected':''}>🔵 Azul (Praia/Lazer)</option>
-                <option value="purple" ${(pino.cor||regMeta.cor)==='purple'?'selected':''}>🟣 Roxo (Regional)</option>
+                <option value="gold" ${(pino.cor||regMeta.cor)==='gold'?'selected':''}>Dourado (Destaque)</option>
+                <option value="green" ${(pino.cor||regMeta.cor)==='green'?'selected':''}>Verde (Disponível)</option>
+                <option value="blue" ${(pino.cor||regMeta.cor)==='blue'?'selected':''}>Azul (Praia/Lazer)</option>
+                <option value="purple" ${(pino.cor||regMeta.cor)==='purple'?'selected':''}>Roxo (Regional)</option>
               </select>
             </div>
             <div class="form-group" style="justify-content:flex-end">
-              <button class="btn btn-outline" onclick="abrirGoogleMapsCoord('${regId}')">🗺️ Ver no Google Maps</button>
+              <button class="btn btn-outline" onclick="abrirGoogleMapsCoord('${regId}')">Ver no Google Maps</button>
             </div>
           </div>
         </div>
@@ -2379,11 +2379,11 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         <!-- 4. FOTO PRINCIPAL / CAPA -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🖼️ Foto Principal (Capa)</div>
+            <div class="card-title">Foto Principal (Capa)</div>
           </div>
           <div class="media-uploader" onclick="document.getElementById('file-principal-${regId}').click()">
             <input type="file" id="file-principal-${regId}" accept="image/*" onchange="uploadFotoPrincipalRegiao(this, '${regId}')">
-            <p style="font-weight:600;font-size:14px;color:var(--gold)">📸 Clique ou arraste para trocar a foto principal de ${regMeta.nome}</p>
+            <p style="font-weight:600;font-size:14px;color:var(--gold)">Clique ou arraste para trocar a foto principal de ${regMeta.nome}</p>
             <p style="font-size:12px;color:var(--text-dim);margin-top:4px">Ou cole a URL da imagem no campo abaixo</p>
           </div>
           <div class="form-group" style="margin-top:12px">
@@ -2397,7 +2397,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         <!-- 5. PERMISSÃO DE DOWNLOAD DE ARQUIVOS PARA CORRETORES -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🛡️ Permissão de Download para Corretores</div>
+            <div class="card-title">Permissão de Download para Corretores</div>
           </div>
           <div class="form-group">
             <label class="form-label" style="display:flex;align-items:center;gap:10px;cursor:pointer;">
@@ -2411,12 +2411,12 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         <!-- 6. GERENCIADOR DE GALERIA DE FOTOS & VÍDEOS -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🎞️ Galeria de Fotos e Vídeos (${galeria.length} itens)</div>
-            <button class="btn btn-outline btn-sm" onclick="document.getElementById('file-galeria-${regId}').click()">➕ Adicionar Mídias</button>
+            <div class="card-title">Galeria de Fotos e Vídeos (${galeria.length} itens)</div>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('file-galeria-${regId}').click()">Adicionar Mídias</button>
           </div>
           <div class="media-uploader" onclick="document.getElementById('file-galeria-${regId}').click()">
             <input type="file" id="file-galeria-${regId}" multiple accept="image/*,video/*" onchange="uploadGaleriaMultipla(this, '${regId}')">
-            <p style="font-weight:600;font-size:14px;color:var(--gold)">📂 Adicionar Fotos ou Vídeos à Galeria</p>
+            <p style="font-weight:600;font-size:14px;color:var(--gold)">Adicionar Fotos ou Vídeos à Galeria</p>
             <p style="font-size:12px;color:var(--text-dim);margin-top:4px">Selecione vários arquivos de uma vez direto do celular ou computador</p>
           </div>
           <div class="gallery-grid" id="galeria-grid-${regId}">
@@ -2436,10 +2436,10 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           <div class="gallery-card">
             ${isVideo ? '<video src="'+escapeHtml(item)+'" muted></video>' : '<img src="'+escapeHtml(item)+'" alt="Foto '+idx+'">'}
             <div class="gallery-card-actions">
-              <button class="gallery-action-btn" title="Definir como Principal" onclick="definirFotoComoPrincipal('${regId}', '${escapeHtml(item)}')">⭐</button>
-              <button class="gallery-action-btn" title="Remover" onclick="removerItemGaleria('${regId}', ${idx})">🗑️</button>
+              <button class="gallery-action-btn" title="Definir como Principal" onclick="definirFotoComoPrincipal('${regId}', '${escapeHtml(item)}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+              <button class="gallery-action-btn" title="Remover" onclick="removerItemGaleria('${regId}', ${idx})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
             </div>
-            <span class="gallery-tag">${isVideo ? '🎥 Vídeo' : '📷 Foto'} #${idx+1}</span>
+            <span class="gallery-tag">${isVideo ? 'Vídeo' : 'Foto'} #${idx+1}</span>
           </div>
         `;
       }).join('');
@@ -2452,7 +2452,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       container.innerHTML = `
         <div class="editor-header">
           <div>
-            <h2 class="editor-title">⭐ Lançamento Especial: <span>Bairro Mararu</span></h2>
+            <h2 class="editor-title">Lançamento Especial: <span>Bairro Mararu</span></h2>
             <p class="editor-desc">Configuração da página exclusiva e contagem regressiva de lançamento.</p>
           </div>
         </div>
@@ -2469,8 +2469,8 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
             <div class="form-group">
               <label class="form-label">Status do Lançamento</label>
               <select class="form-control" id="lanc-ativo" onchange="syncLive()">
-                <option value="true" ${lanc.ativo!==false?'selected':''}>🟢 Lançamento Ativo (Exibir contagem)</option>
-                <option value="false" ${lanc.ativo===false?'selected':''}>⏸️ Desativar Temporariamente</option>
+                <option value="true" ${lanc.ativo!==false?'selected':''}>Lançamento Ativo (Exibir contagem)</option>
+                <option value="false" ${lanc.ativo===false?'selected':''}>⏸Desativar Temporariamente</option>
               </select>
             </div>
             <div class="form-group span-2">
@@ -2492,15 +2492,15 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       container.innerHTML = `
         <div class="editor-header">
           <div>
-            <h2 class="editor-title">📍 Mapa Interativo & <span>Pinos</span></h2>
+            <h2 class="editor-title">Mapa Interativo & <span>Pinos</span></h2>
             <p class="editor-desc">Gerencie a localização e tamanho dos pinos no mapa interativo de Santarém.</p>
           </div>
-          <button class="btn btn-gold btn-sm" onclick="adicionarNovoPino()">➕ Novo Pino no Mapa</button>
+          <button class="btn btn-gold btn-sm" onclick="adicionarNovoPino()">Novo Pino no Mapa</button>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">📐 Tamanho do Marcador no Mapa</div>
+            <div class="card-title">Tamanho do Marcador no Mapa</div>
           </div>
           <div style="display:flex;align-items:center;gap:16px">
             <input type="range" class="form-control" id="pin-size-range" min="15" max="60" value="${SITE_DATA.pinSize || 30}" style="flex:1;accent-color:var(--gold)" oninput="document.getElementById('pin-size-val').textContent=this.value; SITE_DATA.pinSize=parseInt(this.value); syncLive()">
@@ -2510,19 +2510,19 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">📌 Pinos Cadastrados (${pinos.length})</div>
+            <div class="card-title">Pinos Cadastrados (${pinos.length})</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px">
             ${pinos.map(function(p, i) {
               return `
                 <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-input);padding:12px 14px;border-radius:8px;border:1px solid var(--border)">
                   <div>
-                    <strong style="color:var(--gold)">📍 ${escapeHtml(p.nome || 'Pino')}</strong>
+                    <strong style="color:var(--gold)">${escapeHtml(p.nome || 'Pino')}</strong>
                     <div style="font-size:12px;color:var(--text-muted)">Lat: ${p.lat || '-'} · Lng: ${p.lng || '-'} · ${escapeHtml(p.min || '')}</div>
                   </div>
                   <div style="display:flex;gap:6px">
-                    <button class="btn btn-outline btn-sm" onclick="editarPinoModal(${i})">✏️</button>
-                    <button class="btn btn-danger btn-sm" onclick="excluirPino(${i})">🗑️</button>
+                    <button class="btn btn-outline btn-sm" onclick="editarPinoModal(${i})">Editar</button>
+                    <button class="btn btn-danger btn-sm" onclick="excluirPino(${i})">Excluir</button>
                   </div>
                 </div>
               `;
@@ -2538,7 +2538,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       container.innerHTML = `
         <div class="editor-header">
           <div>
-            <h2 class="editor-title">📊 Números & <span>Resultados</span></h2>
+            <h2 class="editor-title">Números & <span>Resultados</span></h2>
             <p class="editor-desc">Métricas de confiança exibidas no site.</p>
           </div>
         </div>
@@ -2565,7 +2565,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       container.innerHTML = `
         <div class="editor-header">
           <div>
-            <h2 class="editor-title">🛡️ Diferenciais & <span>Benefícios</span></h2>
+            <h2 class="editor-title">Diferenciais & <span>Benefícios</span></h2>
             <p class="editor-desc">Razões para comprar terrenos e imóveis com Rafael Tavares.</p>
           </div>
         </div>
@@ -2602,10 +2602,10 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       container.innerHTML = `
         <div class="editor-header">
           <div>
-            <h2 class="editor-title">💬 Depoimentos de <span>Clientes</span></h2>
+            <h2 class="editor-title">Depoimentos de <span>Clientes</span></h2>
             <p class="editor-desc">Avaliações reais de compradores de lotes e imóveis.</p>
           </div>
-          <button class="btn btn-gold btn-sm" onclick="adicionarDepoimento()">➕ Novo Depoimento</button>
+          <button class="btn btn-gold btn-sm" onclick="adicionarDepoimento()">Novo Depoimento</button>
         </div>
         <div class="card">
           ${deps.map(function(d, idx) {
@@ -2626,7 +2626,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
                   </div>
                 </div>
                 <div style="text-align:right;margin-top:8px">
-                  <button class="btn btn-danger btn-sm" onclick="excluirDepoimento(${idx})">🗑️ Remover</button>
+                  <button class="btn btn-danger btn-sm" onclick="excluirDepoimento(${idx})">Remover</button>
                 </div>
               </div>
             `;
@@ -2641,20 +2641,20 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       container.innerHTML = `
         <div class="editor-header">
           <div>
-            <h2 class="editor-title">⏱️ Histórico de 30 Dias & <span>Backups</span></h2>
+            <h2 class="editor-title">⏱Histórico de 30 Dias & <span>Backups</span></h2>
             <p class="editor-desc">Restaure qualquer alteração anterior com 1 clique. As versões são salvas automaticamente.</p>
           </div>
           <div style="display:flex;gap:8px">
-            <button class="btn btn-outline btn-sm" onclick="baixarBackupJSON()">📥 Exportar JSON</button>
-            <button class="btn btn-gold btn-sm" onclick="document.getElementById('file-restore-json').click()">📤 Importar Backup</button>
+            <button class="btn btn-outline btn-sm" onclick="baixarBackupJSON()">Exportar JSON</button>
+            <button class="btn btn-gold btn-sm" onclick="document.getElementById('file-restore-json').click()">Importar Backup</button>
             <input type="file" id="file-restore-json" accept=".json" style="display:none" onchange="restaurarBackupJSON(this)">
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🕒 Pontos de Restauração Salvos (${history.length})</div>
-            <button class="btn btn-outline btn-sm" onclick="criarPontoRestauracaoManual()">💾 Criar Ponto Agora</button>
+            <div class="card-title">Pontos de Restauração Salvos (${history.length})</div>
+            <button class="btn btn-outline btn-sm" onclick="criarPontoRestauracaoManual()">Criar Ponto Agora</button>
           </div>
           <div class="history-list">
             ${history.length ? history.map(function(item, idx) {
@@ -2663,7 +2663,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
               return `
                 <div class="history-card">
                   <div>
-                    <strong style="color:var(--gold-light)">📅 ${dataFmt}</strong>
+                    <strong style="color:var(--gold-light)">${dataFmt}</strong>
                     <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${escapeHtml(item.nota || 'Salvamento automático')}</div>
                   </div>
                   <button class="btn btn-outline btn-sm" onclick="restaurarVersaoHistorico(${idx})">↺ Reverter para esta versão</button>
@@ -2681,13 +2681,13 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       container.innerHTML = `
         <div class="editor-header">
           <div>
-            <h2 class="editor-title">🐙 Sincronização com o <span>GitHub</span></h2>
+            <h2 class="editor-title">Sincronização com o <span>GitHub</span></h2>
             <p class="editor-desc">Configure o token de acesso pessoal para salvar commits no repositório.</p>
           </div>
         </div>
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🔑 Token Pessoal (Personal Access Token)</div>
+            <div class="card-title">Token Pessoal (Personal Access Token)</div>
           </div>
           <div class="form-grid full">
             <div class="form-group">
@@ -2709,7 +2709,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       container.innerHTML = `
         <div class="editor-header">
           <div>
-            <h2 class="editor-title">🔒 Segurança & <span>Senha</span></h2>
+            <h2 class="editor-title">Segurança & <span>Senha</span></h2>
             <p class="editor-desc">Altere sua senha de acesso ao Painel Administrativo.</p>
           </div>
         </div>
@@ -2737,10 +2737,10 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       var pExtras = Array.isArray(c.perguntas_extras) ? c.perguntas_extras : [];
 
       var catalogo = [
-        { id: 'e1_nome', cardId: 'chat-card-e1', titulo: 'Boas-Vindas & Nome', icon: '👋', badge: 'Etapa 1', ativo: true },
-        { id: 'e2_objetivo', cardId: 'chat-card-e2', titulo: 'Objetivo da Compra', icon: '🎯', badge: 'Etapa 2', ativo: c.etapa2 ? c.etapa2.ativo !== false : true },
+        { id: 'e1_nome', cardId: 'chat-card-e1', titulo: 'Boas-Vindas & Nome', icon: '', badge: 'Etapa 1', ativo: true },
+        { id: 'e2_objetivo', cardId: 'chat-card-e2', titulo: 'Objetivo da Compra', icon: '', badge: 'Etapa 2', ativo: c.etapa2 ? c.etapa2.ativo !== false : true },
         { id: 'e3_planejamento', cardId: 'chat-card-e3', titulo: 'Planejamento / Urgência', icon: '⏳', badge: 'Etapa 3', ativo: c.etapa3 ? c.etapa3.ativo !== false : true },
-        { id: 'e4_pagamento', cardId: 'chat-card-e4', titulo: 'Condição de Pagamento', icon: '💳', badge: 'Etapa 4', ativo: c.etapa4 ? c.etapa4.ativo !== false : true }
+        { id: 'e4_pagamento', cardId: 'chat-card-e4', titulo: 'Condição de Pagamento', icon: '', badge: 'Etapa 4', ativo: c.etapa4 ? c.etapa4.ativo !== false : true }
       ];
 
       pExtras.forEach(function (pe, idx) {
@@ -2748,7 +2748,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           id: 'extra_' + (idx + 1),
           cardId: 'chat-card-extras',
           titulo: pe.pergunta ? (pe.pergunta.length > 40 ? pe.pergunta.slice(0, 40) + '...' : pe.pergunta) : ('Pergunta Extra #' + (idx + 1)),
-          icon: '➕',
+          icon: '',
           badge: 'Extra #' + (idx + 1),
           ativo: pe.ativo !== false
         });
@@ -2758,7 +2758,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         id: 'e5_visita',
         cardId: 'chat-card-e5',
         titulo: 'Agendamento de Visita Presencial',
-        icon: '🏡',
+        icon: '',
         badge: 'Etapa 5',
         ativo: c.etapa5_visita ? c.etapa5_visita.ativo !== false : true
       });
@@ -2814,7 +2814,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       if (editor) renderChatContatoEditor(editor);
       syncLive();
       atualizarSimuladorWpp();
-      toast('↕️ Ordem da pergunta atualizada no fluxo!', 'ok');
+      toast('Ordem da pergunta atualizada no fluxo!', 'ok');
     };
 
     window.restaurarOrdemPadraoFluxo = function () {
@@ -2839,7 +2839,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
               </span>
               <div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <strong style="color:var(--text);font-size:13.5px;">${item.icon} ${escapeHtml(item.titulo)}</strong>
+                  <strong style="color:var(--text);font-size:13.5px;">${escapeHtml(item.titulo)}</strong>
                   <span class="chat-step-badge" style="font-size:10.5px;padding:2px 7px;">${escapeHtml(item.badge)}</span>
                   ${item.ativo 
                     ? '<span style="color:#22c55e;font-size:11.5px;font-weight:600;">● Ativa</span>' 
@@ -2855,7 +2855,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
                 ▼ Descer
               </button>
               <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px;font-size:12px;" onclick="var el = document.getElementById('${item.cardId}'); if(el) el.scrollIntoView({behavior:'smooth'});" title="Rolar até as opções desta etapa">
-                ✏️ Editar
+                Editar
               </button>
             </div>
           </div>
@@ -2863,10 +2863,10 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       }).join('') + `
         <div style="display:flex;align-items:center;gap:12px;background:rgba(37,211,102,0.06);border:1px dashed rgba(37,211,102,0.35);border-radius:8px;padding:10px 14px;margin-top:4px;">
           <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:rgba(37,211,102,0.2);color:#25d366;font-weight:700;font-size:12.5px;">
-            ✓
+            
           </span>
           <div style="flex:1;">
-            <strong style="color:#4ade80;font-size:13px;">📲 Etapa Final: Coleta de WhatsApp & Direcionamento</strong>
+            <strong style="color:#4ade80;font-size:13px;">Etapa Final: Coleta de WhatsApp & Direcionamento</strong>
             <div style="font-size:11.5px;color:var(--text-dim);">Sempre posicionada no encerramento para garantir que todos os dados preenchidos sejam transmitidos com segurança.</div>
           </div>
         </div>
@@ -2947,10 +2947,10 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
                     ▼ Descer
                   </button>
                   <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px;font-size:11.5px;" onclick="duplicarPerguntaExtra(${i})" title="Duplicar esta pergunta">
-                    📑 Duplicar
+                    Duplicar
                   </button>
                   <button type="button" class="chat-btn-delete-question" onclick="removerPerguntaExtra(${i})">
-                    🗑️ Excluir
+                    Excluir
                   </button>
                 </div>
               </div>
@@ -2963,8 +2963,8 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
                 <div class="form-group">
                   <label class="form-label">Tipo de Resposta</label>
                   <select class="form-control" id="chat-cfg-extra-tipo-${i}" onchange="alternarTipoPerguntaExtra(${i});syncLive();">
-                    <option value="opcoes" ${!isTextoLivre ? 'selected' : ''}>🔘 Botões de Escolha Rápida</option>
-                    <option value="texto_livre" ${isTextoLivre ? 'selected' : ''}>✍️ Campo de Texto Livre (Digitável)</option>
+                    <option value="opcoes" ${!isTextoLivre ? 'selected' : ''}>Botões de Escolha Rápida</option>
+                    <option value="texto_livre" ${isTextoLivre ? 'selected' : ''}>Campo de Texto Livre (Digitável)</option>
                   </select>
                 </div>
                 <div class="form-group">
@@ -2995,7 +2995,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       container.innerHTML = `
         <div class="editor-header">
           <div>
-            <h2 class="editor-title">💬 Botão & Fluxo de <span>Conversa</span></h2>
+            <h2 class="editor-title">Botão & Fluxo de <span>Conversa</span></h2>
             <p class="editor-desc">Configure todas as perguntas, opções e textos da janela interativa do WhatsApp que atende os clientes no site.</p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -3003,7 +3003,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
               ↺ Restaurar Padrões
             </button>
             <button type="button" class="btn btn-gold" onclick="salvarTudoGlobal()">
-              💾 Salvar Alterações
+              Salvar Alterações
             </button>
           </div>
         </div>
@@ -3021,10 +3021,10 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="chat-quick-btn" style="background:#be123c;color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(190,18,60,0.35);" onclick="resetarSimuladorChat(1)" title="Apaga todas as respostas do teste anterior e reinicia a conversa do início">
-              🔄 Resetar Simulador (Início)
+              Resetar Simulador (Início)
             </button>
             <button type="button" class="chat-quick-btn btn-gold" onclick="testarChatPreview(1)" title="Abre a conversa na prévia mantendo o ponto atual">
-              👁️ Abrir Conversa
+              Abrir Conversa
             </button>
             <div style="display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,0.3);padding:3px 6px;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.08);">
               <span style="font-size:11px;color:var(--text-dim);font-weight:600;">Pular:</span>
@@ -3050,7 +3050,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           <div class="card-header">
             <div class="card-title">
               <span class="chat-step-badge">Geral</span>
-              👔 Identidade da Janela & WhatsApp de Destino
+              Identidade da Janela & WhatsApp de Destino
             </div>
           </div>
           <div class="form-grid">
@@ -3086,7 +3086,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
             <div class="form-group span-2">
               <label class="chat-toggle-label">
                 <input type="checkbox" id="chat-cfg-som-ativo" ${c.som_ativo !== false ? 'checked' : ''} onchange="syncLive()">
-                <span>🔔 <b>Tocar som suave de notificação do WhatsApp</b> ao exibir novos balões de mensagem.</span>
+                <span><b>Tocar som suave de notificação do WhatsApp</b> ao exibir novos balões de mensagem.</span>
               </label>
             </div>
           </div>
@@ -3097,7 +3097,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           <div class="card-header" style="flex-wrap:wrap;gap:10px;">
             <div class="card-title" style="color:var(--gold);">
               <span class="chat-step-badge" style="background:rgba(212,175,55,0.2);color:var(--gold);border-color:rgba(212,175,55,0.45);">Sequência do Atendimento</span>
-              🔀 Organizar & Reordenar Perguntas do Chat
+              Organizar & Reordenar Perguntas do Chat
             </div>
             <button type="button" class="btn btn-secondary btn-sm" onclick="restaurarOrdemPadraoFluxo()" style="font-size:12px;" title="Restaura a sequência padrão do funil">
               ↺ Restaurar Ordem Padrão
@@ -3116,7 +3116,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           <div class="card-header" style="flex-wrap:wrap;gap:8px;">
             <div class="card-title">
               <span class="chat-step-badge">Etapa 1</span>
-              👋 Boas-Vindas & Identificação do Cliente
+              Boas-Vindas & Identificação do Cliente
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               <span style="font-size:11.5px;color:var(--gold);background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.3);padding:3px 8px;border-radius:4px;font-weight:600;">
@@ -3155,7 +3155,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           <div class="card-header" style="flex-wrap:wrap;gap:8px;">
             <div class="card-title">
               <span class="chat-step-badge">Etapa 2</span>
-              🎯 Objetivo com o Terreno (Morar / Investir)
+              Objetivo com o Terreno (Morar / Investir)
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               <span style="font-size:11.5px;color:var(--gold);background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.3);padding:3px 8px;border-radius:4px;font-weight:600;">
@@ -3216,7 +3216,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           <div class="card-header" style="flex-wrap:wrap;gap:8px;">
             <div class="card-title">
               <span class="chat-step-badge">Etapa 3</span>
-              📅 Planejamento da Compra (Prazo / Momento)
+              Planejamento da Compra (Prazo / Momento)
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               <span style="font-size:11.5px;color:var(--gold);background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.3);padding:3px 8px;border-radius:4px;font-weight:600;">
@@ -3265,7 +3265,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           <div class="card-header" style="flex-wrap:wrap;gap:8px;">
             <div class="card-title">
               <span class="chat-step-badge">Etapa 4</span>
-              💳 Forma de Pagamento & Condições
+              Forma de Pagamento & Condições
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               <span style="font-size:11.5px;color:var(--gold);background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.3);padding:3px 8px;border-radius:4px;font-weight:600;">
@@ -3314,7 +3314,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
             <div class="card-title">
               <span class="chat-step-badge" style="background:rgba(212,175,55,0.15);color:var(--gold);border-color:rgba(212,175,55,0.3);">Personalizado</span>
-              ➕ Perguntas Extras / Personalizadas
+              Perguntas Extras / Personalizadas
             </div>
             <button type="button" class="btn btn-gold btn-sm" onclick="adicionarPerguntaExtra()" style="padding:7px 14px;font-size:12.5px;">
               + Adicionar Pergunta
@@ -3340,7 +3340,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           <div class="card-header" style="flex-wrap:wrap;gap:8px;">
             <div class="card-title">
               <span class="chat-step-badge">Etapa 5</span>
-              🏡 Agendamento de Visita Presencial
+              Agendamento de Visita Presencial
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               <span style="font-size:11.5px;color:var(--gold);background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.3);padding:3px 8px;border-radius:4px;font-weight:600;">
@@ -3382,7 +3382,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           <div class="card-header">
             <div class="card-title">
               <span class="chat-step-badge">Etapas 6 & 7</span>
-              📆 Calendário & Horários da Visita
+              Calendário & Horários da Visita
             </div>
           </div>
           <div class="form-grid">
@@ -3416,7 +3416,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           <div class="card-header">
             <div class="card-title">
               <span class="chat-step-badge">Etapa 8</span>
-              📲 Solicitação do WhatsApp & Botão Final
+              Solicitação do WhatsApp & Botão Final
             </div>
           </div>
           <div class="form-grid">
@@ -3444,12 +3444,12 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           <div class="card-header">
             <div class="card-title">
               <span class="chat-step-badge">WhatsApp</span>
-              📱 Mensagem Completa Enviada ao seu WhatsApp (com todos os dados)
+              Mensagem Completa Enviada ao seu WhatsApp (com todos os dados)
             </div>
           </div>
 
           <div style="background:rgba(37,211,102,0.08);border:1px solid rgba(37,211,102,0.3);border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:13px;line-height:1.6;color:#dcfce7;">
-            ✅ <strong>Todos os dados do cliente são enviados para o seu WhatsApp!</strong><br>
+            <strong>Todos os dados do cliente são enviados para o seu WhatsApp!</strong><br>
             A mensagem aberta no aplicativo <strong>não é genérica</strong>: ela é montada automaticamente com <strong>todos os dados reais</strong> que o cliente preencheu no formulário (Nome, Empreendimento de interesse, Objetivo, Planejamento de compra, Forma de pagamento e Agendamento de visita presencial com data e horário).
           </div>
 
@@ -3457,8 +3457,8 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
             <div class="form-group span-2">
               <label class="form-label">Estilo de Formatação no WhatsApp</label>
               <select class="form-control" id="chat-cfg-wpp-estilo" onchange="atualizarSimuladorWpp(); syncLive();">
-                <option value="organizado" ${(wppMsg.estilo || 'organizado') === 'organizado' ? 'selected' : ''}>📋 Tópicos Organizados com Negrito (Recomendado — leitura rápida no celular)</option>
-                <option value="corrido" ${wppMsg.estilo === 'corrido' ? 'selected' : ''}>💬 Texto Corrido Humanizado (Frases contínuas)</option>
+                <option value="organizado" ${(wppMsg.estilo || 'organizado') === 'organizado' ? 'selected' : ''}>Tópicos Organizados com Negrito (Recomendado — leitura rápida no celular)</option>
+                <option value="corrido" ${wppMsg.estilo === 'corrido' ? 'selected' : ''}>Texto Corrido Humanizado (Frases contínuas)</option>
               </select>
               <span class="form-hint">O formato em tópicos organiza cada dado com marcadores e negrito nativo do WhatsApp (*texto*).</span>
             </div>
@@ -3477,7 +3477,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
             <!-- SIMULADOR REAL DO WHATSAPP -->
             <div class="form-group span-2">
               <label class="form-label" style="display:flex;align-items:center;gap:6px;">
-                <span>📲</span> Simulação em Tempo Real da Mensagem que Você Receberá:
+                Simulação em Tempo Real da Mensagem que Você Receberá:
               </label>
               <div id="wpp-msg-simulator" style="background:#0b141a;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;font-family:system-ui,-apple-system,sans-serif;color:#e9edef;font-size:13.5px;line-height:1.55;white-space:pre-wrap;position:relative;">
                 <!-- Preenchido via script -->
@@ -3490,10 +3490,10 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:12px;flex-wrap:wrap;">
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-secondary" style="border-color:rgba(225,29,72,0.4);color:#fda4af;" onclick="resetarSimuladorChat(1)" title="Apagar dados salvos do teste e reiniciar conversa do zero">
-              🔄 Resetar Simulador (Início)
+              Resetar Simulador (Início)
             </button>
             <button type="button" class="btn btn-secondary" onclick="testarChatPreview(1)">
-              👁️ Abrir no Preview
+              Abrir no Preview
             </button>
           </div>
           <div style="display:flex;gap:10px;">
@@ -3501,7 +3501,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
               ↺ Restaurar Padrões
             </button>
             <button type="button" class="btn btn-gold" onclick="salvarTudoGlobal()">
-              💾 Salvar e Publicar
+              Salvar e Publicar
             </button>
           </div>
         </div>
@@ -3530,7 +3530,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       if (editor) renderChatContatoEditor(editor);
       syncLive();
       atualizarSimuladorWpp();
-      toast('➕ Nova pergunta personalizada adicionada com sucesso!', 'ok');
+      toast('Nova pergunta personalizada adicionada com sucesso!', 'ok');
     }
 
     function moverPerguntaExtra(idx, direcao) {
@@ -3547,7 +3547,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       if (editor) renderChatContatoEditor(editor);
       syncLive();
       atualizarSimuladorWpp();
-      toast('↕️ Ordem da pergunta atualizada!', 'ok');
+      toast('Ordem da pergunta atualizada!', 'ok');
     }
 
     function duplicarPerguntaExtra(idx) {
@@ -3562,7 +3562,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       if (editor) renderChatContatoEditor(editor);
       syncLive();
       atualizarSimuladorWpp();
-      toast('📑 Pergunta duplicada com sucesso!', 'ok');
+      toast('Pergunta duplicada com sucesso!', 'ok');
     }
 
     function removerPerguntaExtra(idx) {
@@ -3575,7 +3575,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       if (editor) renderChatContatoEditor(editor);
       syncLive();
       atualizarSimuladorWpp();
-      toast('🗑️ Pergunta excluída com sucesso!', 'ok');
+      toast('Pergunta excluída com sucesso!', 'ok');
     }
 
     function alternarTipoPerguntaExtra(idx) {
@@ -3610,7 +3610,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           }
         } catch(e) {}
       }
-      toast('💬 Abrindo simulação da conversa no preview...', 'ok');
+      toast('Abrindo simulação da conversa no preview...', 'ok');
     }
 
     function resetarSimuladorChat(etapaDesejada) {
@@ -3647,7 +3647,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       // Envia uma segunda vez para garantir após abertura/renderização do iframe
       setTimeout(dispararReset, 180);
 
-      toast('🔄 Simulador resetado! Conversa reiniciada do zero para teste.', 'ok');
+      toast('Simulador resetado! Conversa reiniciada do zero para teste.', 'ok');
     }
 
     function testarEtapaSelecionada() {
@@ -3964,7 +3964,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
 
       box.innerHTML = '<div style="background:#005c4b;color:#e9edef;border-radius:8px 8px 8px 0;padding:12px 14px;max-width:92%;box-shadow:0 1px 2px rgba(0,0,0,0.3);position:relative;">'
         + '<div style="white-space:pre-wrap;font-size:13px;line-height:1.5;">' + escapeHtml(texto) + '</div>'
-        + '<div style="text-align:right;font-size:10px;color:rgba(255,255,255,0.6);margin-top:6px;">15:31 ✓✓</div>'
+        + '<div style="text-align:right;font-size:10px;color:rgba(255,255,255,0.6);margin-top:6px;">15:31 </div>'
         + '</div>';
 
       var orderBox = document.getElementById('chat-order-list-items');
@@ -3982,7 +3982,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           }
         } catch(e) {}
         iframe.src = '/?_=' + Date.now();
-        toast('🔄 Prévia atualizada!', 'ok');
+        toast('Prévia atualizada!', 'ok');
       }
     }
 
@@ -4066,7 +4066,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       var nomeInp = document.getElementById('nova-reg-nome');
       var nome = nomeInp ? nomeInp.value.trim() : '';
       if (!nome) {
-        toast('⚠️ Por favor, informe o nome da região/empreendimento.', 'err');
+        toast('Por favor, informe o nome da região/empreendimento.', 'err');
         return;
       }
       var emoji = (document.getElementById('nova-reg-emoji') && document.getElementById('nova-reg-emoji').value.trim()) || '🏡';
@@ -4118,7 +4118,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
 
       buildSidebarRegioes();
       fecharNovaRegiaoModal();
-      toast('✅ Região "' + nome + '" adicionada com sucesso!', 'ok');
+      toast('Região "' + nome + '" adicionada com sucesso!', 'ok');
       goTab('regiao-' + slug);
       syncLive();
     }
@@ -4133,7 +4133,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         var prev = document.getElementById('prev-foto-perfil');
         if (prev) prev.innerHTML = '<img src="' + base64 + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
         localStorage.setItem('admin_foto_perfil', base64);
-        toast('✅ Foto de perfil atualizada!', 'ok');
+        toast('Foto de perfil atualizada!', 'ok');
       };
       reader.readAsDataURL(file);
     }
@@ -4152,7 +4152,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         var normKey = regId === 'bela-vista-mararu' ? 'belaVistaMararu' : regId;
         SITE_DATA[normKey] = SITE_DATA[normKey] || {};
         SITE_DATA[normKey].fotoPrincipal = base64;
-        toast('✅ Foto principal atualizada!', 'ok');
+        toast('Foto principal atualizada!', 'ok');
         syncLive();
       };
       reader.readAsDataURL(file);
@@ -4174,7 +4174,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
           if (count === files.length) {
             var grid = document.getElementById('galeria-grid-' + regId);
             if (grid) grid.innerHTML = renderGaleriaCards(regId, SITE_DATA[normKey].galeria);
-            toast('✅ ' + count + ' foto(s) adicionadas à galeria!', 'ok');
+            toast(count + ' foto(s) adicionadas à galeria!', 'ok');
             syncLive();
           }
         };
@@ -4190,7 +4190,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       if (inp) inp.value = itemUrl;
       var box = document.getElementById('box-prev-principal-' + regId);
       if (box) box.innerHTML = '<img src="' + escapeHtml(itemUrl) + '" style="width:100%;height:100%;max-height:220px;object-fit:cover;border-radius:8px">';
-      toast('⭐ Foto definida como capa principal!', 'ok');
+      toast('Foto definida como capa principal!', 'ok');
       syncLive();
     }
 
@@ -4200,7 +4200,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         SITE_DATA[normKey].galeria.splice(idx, 1);
         var grid = document.getElementById('galeria-grid-' + regId);
         if (grid) grid.innerHTML = renderGaleriaCards(regId, SITE_DATA[normKey].galeria);
-        toast('🗑️ Item removido da galeria');
+        toast('Item removido da galeria');
         syncLive();
       }
     }
@@ -4213,7 +4213,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       var lat = document.getElementById('reg-lat-' + regId).value;
       var lng = document.getElementById('reg-lng-' + regId).value;
       if (!lat || !lng) {
-        toast('⚠️ Preencha a latitude e longitude primeiro!', 'err');
+        toast('Preencha a latitude e longitude primeiro!', 'err');
         return;
       }
       window.open('https://maps.google.com/?q=' + lat + ',' + lng, '_blank');
@@ -4272,16 +4272,16 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       }
 
       if (sb.ok) {
-        toast('✅ Formulário salvo no Supabase — já vale no site!', 'ok');
+        toast('Formulário salvo no Supabase — já vale no site!', 'ok');
       } else {
-        toast('❌ Formulário NÃO foi salvo: ' + sb.motivo, 'err');
+        toast('Formulário NÃO foi salvo: ' + sb.motivo, 'err');
       }
       if (localOk) {
-        toast('✅ Site publicado pelo painel — já vale na página inicial!', 'ok');
+        toast('Site publicado pelo painel — já vale na página inicial!', 'ok');
       } else if (ghOk) {
-        toast('✅ Site publicado via GitHub (leva ~1 minuto para atualizar).', 'ok');
+        toast('Site publicado via GitHub (leva ~1 minuto para atualizar).', 'ok');
       } else {
-        toast('⚠️ As demais seções não foram publicadas. Saia e entre de novo no painel e tente salvar outra vez.', 'err');
+        toast('As demais seções não foram publicadas. Saia e entre de novo no painel e tente salvar outra vez.', 'err');
       }
       refreshPreview();
     }
@@ -4329,7 +4329,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
 
     function criarPontoRestauracaoManual() {
       salvarSnapshotHistorico('Ponto de restauração manual criado pelo usuário');
-      toast('💾 Ponto de restauração criado!', 'ok');
+      toast('Ponto de restauração criado!', 'ok');
       if (ACTIVE_TAB === 'historico') goTab('historico');
     }
 
@@ -4349,11 +4349,11 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         try {
           var parsed = JSON.parse(e.target.result);
           SITE_DATA = parsed;
-          toast('✅ Backup importado com sucesso!', 'ok');
+          toast('Backup importado com sucesso!', 'ok');
           goTab(ACTIVE_TAB);
           salvarTudoGlobal();
         } catch(err) {
-          toast('❌ Arquivo JSON inválido!', 'err');
+          toast('Arquivo JSON inválido!', 'err');
         }
       };
       reader.readAsText(file);
@@ -4362,17 +4362,17 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
     function salvarTokenGithub() {
       var val = document.getElementById('gh-token-inp').value.trim();
       if (!val) {
-        toast('❌ Digite o token!', 'err');
+        toast('Digite o token!', 'err');
         return;
       }
       localStorage.setItem('gh_rt_tok', val);
-      toast('✅ Token do GitHub salvo!', 'ok');
+      toast('Token do GitHub salvo!', 'ok');
     }
 
     function testarTokenGithub() {
       var val = document.getElementById('gh-token-inp').value.trim();
       if (!val) {
-        toast('❌ Nenhum token informado!', 'err');
+        toast('Nenhum token informado!', 'err');
         return;
       }
       fetch('https://api.github.com/user', {
@@ -4380,18 +4380,18 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       }).then(function(r){ return r.json(); })
       .then(function(d){
         if (d.login) {
-          toast('🟢 Conectado ao GitHub como @' + d.login, 'ok');
+          toast('Conectado ao GitHub como @' + d.login, 'ok');
         } else {
-          toast('❌ Token inválido ou sem permissão.', 'err');
+          toast('Token inválido ou sem permissão.', 'err');
         }
       }).catch(function(){
-        toast('❌ Erro ao conectar ao GitHub.', 'err');
+        toast('Erro ao conectar ao GitHub.', 'err');
       });
     }
 
     function salvarNovaSenha() {
       // A senha agora é guardada no servidor, não no navegador.
-      toast('🔒 A senha fica na Vercel (variável ADMIN_PANEL_PASSWORD). Altere lá e faça um novo deploy.', 'err');
+      toast('A senha fica na Vercel (variável ADMIN_PANEL_PASSWORD). Altere lá e faça um novo deploy.', 'err');
       document.getElementById('pass-nova').value = '';
       document.getElementById('pass-conf').value = '';
     }
@@ -4494,10 +4494,42 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       } catch (e) {}
     }
 
+var VISITAS_PERIODO = '30dias';
+    var VISITAS_PERIODOS = [
+      { id: 'hoje', rotulo: 'Hoje' },
+      { id: '7dias', rotulo: '7 dias' },
+      { id: '30dias', rotulo: '30 dias' },
+      { id: 'mes', rotulo: 'Este mês' },
+      { id: 'total', rotulo: 'Total' }
+    ];
+    function visitasPeriodoRotulo() {
+      for (var i = 0; i < VISITAS_PERIODOS.length; i++) {
+        if (VISITAS_PERIODOS[i].id === VISITAS_PERIODO) return VISITAS_PERIODOS[i].rotulo;
+      }
+      return '30 dias';
+    }
+    function setVisitasPeriodo(periodo) {
+      VISITAS_PERIODO = periodo;
+      carregarVisitas();
+    }
+    function visitasSeletorHtml() {
+      return '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:20px 0 4px;">' +
+        '<span style="font-size:13px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Período</span>' +
+        VISITAS_PERIODOS.map(function (p) {
+          var ativo = p.id === VISITAS_PERIODO;
+          return '<button type="button" onclick="setVisitasPeriodo(\'' + p.id + '\')" ' +
+            'style="padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:700;font-size:14px;' +
+            (ativo
+              ? 'background:var(--adm-verde,#0b3d2e);color:#fff;border:1px solid var(--adm-verde,#0b3d2e);'
+              : 'background:#fff;color:var(--adm-verde,#0b3d2e);border:1px solid var(--border);') +
+            '">' + p.rotulo + '</button>';
+        }).join('') + '</div>';
+    }
+
 function renderVisitasEditor(editor) {
       editor.innerHTML =
         '<div class="editor-header"><h2>Visitas do <span>site</span></h2>' +
-        '<p>Contagem instalada em 18/12/2026. Mostra hoje, semana, mês, páginas mais acessadas, origem e celular x computador.</p></div>' +
+        '<p>Contagem instalada em 18/12/2026. Escolha o período para ver as páginas mais acessadas. Todas as páginas aparecem, mesmo as sem acesso no período.</p></div>' +
         '<div id="visitas-conteudo"><p style="padding:20px;">Carregando visitas...</p></div>';
       carregarVisitas();
     }
@@ -4505,9 +4537,9 @@ function renderVisitasEditor(editor) {
     async function carregarVisitas() {
       var box = document.getElementById('visitas-conteudo');
       if (!box) return;
-      var res = await rpcAdmin('visitas_resumo', {});
+      var res = await rpcAdmin('visitas_resumo', { p_periodo: VISITAS_PERIODO });
       if (!res.ok || !res.dados) {
-        box.innerHTML = '<p style="padding:20px;">⚠️ Não foi possível carregar as visitas. Confira a senha do Admin e tente de novo.</p>' +
+        box.innerHTML = visitasSeletorHtml() + '<p style="padding:20px;">Não foi possível carregar as visitas. Confira a senha do Admin e tente de novo.</p>' +
           '<button class="btn-primary" onclick="carregarVisitas()">Tentar de novo</button>';
         return;
       }
@@ -4527,16 +4559,37 @@ function renderVisitasEditor(editor) {
           }).join('') + '</table>';
       }
       var desde = d.desde ? new Date(d.desde).toLocaleString('pt-BR') : '-';
+      var rotulo = visitasPeriodoRotulo();
+      function tabelaPaginas() {
+        var linhas = (d.paginas || []).map(function (x) {
+          var zerada = !x.visitas;
+          return '<tr' + (zerada ? ' style="opacity:.55;"' : '') + '>' +
+            '<td style="padding:8px;border-bottom:1px solid var(--border);">' +
+              '<strong>' + escapeHtml(x.nome || x.pagina) + '</strong>' +
+              ' <span style="color:var(--text-muted);font-size:12px;">' + escapeHtml(x.pagina) + '</span></td>' +
+            '<td style="padding:8px;border-bottom:1px solid var(--border);text-align:right;font-weight:700;">' + x.visitas + '</td>' +
+            '<td style="padding:8px;border-bottom:1px solid var(--border);text-align:right;color:var(--text-muted);">' + x.visitantes + '</td></tr>';
+        }).join('');
+        return '<h3 style="margin-top:24px;">Páginas mais acessadas — ' + rotulo + '</h3>' +
+          '<p style="font-size:13px;color:var(--text-muted);margin:4px 0 8px;">Todas as ' + (d.paginas || []).length +
+          ' páginas com contador, inclusive as sem acesso no período.</p>' +
+          '<table style="width:100%;border-collapse:collapse;">' +
+          '<tr><th style="text-align:left;padding:8px;border-bottom:2px solid var(--border);font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);">Página</th>' +
+          '<th style="text-align:right;padding:8px;border-bottom:2px solid var(--border);font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);">Visitas</th>' +
+          '<th style="text-align:right;padding:8px;border-bottom:2px solid var(--border);font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);">Únicos</th></tr>' +
+          linhas + '</table>';
+      }
       box.innerHTML =
         '<div style="display:flex;gap:12px;flex-wrap:wrap;">' +
           card('Hoje', d.hoje) + card('Esta semana', d.semana) + card('Este mês', d.mes) + card('Total', d.total) +
         '</div>' +
-        '<p style="margin-top:12px;font-size:13px;color:var(--text-muted);">Contando desde ' + escapeHtml(desde) + '. Ranking e origem dos últimos 30 dias.</p>' +
-        tabela('Páginas mais acessadas', (d.paginas || []).map(function (x) { return [x.pagina + ' (' + x.visitantes + ' únicos)', x.visitas]; })) +
-        tabela('De onde vem', (d.origens || []).map(function (x) { return [x.origem, x.visitas]; })) +
-        tabela('Celular x computador', (d.dispositivos || []).map(function (x) { return [x.dispositivo === 'mobile' ? '📱 Celular' : '💻 Computador', x.visitas]; })) +
+        '<p style="margin-top:12px;font-size:13px;color:var(--text-muted);">Contando desde ' + escapeHtml(desde) + '.</p>' +
+        visitasSeletorHtml() +
+        tabelaPaginas() +
+        tabela('De onde vem — ' + rotulo, (d.origens || []).map(function (x) { return [x.origem, x.visitas]; })) +
+        tabela('Celular x computador — ' + rotulo, (d.dispositivos || []).map(function (x) { return [x.dispositivo === 'mobile' ? 'Celular' : 'Computador', x.visitas]; })) +
         tabela('Por dia (últimos 14 dias)', (d.por_dia || []).map(function (x) { return [x.dia + ' (' + x.visitantes + ' únicos)', x.visitas]; })) +
-        '<div style="margin-top:20px;"><button class="btn-primary" onclick="carregarVisitas()">🔄 Atualizar</button></div>';
+        '<div style="margin-top:20px;"><button class="btn-primary" onclick="carregarVisitas()">Atualizar</button></div>';
     }
 
     async function carregarLeads(silencioso) {
@@ -4570,7 +4623,7 @@ function renderVisitasEditor(editor) {
           if (_ultimoTotalLeads !== -1 && novosLeads.length > _ultimoTotalLeads) {
             var recents = novosLeads[0];
             if (recents) {
-              toast('🔔 Novo lead captado: ' + recents.nome + ' (' + recents.telefone + ')', 'ok');
+              toast('Novo lead captado: ' + recents.nome + ' (' + recents.telefone + ')', 'ok');
             }
           }
           _ultimoTotalLeads = novosLeads.length;
@@ -4580,11 +4633,11 @@ function renderVisitasEditor(editor) {
           if (ACTIVE_TAB === 'leads') {
             aplicarFiltrosLeads();
           }
-          if (!silencioso) toast('✅ Leads atualizados (' + LEADS_DATA.length + ')', 'ok');
+          if (!silencioso) toast('Leads atualizados (' + LEADS_DATA.length + ')', 'ok');
         }
       } catch (err) {
         console.warn('Erro ao carregar leads:', err);
-        if (!silencioso) toast('⚠️ Não foi possível carregar os leads.', 'err');
+        if (!silencioso) toast('Não foi possível carregar os leads.', 'err');
       }
     }
 
@@ -4629,10 +4682,10 @@ function renderVisitasEditor(editor) {
           </div>
           <div class="leads-header-actions">
             <button class="btn btn-secondary" onclick="exportarLeadsCSV()">
-              📥 Exportar CSV
+              Exportar CSV
             </button>
             <button class="btn btn-gold" onclick="carregarLeads()">
-              🔄 Atualizar
+              Atualizar
             </button>
           </div>
         </div>
@@ -4659,7 +4712,7 @@ function renderVisitasEditor(editor) {
         <!-- BARRA DE BUSCA E FILTROS -->
         <div class="leads-filter-bar">
           <div class="leads-search-input">
-            <input type="text" class="form-control" id="lead-filter-busca" placeholder="🔍 Buscar por nome ou WhatsApp..." oninput="aplicarFiltrosLeads()">
+            <input type="text" class="form-control" id="lead-filter-busca" placeholder="Buscar por nome ou WhatsApp..." oninput="aplicarFiltrosLeads()">
           </div>
           <select class="form-control leads-filter-select" id="lead-filter-emp" onchange="aplicarFiltrosLeads()">
             <option value="todos">Todos os Empreendimentos</option>
@@ -4809,7 +4862,7 @@ function renderVisitasEditor(editor) {
           var wppLink = 'https://wa.me/' + telLimpo;
 
           var visitaTxt = l.quer_visitar
-            ? '<span class="leads-badge leads-badge-visita">📅 ' + escapeHtml(l.data_visita || 'Sim') + ' (' + escapeHtml(l.periodo_visita || 'Manhã') + ')</span>'
+            ? '<span class="leads-badge leads-badge-visita">' + escapeHtml(l.data_visita || 'Sim') + ' (' + escapeHtml(l.periodo_visita || 'Manhã') + ')</span>'
             : '<span style="color:var(--text-dim);font-size:12px;">Não</span>';
 
           var statusBadge = '<span class="leads-badge ' + getStatusBadgeClass(l.status) + '">' + escapeHtml(l.status || 'Novo') + '</span>';
@@ -4820,7 +4873,7 @@ function renderVisitasEditor(editor) {
               <td style="font-weight:700;color:var(--text);">${escapeHtml(l.nome)}</td>
               <td>
                 <a href="${wppLink}" target="_blank" class="btn-wpp-lead" title="Conversar com ${escapeHtml(l.nome)} no WhatsApp">
-                  💬 ${escapeHtml(l.telefone)}
+                  ${escapeHtml(l.telefone)}
                 </a>
               </td>
               <td><span style="font-weight:600;color:var(--gold);">${escapeHtml(l.empreendimento || 'Geral')}</span></td>
@@ -4830,11 +4883,9 @@ function renderVisitasEditor(editor) {
               <td>${statusBadge}</td>
               <td style="text-align:center;white-space:nowrap;">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="abrirDetalhesLead('${l.id}')" title="Ver detalhes completos e anotações">
-                  🔍 Ver
+                  Ver
                 </button>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="excluirLead('${l.id}')" title="Excluir" style="color:var(--red);margin-left:4px;">
-                  🗑️
-                </button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="excluirLead('${l.id}')" title="Excluir" style="color:var(--red);margin-left:4px;">Excluir</button>
               </td>
             </tr>
           `;
@@ -4865,16 +4916,16 @@ function renderVisitasEditor(editor) {
                 <div><b>Objetivo:</b> ${escapeHtml(l.objetivo || '-')}</div>
                 <div><b>Planejamento:</b> ${escapeHtml(l.planejamento_compra || '-')}</div>
                 ${l.forma_pagamento ? '<div><b>Pagamento:</b> ' + escapeHtml(l.forma_pagamento) + '</div>' : ''}
-                ${l.quer_visitar ? '<div><b>Visita:</b> <span class="leads-badge leads-badge-visita">📅 ' + escapeHtml(l.data_visita || 'Sim') + ' (' + escapeHtml(l.periodo_visita || 'Manhã') + ')</span></div>' : ''}
+                ${l.quer_visitar ? '<div><b>Visita:</b> <span class="leads-badge leads-badge-visita">' + escapeHtml(l.data_visita || 'Sim') + ' (' + escapeHtml(l.periodo_visita || 'Manhã') + ')</span></div>' : ''}
                 ${l.observacao ? '<div style="background:rgba(201,168,76,0.08);padding:6px 10px;border-radius:6px;margin-top:4px;"><b>Obs:</b> ' + escapeHtml(l.observacao) + '</div>' : ''}
               </div>
 
               <div style="display:flex;gap:8px;margin-top:4px;">
                 <a href="${wppLink}" target="_blank" class="btn-wpp-lead" style="flex:1;justify-content:center;">
-                  📲 Conversar no WhatsApp
+                  Conversar no WhatsApp
                 </a>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="abrirDetalhesLead('${l.id}')">
-                  🔍 Detalhes
+                  Detalhes
                 </button>
               </div>
             </div>
@@ -4905,7 +4956,7 @@ function renderVisitasEditor(editor) {
         <div class="lead-detail-modal-box">
           <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:12px;">
             <div style="font-size:18px;font-weight:700;color:var(--gold);">Ficha do Lead</div>
-            <button type="button" onclick="fecharDetalhesLead()" style="background:none;border:none;color:var(--text-dim);font-size:20px;cursor:pointer;">✕</button>
+            <button type="button" onclick="fecharDetalhesLead()" aria-label="Fechar" style="background:none;border:none;color:var(--text-dim);cursor:pointer;padding:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
           </div>
 
           <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
@@ -4914,7 +4965,7 @@ function renderVisitasEditor(editor) {
               <div style="font-size:12px;color:var(--text-dim);margin-top:2px;">Cadastrado em: ${formatarDataHora(lead.created_at)}</div>
             </div>
             <a href="${wppLink}" target="_blank" class="btn-wpp-lead" style="padding:8px 16px;font-size:13.5px;">
-              📲 Abrir no WhatsApp
+              Abrir no WhatsApp
             </a>
           </div>
 
@@ -4946,7 +4997,7 @@ function renderVisitasEditor(editor) {
             ${lead.quer_visitar ? `
               <div class="lead-detail-item">
                 <div class="lead-detail-label">Data da Visita</div>
-                <div class="lead-detail-val" style="color:var(--green);font-weight:700;">📅 ${escapeHtml(lead.data_visita || '-')}</div>
+                <div class="lead-detail-val" style="color:var(--green);font-weight:700;">${escapeHtml(lead.data_visita || '-')}</div>
               </div>
               <div class="lead-detail-item">
                 <div class="lead-detail-label">Período da Visita</div>
@@ -4986,14 +5037,14 @@ function renderVisitasEditor(editor) {
 
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px;">
             <button type="button" class="btn btn-secondary" onclick="excluirLead('${lead.id}')" style="color:var(--red)">
-              🗑️ Excluir Lead
+              Excluir Lead
             </button>
             <div style="display:flex;gap:10px;">
               <button type="button" class="btn btn-secondary" onclick="fecharDetalhesLead()">
                 Cancelar
               </button>
               <button type="button" class="btn btn-gold" id="btn-save-lead-detail" onclick="salvarStatusObservacaoLead('${lead.id}')">
-                💾 Salvar Alterações
+                Salvar Alterações
               </button>
             </div>
           </div>
@@ -5028,21 +5079,21 @@ function renderVisitasEditor(editor) {
         var res = await rpcAdmin('leads_atualizar', { p_id: id, p_status: status, p_observacao: observacao });
 
         if (res.ok) {
-          toast('✅ Lead atualizado com sucesso!', 'ok');
+          toast('Lead atualizado com sucesso!', 'ok');
           fecharDetalhesLead();
           await carregarLeads(true);
         } else {
-          toast('❌ Erro ao atualizar lead.', 'err');
+          toast('Erro ao atualizar lead.', 'err');
           if (btn) {
             btn.disabled = false;
-            btn.textContent = '💾 Salvar Alterações';
+            btn.textContent = 'Salvar Alterações';
           }
         }
       } catch (e) {
-        toast('❌ Falha na conexão.', 'err');
+        toast('Falha na conexão.', 'err');
         if (btn) {
           btn.disabled = false;
-          btn.textContent = '💾 Salvar Alterações';
+          btn.textContent = 'Salvar Alterações';
         }
       }
     }
@@ -5052,20 +5103,20 @@ function renderVisitasEditor(editor) {
       try {
         var res = await rpcAdmin('leads_excluir', { p_id: id });
         if (res.ok) {
-          toast('🗑️ Lead removido com sucesso.', 'ok');
+          toast('Lead removido com sucesso.', 'ok');
           fecharDetalhesLead();
           await carregarLeads(true);
         } else {
-          toast('❌ Erro ao remover lead.', 'err');
+          toast('Erro ao remover lead.', 'err');
         }
       } catch (e) {
-        toast('❌ Erro de conexão.', 'err');
+        toast('Erro de conexão.', 'err');
       }
     }
 
     function exportarLeadsCSV() {
       if (LEADS_DATA.length === 0) {
-        toast('⚠️ Nenhum lead cadastrado para exportar.', 'err');
+        toast('Nenhum lead cadastrado para exportar.', 'err');
         return;
       }
 
@@ -5099,7 +5150,7 @@ function renderVisitasEditor(editor) {
       link.href = URL.createObjectURL(blob);
       link.download = 'leads_rafael_tavares_' + new Date().toISOString().slice(0, 10) + '.csv';
       link.click();
-      toast('📥 Download do CSV iniciado!', 'ok');
+      toast('Download do CSV iniciado!', 'ok');
     }
 
     // Carregar contagem de leads ao abrir painel e atualizar periodicamente
