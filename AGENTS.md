@@ -1,0 +1,53 @@
+# Regras do site rafaeltavarescorretor.com.br
+
+Toda página nova de empreendimento, e toda alteração em página existente, segue o padrão da página do **Paes de Carvalho** (`paes/index.html`), que é a página-modelo. Não inventar layout novo por página.
+
+## Roteiro padrão da página de empreendimento
+
+Nesta ordem:
+
+1. **Hero (topo)** — foto real do empreendimento, faixa com cidade/estado, título, texto curto com entrada e parcela, botão "Falar no WhatsApp" e botão "Ver mapa dos lotes".
+2. **Bloco de valores** — entrada, valor da parcela e quantidade de parcelas.
+3. **Mapa dos lotes** — mapa de implantação vindo do Supabase (projeto Rumo ao Milhão), com legenda Disponível/Reservado/Vendido, contagens e o botão **"Toque para abrir em tela cheia"** sobre o mapa de lotes. Esse botão é no mapa de lotes, **nunca** no iframe de localização do Google.
+4. **Onde fica** — iframe de localização do Google Maps, mantendo só o botão de expandir que já existe nele.
+5. **FAQ — Perguntas frequentes** — as 12 perguntas do Paes de Carvalho, com as respostas adaptadas aos valores daquele empreendimento:
+   1. Qual o valor da entrada?
+   2. Qual o valor das parcelas?
+   3. Em quantas vezes posso pagar?
+   4. Qual o tamanho dos lotes?
+   5. Precisa consultar SPC ou Serasa?
+   6. Como posso pagar?
+   7. Tem energia elétrica?
+   8. Tem abastecimento de água?
+   9. Posso construir?
+   10. Como é o acesso?
+   11. Onde fica o empreendimento?
+   12. Como faço para visitar e escolher meu lote?
+6. **Chamada final pro WhatsApp** — (93) 99233-2012, com Rafael Tavares.
+
+## Hero no celular (tamanho padrão)
+
+- O conteúdo do hero começa a **4 cm do topo** da tela: `padding: 4cm 16px 36px` no `.hero-content` dentro de `@media (max-width: 768px)`.
+- Ordem no hero: faixa, **título primeiro**, texto, e os botões logo abaixo — tudo visível na primeira tela, sem precisar rolar. Botão nunca antes do título.
+- Degradê escuro atrás do texto e dos botões continua sempre; o botão "Ver mapa dos lotes" nunca pode ficar quase transparente (fundo escuro translúcido, borda e texto dourados, legível sobre a foto).
+- Título mobile: `font-size: clamp(36px, 9vw, 50px)`. Botões em coluna, largura `min(320px, 100%)`.
+- O layout de computador não muda por causa do ajuste mobile.
+- Referência exata do CSS: bloco `@media(max-width:768px)` de `paes/index.html`. Copiar de lá em vez de recriar.
+
+## Reajuste anual
+
+- **Com reajuste anual:** Mararu Ville 1ª Etapa, Mararu Ville 2ª Etapa e Bela Vista do Mararu — somente esses três. O FAQ deles ganha uma pergunta a mais: "As parcelas têm reajuste?" — sim, reajuste anual conforme contrato.
+- **Sem reajuste (parcelas fixas):** todos os demais empreendimentos, no padrão do Paes de Carvalho. Não colocar pergunta de reajuste no FAQ deles e não prometer parcela fixa nos três com reajuste.
+
+## Sem repetição
+
+- Cada informação aparece no máximo 2 vezes na página: uma no topo/seção própria e outra no FAQ.
+- Quando o FAQ entrar numa página, retirar os blocos repetidos do meio da página (entrada/parcela repetidos, textos soltos de SPC/Serasa, energia, água, como pagar, como visitar).
+- Não repetir a mesma pergunta em duas seções.
+
+## Conteúdo e aprovação
+
+- Foto do empreendimento é sempre foto real dele, nunca imagem gerada de outro lugar.
+- Não inventar preço, entrada, parcela, tamanho de lote nem infraestrutura: usar só dado confirmado pelo Rafael ou já publicado na página. Dado faltando fica pendente, não chutado.
+- Nada é publicado, enviado ou gasto sem aprovação do Rafael. Mudança de página é mostrada antes, aplicada por etapas e conferida ao vivo depois (o site publica sozinho a partir da branch `main`; conferir em `www.rafaeltavarescorretor.com.br`).
+- Lote nunca volta para "disponível" sem o Rafael pedir.
