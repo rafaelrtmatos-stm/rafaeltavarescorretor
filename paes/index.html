@@ -397,7 +397,7 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
   var mapa=null, limites=null, camada=null, pontos=[], info={};
   function cor(s){ if(s==='disponivel')return'#3b82f6'; if(s==='reservado'||s==='pre-reserva')return'#eab308'; return'#ef4444'; }
   function status(p){ var i=info[p.quadra+'-'+p.lote]||{}; return i.status||p.status||'disponivel'; }
-  function raio(){ return Math.max(2.5, 14*Math.pow(2, mapa.getZoom()-ZN)); }
+  function raio(){ var z=mapa.getZoom(); return Math.max(2.5, 14*Math.pow(2, z-ZN))/Math.pow(2, z); }
   function desenhar(){
     var d=0,r=0,v=0;
     pontos.forEach(function(p){ var s=status(p); if(s==='disponivel')d++; else if(s==='reservado'||s==='pre-reserva')r++; else v++; });
@@ -411,7 +411,7 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
       camada=L.layerGroup(); var rr=raio();
       pontos.forEach(function(p){
         var ll=mapa.unproject([p.x/100*W, p.y/100*H], ZN);
-        L.circleMarker(ll,{radius:rr,color:'#fff',weight:1.5,fillColor:cor(status(p)),fillOpacity:1,interactive:false}).addTo(camada);
+        L.circle(ll,{radius:rr,color:'#fff',weight:1.5,fillColor:cor(status(p)),fillOpacity:1,interactive:false}).addTo(camada);
       });
       camada.addTo(mapa);
     }
@@ -436,7 +436,7 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
       limites=L.latLngBounds(mapa.unproject([0,H],ZN),mapa.unproject([W,0],ZN));
       L.tileLayer('/imagens/paes-mapa-tiles-v4/{z}/{x}/{y}.jpg',{tileSize:256,minNativeZoom:0,maxNativeZoom:ZN,maxZoom:ZN+0.5,noWrap:true,bounds:limites,keepBuffer:4}).addTo(mapa);
       mapa.setMaxBounds(limites.pad(0.15));
-      mapa.on('zoomend',function(){ if(camada){ var rr=raio(); camada.eachLayer(function(c){c.setRadius(rr);}); } });
+      mapa.on('zoom',function(){ if(camada){ var rr=raio(); camada.eachLayer(function(c){c.setRadius(rr);}); } });
     }
     mapa.invalidateSize();
     var zf=mapa.getBoundsZoom(limites,false);
