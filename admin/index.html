@@ -1614,6 +1614,9 @@
             <span class="icon">📥</span> Leads & Contatos
             <span class="nav-badge" id="badge-leads-count" style="background:var(--gold);color:#000;display:none;">0</span>
           </a>
+          <a class="nav-item" id="nav-item-visitas" onclick="goTab('visitas')">
+            <span class="icon">👁️</span> Visitas do Site
+          </a>
           <a class="nav-item" id="nav-item-chat-contato" onclick="goTab('chat-contato')">
             <span class="icon">💬</span> Botão WhatsApp
             <span class="nav-badge" style="background:rgba(37,211,102,0.2);color:#25d366;border:1px solid rgba(37,211,102,0.35);">Configurar</span>
@@ -1885,12 +1888,23 @@
     // ── DATA ENGINE ──
     async function carregarDadosCompletos() {
       try {
-        var res = await fetch('/site_data.json?_=' + Date.now());
-        if (res.ok) {
-          SITE_DATA = await res.json();
+        var rSb = await fetch(SB_URL + '/rest/v1/site_config?chave=eq.site_data&select=valor', {
+          cache: 'no-store', headers: sbHeaders()
+        });
+        if (rSb.ok) {
+          var rowsSb = await rSb.json();
+          if (rowsSb && rowsSb[0] && rowsSb[0].valor && rowsSb[0].valor.config) SITE_DATA = rowsSb[0].valor;
         }
-      } catch (err) {
-        console.warn('Erro ao ler site_data.json:', err);
+      } catch (errSb) {}
+      if (!SITE_DATA) {
+        try {
+          var res = await fetch('/site_data.json?_=' + Date.now());
+          if (res.ok) {
+            SITE_DATA = await res.json();
+          }
+        } catch (err) {
+          console.warn('Erro ao ler site_data.json:', err);
+        }
       }
       if (!SITE_DATA) {
         SITE_DATA = { config: {}, hero: {}, regioes: [], empreendimentos: [], stats: [], beneficios: [], depoimentos: [], lancamento: {}, pinos: [] };
@@ -1927,6 +1941,8 @@
       if (tabId === 'leads') {
         var mbL = document.getElementById('mb-btn-leads');
         if (mbL) mbL.classList.add('active');
+      } else if (tabId === 'visitas') {
+        renderVisitasEditor(editor);
       } else if (tabId === 'chat-contato') {
         var mbC = document.getElementById('mb-btn-chat');
         if (mbC) mbC.classList.add('active');
@@ -4152,7 +4168,7 @@
       try {
         var locR = await fetch('/api/save-site-data', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem(TOKEN_KEY) || '') },
           body: JSON.stringify(SITE_DATA)
         });
         localOk = locR.ok;
@@ -4179,8 +4195,12 @@
       } else {
         toast('❌ Formulário NÃO foi salvo: ' + sb.motivo, 'err');
       }
-      if (!localOk && !ghOk) {
-        toast('⚠️ As demais seções (fora do formulário) não foram publicadas: falta o token do GitHub.', 'err');
+      if (localOk) {
+        toast('✅ Site publicado pelo painel — já vale na página inicial!', 'ok');
+      } else if (ghOk) {
+        toast('✅ Site publicado via GitHub (leva ~1 minuto para atualizar).', 'ok');
+      } else {
+        toast('⚠️ As demais seções não foram publicadas. Saia e entre de novo no painel e tente salvar outra vez.', 'err');
       }
       refreshPreview();
     }
@@ -4322,6 +4342,79 @@
 
     var _ultimoTotalLeads = -1;
 
+
+    // ── RPC protegida por senha do Admin (visitas e leads) ──
+    async function rpcAdmin(nome, params) {
+      var senha = localStorage.getItem(SB_PASS_KEY) || localStorage.getItem(AUTH_KEY) || '';
+      async function chamar(s) {
+        var body = Object.assign({ p_senha: s }, params || {});
+        var r = await fetch(SB_URL + '/rest/v1/rpc/' + nome, {
+          method: 'POST', cache: 'no-store',
+          headers: sbHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(body)
+        });
+        var txt = await r.text();
+        var dados = null;
+        try { dados = txt ? JSON.parse(txt) : null; } catch (e) {}
+        return { ok: r.ok, status: r.status, dados: dados, txt: txt };
+      }
+      var res = await chamar(senha);
+      if (!res.ok && (res.status === 403 || (res.txt || '').indexOf('senha_invalida') !== -1)) {
+        var digitada = (prompt('Senha do Admin (a mesma do painel):') || '').trim();
+        if (digitada) {
+          res = await chamar(digitada);
+          if (res.ok) localStorage.setItem(SB_PASS_KEY, digitada);
+        }
+      }
+      return res;
+    }
+
+    // ── VISITAS DO SITE ──
+    function renderVisitasEditor(editor) {
+      editor.innerHTML =
+        '<div class="editor-header"><h2>👁️ Visitas do Site</h2>' +
+        '<p>Contagem instalada em 18/12/2026. Mostra hoje, semana, mês, páginas mais acessadas, origem e celular x computador.</p></div>' +
+        '<div id="visitas-conteudo"><p style="padding:20px;">Carregando visitas...</p></div>';
+      carregarVisitas();
+    }
+
+    async function carregarVisitas() {
+      var box = document.getElementById('visitas-conteudo');
+      if (!box) return;
+      var res = await rpcAdmin('visitas_resumo', {});
+      if (!res.ok || !res.dados) {
+        box.innerHTML = '<p style="padding:20px;">⚠️ Não foi possível carregar as visitas. Confira a senha do Admin e tente de novo.</p>' +
+          '<button class="btn-primary" onclick="carregarVisitas()">Tentar de novo</button>';
+        return;
+      }
+      var d = res.dados;
+      function card(titulo, v) {
+        return '<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:18px;min-width:140px;flex:1;">' +
+          '<div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">' + titulo + '</div>' +
+          '<div style="font-size:32px;font-weight:800;color:var(--gold);">' + (v ? v.visitas : 0) + '</div>' +
+          '<div style="font-size:13px;">' + (v ? v.visitantes : 0) + ' visitante(s) único(s)</div></div>';
+      }
+      function tabela(titulo, linhas) {
+        if (!linhas || !linhas.length) return '<h3>' + titulo + '</h3><p>Sem dados ainda.</p>';
+        return '<h3 style="margin-top:24px;">' + titulo + '</h3><table style="width:100%;border-collapse:collapse;">' +
+          linhas.map(function (l) {
+            return '<tr><td style="padding:8px;border-bottom:1px solid var(--border);">' + escapeHtml(String(l[0])) + '</td>' +
+              '<td style="padding:8px;border-bottom:1px solid var(--border);text-align:right;font-weight:700;">' + l[1] + '</td></tr>';
+          }).join('') + '</table>';
+      }
+      var desde = d.desde ? new Date(d.desde).toLocaleString('pt-BR') : '-';
+      box.innerHTML =
+        '<div style="display:flex;gap:12px;flex-wrap:wrap;">' +
+          card('Hoje', d.hoje) + card('Esta semana', d.semana) + card('Este mês', d.mes) + card('Total', d.total) +
+        '</div>' +
+        '<p style="margin-top:12px;font-size:13px;color:var(--text-muted);">Contando desde ' + escapeHtml(desde) + '. Ranking e origem dos últimos 30 dias.</p>' +
+        tabela('Páginas mais acessadas', (d.paginas || []).map(function (x) { return [x.pagina + ' (' + x.visitantes + ' únicos)', x.visitas]; })) +
+        tabela('De onde vem', (d.origens || []).map(function (x) { return [x.origem, x.visitas]; })) +
+        tabela('Celular x computador', (d.dispositivos || []).map(function (x) { return [x.dispositivo === 'mobile' ? '📱 Celular' : '💻 Computador', x.visitas]; })) +
+        tabela('Por dia (últimos 14 dias)', (d.por_dia || []).map(function (x) { return [x.dia + ' (' + x.visitantes + ' únicos)', x.visitas]; })) +
+        '<div style="margin-top:20px;"><button class="btn-primary" onclick="carregarVisitas()">🔄 Atualizar</button></div>';
+    }
+
     async function carregarLeads(silencioso) {
       try {
         // Tentar sincronizar leads do backup local do navegador se houver algum
@@ -4330,7 +4423,7 @@
           if (bkpStr) {
             var bkpList = JSON.parse(bkpStr);
             if (Array.isArray(bkpList) && bkpList.length > 0) {
-              fetch('/api/leads/sync-batch', {
+              fetch('/api/leads', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(bkpList)
@@ -4343,9 +4436,10 @@
           }
         } catch(eBkp) {}
 
-        var res = await fetch('/api/leads?_=' + Date.now());
+        var rpcRes = await rpcAdmin('leads_listar', {});
+        var res = { ok: rpcRes.ok };
+        var json = { leads: Array.isArray(rpcRes.dados) ? rpcRes.dados : [] };
         if (res.ok) {
-          var json = await res.json();
           var novosLeads = json.leads || [];
 
           // Notificar se chegou um novo lead enquanto o painel estava aberto
@@ -4807,11 +4901,7 @@
       }
 
       try {
-        var res = await fetch('/api/leads/' + id, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: status, observacao: observacao })
-        });
+        var res = await rpcAdmin('leads_atualizar', { p_id: id, p_status: status, p_observacao: observacao });
 
         if (res.ok) {
           toast('✅ Lead atualizado com sucesso!', 'ok');
@@ -4836,7 +4926,7 @@
     async function excluirLead(id) {
       if (!confirm('Deseja realmente excluir este lead? Essa ação não pode ser desfeita.')) return;
       try {
-        var res = await fetch('/api/leads/' + id, { method: 'DELETE' });
+        var res = await rpcAdmin('leads_excluir', { p_id: id });
         if (res.ok) {
           toast('🗑️ Lead removido com sucesso.', 'ok');
           fecharDetalhesLead();
