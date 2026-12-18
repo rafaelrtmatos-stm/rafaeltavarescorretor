@@ -523,7 +523,7 @@ section#hero{z-index:0;overflow:hidden!important}
 /* Utilidades de escape (seguranca XSS) */
 function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function escBr(v){return esc(v).replace(/\n/g,'<br>');}
-function escRich(v){return escBr(v).replace(/&lt;(\/?)(em|strong|br)\s*\/?&gt;/gi,'<$1$2>');}
+function escRich(v){return escBr(v).replace(/&lt;(\/?)(em|strong|br)(?:\s[\s\S]*?)?\/?&gt;/gi,'<$1$2>');}
 function safeUrl(v){var u=String(v==null?'':v).trim();if(!u||/[\s"'<>`\\]/.test(u))return '';if(/^data:image\/(png|jpe?g|webp);base64,/i.test(u))return u;if(/^(https?:)?\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u))return '';return u;}
 function safeColor(v){var c=String(v==null?'':v).trim();return /^#[0-9a-fA-F]{3,8}$/.test(c)?c:'';}
 function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
@@ -2667,7 +2667,7 @@ function galTab(el,panel){
         <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:16px;font-weight:600">Contato</div>
         <div style="display:flex;flex-direction:column;gap:10px">
           <a href="?form=1" target="_blank" rel="noopener noreferrer" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">(93) 99233-2012</a>
-          <a href="mailto:rafaelrtmatos@gmail.com" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">rafaelrtmatos@gmail.com</a>
+          <a href="/cdn-cgi/l/email-protection#d7a5b6b1b6b2bba5a3bab6a3b8a497b0bab6bebbf9b4b8ba" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'"><span class="__cf_email__" data-cfemail="5426353235313826203935203b27143339353d387a373b39">[email&#160;protected]</span></a>
           <span style="font-size:13px;color:var(--text3)">Santarém, Pará</span>
           <a href="/onde-estamos/santarem/" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">📍 Onde Estamos</a>
         </div>
@@ -2717,7 +2717,7 @@ function galTab(el,panel){
   </div>
 </div>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 function loginAdmin(){
   var campo=document.getElementById('admin-senha');
   fetch('/api/admin-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senha:campo.value})})
