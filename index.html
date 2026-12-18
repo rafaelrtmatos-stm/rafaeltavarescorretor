@@ -2932,11 +2932,25 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')fecharMenu()
 <!-- ═══ FIM MENU ═══ -->
 
 
+
+<script>
+// Fonte do conteudo editavel: Supabase (painel /admin) primeiro; /site_data.json e reserva.
+window.__siteDataPromise = window.__siteDataPromise || (function(){
+  var SB='https://uftxcwcryqpkfdfxzlno.supabase.co';
+  var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmdHhjd2NyeXFwa2ZkZnh6bG5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NzU2NjcsImV4cCI6MjA5NDI1MTY2N30.Jrxm0Clp5P2KamDKsDSmwB5GLsuP2rbySeWuHEIuqyI';
+  return fetch(SB+'/rest/v1/site_config?chave=eq.site_data&select=valor',{cache:'no-store',headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(rows){
+      if(rows&&rows[0]&&rows[0].valor&&rows[0].valor.config) return rows[0].valor;
+      throw new Error('sem site_data no banco');
+    })
+    .catch(function(){ return fetch('/site_data.json?_='+Date.now()).then(function(r){return r.json();}); });
+})();
+</script>
 <script>
 // Carregar configurações do site_data.json e aplicar
 (function(){
-  fetch('/site_data.json?_='+Date.now())
-    .then(function(r){return r.json();})
+  window.__siteDataPromise
     .then(function(d){
       if(!d||!d.config)return;
       var c=d.config;
@@ -3118,8 +3132,7 @@ function aplicarDadosSite(d){
 }
 
 (function carregarSite(){
-  fetch('/site_data.json?_='+Date.now())
-    .then(function(r){return r.json();})
+  window.__siteDataPromise
     .then(function(d){
       aplicarDadosSite(d);
     }).catch(function(e){ console.warn('Erro ao carregar site_data:', e); });
