@@ -624,46 +624,5 @@ function compartilharPagina(){
 <link rel="stylesheet" href="/assets/lead-modal.css">
 <script src="/assets/lead-modal.js" defer></script>
 
-<!-- Botão de tela cheia no mapa de localização (iframe do Google Maps) -->
-<style>
-.locfs-wrap{position:relative}
-.locfs-tag{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:rgba(0,0,0,0.85);color:#E8C96A;border:1.5px solid rgba(201,168,76,0.6);padding:10px 18px;border-radius:100px;font-family:"Inter",sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.3px;cursor:pointer}
-.locfs-fs{position:fixed;inset:0;z-index:2000;background:#111;display:none}
-.locfs-fs.aberto{display:block}
-.locfs-fs iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.locfs-fechar{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2001;width:46px;height:46px;border-radius:50%;background:#000;border:1.5px solid rgba(201,168,76,0.7);color:#E8C96A;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,0.6)}
-</style>
-<script>
-(function(){
-  var frames=document.querySelectorAll('iframe[src*="maps.google.com"],iframe[src*="google.com/maps"]');
-  if(!frames.length) return;
-  var fs=document.createElement('div');
-  fs.className='locfs-fs'; fs.setAttribute('role','dialog');
-  fs.setAttribute('aria-label','Mapa de localização em tela cheia');
-  fs.innerHTML='<button type="button" class="locfs-fechar" aria-label="Fechar mapa">&times;</button>';
-  document.body.appendChild(fs);
-  var fechar=fs.querySelector('.locfs-fechar');
-  function fecharFs(){ fs.classList.remove('aberto'); var f=fs.querySelector('iframe'); if(f) f.remove(); document.body.style.overflow=''; }
-  fechar.addEventListener('click',fecharFs);
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape') fecharFs(); });
-  frames.forEach(function(frame){
-    if(frame.closest('.locfs-wrap')) return;
-    var wrap=document.createElement('div'); wrap.className='locfs-wrap';
-    frame.parentNode.insertBefore(wrap,frame); wrap.appendChild(frame);
-    var btn=document.createElement('button');
-    btn.type='button'; btn.className='locfs-tag';
-    btn.setAttribute('aria-label','Abrir mapa de localização em tela cheia');
-    btn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Toque para abrir em tela cheia';
-    btn.addEventListener('click',function(){
-      var clone=document.createElement('iframe');
-      clone.src=frame.src; clone.title=frame.title||'Localização';
-      clone.setAttribute('allowfullscreen','');
-      fs.appendChild(clone); fs.classList.add('aberto');
-      document.body.style.overflow='hidden';
-    });
-    wrap.appendChild(btn);
-  });
-})();
-</script>
 </body>
 </html>
