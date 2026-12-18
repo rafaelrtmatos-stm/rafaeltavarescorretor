@@ -57,3 +57,9 @@ Nesta ordem:
 
 - Botões de âncora internos ("Ver Tabela de Preços", "Ver Mapa de Lotes", "Ver Fotos e Vídeos" etc., links `href^="#"`) rolam a página de forma suave em cerca de **1 segundo** (animação JS de ~1000ms com easing), em vez de pular de uma vez — o cliente vê a página deslizando e percebe o que tem nela.
 - Respeitar `prefers-reduced-motion`: nesse caso, sem animação.
+
+## Contador de visitas
+
+- Instalado em 18/12/2026. Toda página pública nova nasce contando visita: ou carrega `/assets/lead-modal.js` (que já dispara o contador) ou inclui o snippet `navigator.sendBeacon('/api/visita', ...)` antes de `</body>`, igual ao Paes.
+- A gravação é na tabela `site_visitas` do Supabase do Rumo ao Milhão, via `api/visita.js`. Não grava IP puro nem cookie; `visitante_hash` é hash diário anônimo.
+- Não colocar contador em página admin nem em reserva interna.
