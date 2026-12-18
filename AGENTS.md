@@ -63,3 +63,10 @@ Nesta ordem:
 - Instalado em 18/12/2026. Toda página pública nova nasce contando visita: ou carrega `/assets/lead-modal.js` (que já dispara o contador) ou inclui o snippet `navigator.sendBeacon('/api/visita', ...)` antes de `</body>`, igual ao Paes.
 - A gravação é na tabela `site_visitas` do Supabase do Rumo ao Milhão, via `api/visita.js`. Não grava IP puro nem cookie; `visitante_hash` é hash diário anônimo.
 - Não colocar contador em página admin nem em reserva interna.
+
+## Painel ADM e conteúdo editável
+
+- Painel em `/admin/` (atalho `/adm` redireciona). Login validado no servidor (`api/admin-login.js`, senha só na variável `ADMIN_PANEL_PASSWORD` da Vercel).
+- O conteúdo editável da página inicial mora no Supabase, tabela `site_config`, chave `site_data` (o formulário/chat é a chave `chat_contato`). Salvar no painel grava via `api/save-site-data.js` → RPC `salvar_site_config` e vale na home na hora; `/site_data.json` é só reserva se o banco falhar. Não voltar a depender de token do GitHub no navegador para publicar.
+- Visitas: aba "Visitas do Site" no painel, via RPC `visitas_resumo` protegida pela senha do admin. Leads do formulário gravam em `site_leads` via `api/leads.js` e são geridos na aba Leads via RPCs `leads_listar/atualizar/excluir`.
+- Páginas de empreendimento ainda são HTML fixo (preço, FAQ e textos no código; só o mapa de lotes vem do Supabase). Para torná-las editáveis pelo painel, migrar os dados de cada uma para `site_config` e fazer a página ler de lá, uma por vez, no padrão do Paes.
