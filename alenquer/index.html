@@ -397,6 +397,31 @@ document.addEventListener('keydown',function(e){
 });
 </script>
 
+<section id="sec-faq" style="background:var(--bg);padding:64px 24px;border-top:1px solid var(--border)">
+<style>.faq-list{margin-top:28px;border-top:1px solid var(--border)}
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-q{width:100%;background:none;border:none;color:var(--text);font-family:"Inter",sans-serif;font-size:15px;font-weight:600;text-align:left;padding:20px 4px;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer}
+.faq-icon{position:relative;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;transition:all .3s}
+.faq-icon::before,.faq-icon::after{content:"";position:absolute;top:50%;left:50%;width:12px;height:1.8px;background:var(--gold);transform:translate(-50%,-50%);transition:transform .3s}
+.faq-icon::after{transform:translate(-50%,-50%) rotate(90deg)}
+.faq-item.open .faq-icon{background:var(--gold2);border-color:var(--gold)}
+.faq-item.open .faq-icon::after{transform:translate(-50%,-50%) rotate(0deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.faq-a p{padding:0 4px 20px;font-size:14px;color:var(--text2);line-height:1.7}</style>
+<div style="max-width:860px;margin:0 auto">
+<h2 class="section-title">Perguntas <em>frequentes</em></h2>
+<div class="faq-list"><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Qual o valor da entrada?<span class="faq-icon"></span></button><div class="faq-a"><p>A entrada é a partir de R$ 500,00.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Qual o valor das parcelas?<span class="faq-icon"></span></button><div class="faq-a"><p>As parcelas são de R$ 200,00 por mês, fixas, sem reajuste anual.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Em quantas vezes posso pagar?<span class="faq-icon"></span></button><div class="faq-a"><p>Em 50 parcelas de R$ 200,00, no boleto, depois da entrada de R$ 500,00. Valor total do lote: R$ 10.500,00.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Qual o tamanho dos lotes?<span class="faq-icon"></span></button><div class="faq-a"><p>Os lotes padrão têm 10 x 30 metros, 300 m².</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Precisa consultar SPC ou Serasa?<span class="faq-icon"></span></button><div class="faq-a"><p>Não. Não fazemos consulta ao SPC/Serasa.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Como posso pagar?<span class="faq-icon"></span></button><div class="faq-a"><p>Por boleto bancário, direto com a imobiliária.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Tem energia elétrica?<span class="faq-icon"></span></button><div class="faq-a"><p>Sim. Já tem postes de energia elétrica; o cliente faz a ligação até a casa.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Tem abastecimento de água?<span class="faq-icon"></span></button><div class="faq-a"><p>A água fica por conta do proprietário, por poço ou dos vizinhos.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Posso construir?<span class="faq-icon"></span></button><div class="faq-a"><p>Sim. Depois de assinar o contrato, você já pode construir.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Como é o acesso?<span class="faq-icon"></span></button><div class="faq-a"><p>Pela Estrada da Praia de Uruxi, no Bairro Grande Vitória, em Alenquer.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Onde fica o empreendimento?<span class="faq-icon"></span></button><div class="faq-a"><p>No Bairro Grande Vitória, Estrada da Praia de Uruxi, em Alenquer/PA, a 1,5 km da praia.</p></div></div><div class="faq-item"><button class="faq-q" type="button" aria-expanded="false">Como faço para visitar e escolher meu lote?<span class="faq-icon"></span></button><div class="faq-a"><p>Fale com o corretor Rafael Tavares pelo WhatsApp (93) 99233-2012. Ele agenda e acompanha você na visita ao empreendimento.</p></div></div></div>
+</div>
+<script>
+document.querySelectorAll('#sec-faq .faq-q').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var item=btn.parentElement, a=item.querySelector('.faq-a'), aberto=item.classList.contains('open');
+    document.querySelectorAll('#sec-faq .faq-item.open').forEach(function(o){o.classList.remove('open');o.querySelector('.faq-a').style.maxHeight=null;o.querySelector('.faq-q').setAttribute('aria-expanded','false');});
+    if(!aberto){item.classList.add('open');a.style.maxHeight=a.scrollHeight+'px';btn.setAttribute('aria-expanded','true');}
+  });
+});
+</script>
+</section>
 <section id="sobre" style="background:var(--bg);padding:96px 24px 0;border-bottom:1px solid var(--border)">
   <div style="max-width:900px;margin:0 auto">
     <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:72px;align-items:center;margin-bottom:80px">
