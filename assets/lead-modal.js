@@ -2807,3 +2807,6 @@
   }
 
 })();
+
+/* Contador de visitas (18/12/2026): uma vez por carregamento, sem cookie. */
+try{navigator.sendBeacon('/api/visita',new Blob([JSON.stringify({pagina:location.pathname,referrer:document.referrer})],{type:'application/json'}));}catch(e){}
