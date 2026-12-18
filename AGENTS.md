@@ -31,6 +31,7 @@ Nesta ordem:
 - Ordem no hero: faixa, **título primeiro**, texto, e os botões logo abaixo — tudo visível na primeira tela, sem precisar rolar. Botão nunca antes do título.
 - Degradê escuro atrás do texto e dos botões continua sempre; o botão "Ver mapa dos lotes" nunca pode ficar quase transparente (fundo escuro translúcido, borda e texto dourados, legível sobre a foto).
 - Título mobile: `font-size: clamp(36px, 9vw, 50px)`. Botões em coluna, largura `min(320px, 100%)`.
+- Espaçamentos mobile exatos do Paes (não aumentar): faixa `.hero-tag` com `margin-bottom: 16px`; título `.hero-title` com `margin-bottom: 14px`; texto `.hero-sub` com `font-size: 13.5px`, `padding: 14px 18px` e `margin-bottom: 18px` — ou seja, 18px entre o texto e o primeiro botão; botões `.hero-btns` com `gap: 12px` entre um e outro e `margin: 0`. Seções mobile: `padding: 56px 20px`.
 - O layout de computador não muda por causa do ajuste mobile.
 - Referência exata do CSS: bloco `@media(max-width:768px)` de `paes/index.html`. Copiar de lá em vez de recriar.
 
