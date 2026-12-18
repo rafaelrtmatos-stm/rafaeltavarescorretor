@@ -1857,39 +1857,23 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       }
     }
 
-    // Uma tentativa de gravação. Retorna { ok, senhaErrada, motivo }
-    async function tentarGravarChatContato(senha) {
+    // Gravacao do formulario via servidor (/api/admin-rpc): a sessao (token)
+    // autoriza e o servidor usa a senha do ambiente. Nada de senha no navegador.
+    async function salvarChatContatoSupabase() {
       try {
-        var r = await fetch(SB_URL + '/rest/v1/rpc/salvar_site_config', {
-          method: 'POST',
-          headers: sbHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ p_senha: senha, p_chave: 'chat_contato', p_valor: SITE_DATA.chat_contato || {} })
+        var tk = localStorage.getItem(TOKEN_KEY) || '';
+        var r = await fetch('/api/admin-rpc', {
+          method: 'POST', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk },
+          body: JSON.stringify({ fn: 'salvar_site_config', params: { p_chave: 'chat_contato', p_valor: SITE_DATA.chat_contato || {} } })
         });
         if (r.ok) return { ok: true };
-        var txt = '';
-        try { txt = await r.text(); } catch (e) {}
-        if (r.status === 403 || txt.indexOf('senha_invalida') !== -1) {
-          return { ok: false, senhaErrada: true, motivo: 'senha do Admin incorreta' };
-        }
+        if (r.status === 401) return { ok: false, motivo: 'sessão expirada — saia e entre de novo no painel' };
+        if (r.status === 403) return { ok: false, motivo: 'senha do banco diferente da do painel (avise o suporte)' };
         return { ok: false, motivo: 'erro ' + r.status };
       } catch (e) {
-        return { ok: false, motivo: 'sem conexão com o Supabase' };
+        return { ok: false, motivo: 'sem conexão com o servidor' };
       }
-    }
-
-    // Usa a senha do próprio Admin (a mesma do login do painel). Só pergunta se ela for recusada.
-    async function salvarChatContatoSupabase() {
-      var senha = localStorage.getItem(SB_PASS_KEY) || localStorage.getItem(AUTH_KEY) || DEFAULT_PASS;
-      var res = await tentarGravarChatContato(senha);
-      if (!res.ok && res.senhaErrada) {
-        localStorage.removeItem(SB_PASS_KEY);
-        var digitada = (prompt('Senha do Admin (a mesma do painel) para publicar o formulário:') || '').trim();
-        if (!digitada) return { ok: false, motivo: 'senha do Admin não informada' };
-        res = await tentarGravarChatContato(digitada);
-        if (res.ok) senha = digitada;
-      }
-      if (res.ok) localStorage.setItem(SB_PASS_KEY, senha);
-      return res;
     }
 
     // ── DEFAULT REGIONS LIST (PADRONIZADO) ──
@@ -1909,6 +1893,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
 
     // ── INITIALIZATION ──
     document.addEventListener('DOMContentLoaded', async function() {
+      try { localStorage.removeItem(AUTH_KEY); localStorage.removeItem(SB_PASS_KEY); localStorage.removeItem('gh_rt_tok'); } catch (e) {}
       checkAuth();
       await carregarDadosCompletos();
       buildSidebarRegioes();
@@ -1941,7 +1926,6 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       }).then(function(res) {
         if (res.ok && res.d && res.d.token) {
           localStorage.setItem(TOKEN_KEY, res.d.token);
-          localStorage.setItem(AUTH_KEY, inp); // usada só para publicar no Supabase (que valida o hash)
           sessionStorage.setItem('admin_logged', 'true');
           document.getElementById('auth-screen').style.display = 'none';
           toast('Bem-vindo ao painel!', 'ok');
@@ -2192,7 +2176,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
             <div class="card-title">Foto de Perfil Oficial</div>
           </div>
           <div class="media-uploader" onclick="document.getElementById('file-foto-perfil').click()">
-            <input type="file" id="file-foto-perfil" accept="image/*" onchange="uploadFotoPerfil(this)">
+            <input type="file" id="file-foto-perfil" accept="image/png,image/jpeg,image/webp,image/gif" onchange="uploadFotoPerfil(this)">
             <p style="font-weight:600;font-size:14px;color:var(--gold)">Clique ou arraste para alterar sua foto de perfil</p>
             <p style="font-size:12px;color:var(--text-dim);margin-top:4px">Suporta JPG, PNG e WebP (até 5MB)</p>
           </div>
@@ -2382,7 +2366,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
             <div class="card-title">Foto Principal (Capa)</div>
           </div>
           <div class="media-uploader" onclick="document.getElementById('file-principal-${regId}').click()">
-            <input type="file" id="file-principal-${regId}" accept="image/*" onchange="uploadFotoPrincipalRegiao(this, '${regId}')">
+            <input type="file" id="file-principal-${regId}" accept="image/png,image/jpeg,image/webp,image/gif" onchange="uploadFotoPrincipalRegiao(this, '${regId}')">
             <p style="font-weight:600;font-size:14px;color:var(--gold)">Clique ou arraste para trocar a foto principal de ${regMeta.nome}</p>
             <p style="font-size:12px;color:var(--text-dim);margin-top:4px">Ou cole a URL da imagem no campo abaixo</p>
           </div>
@@ -2415,7 +2399,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
             <button class="btn btn-outline btn-sm" onclick="document.getElementById('file-galeria-${regId}').click()">Adicionar Mídias</button>
           </div>
           <div class="media-uploader" onclick="document.getElementById('file-galeria-${regId}').click()">
-            <input type="file" id="file-galeria-${regId}" multiple accept="image/*,video/*" onchange="uploadGaleriaMultipla(this, '${regId}')">
+            <input type="file" id="file-galeria-${regId}" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="uploadGaleriaMultipla(this, '${regId}')">
             <p style="font-weight:600;font-size:14px;color:var(--gold)">Adicionar Fotos ou Vídeos à Galeria</p>
             <p style="font-size:12px;color:var(--text-dim);margin-top:4px">Selecione vários arquivos de uma vez direto do celular ou computador</p>
           </div>
@@ -2677,28 +2661,23 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
 
     // 11. GITHUB SYNC
     function renderGithubEditor(container) {
-      var token = localStorage.getItem('gh_rt_tok') || '';
       container.innerHTML = `
         <div class="editor-header">
           <div>
-            <h2 class="editor-title">Sincronização com o <span>GitHub</span></h2>
-            <p class="editor-desc">Configure o token de acesso pessoal para salvar commits no repositório.</p>
+            <h2 class="editor-title">Publicação do <span>Site</span></h2>
+            <p class="editor-desc">A publicação é automática pelo servidor quando você toca em Salvar &amp; Publicar.</p>
           </div>
         </div>
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Token Pessoal (Personal Access Token)</div>
+            <div class="card-title">Nenhum token é necessário</div>
           </div>
           <div class="form-grid full">
-            <div class="form-group">
-              <label class="form-label">Token do GitHub (ghp_...)</label>
-              <input type="password" class="form-control" id="gh-token-inp" value="${escapeHtml(token)}" placeholder="ghp_xxxxxxxxxxxxxx">
-              <span class="form-hint">O token fica salvo apenas localmente no seu navegador para permitir publicação direta.</span>
-            </div>
-            <div style="display:flex;gap:10px;margin-top:8px">
-              <button class="btn btn-gold" onclick="salvarTokenGithub()">Salvar Token</button>
-              <button class="btn btn-outline" onclick="testarTokenGithub()">Testar Conexão</button>
-            </div>
+            <p style="font-size:14px;line-height:1.7;color:var(--text-muted)">
+              Por segurança, o painel não guarda mais token do GitHub no navegador.
+              Ao salvar, o servidor grava o conteúdo no banco e ele vale na hora na página inicial.
+              Se algo não publicar, saia e entre de novo no painel e tente salvar outra vez.
+            </p>
           </div>
         </div>
       `;
@@ -4124,9 +4103,26 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
     }
 
     // ── UPLOAD HANDLERS ──
+    // Validacao real de upload: tipo e tamanho (SVG e proibido por seguranca)
+    function validarMidia(file, aceitaVideo) {
+      var t = (file.type || '').toLowerCase();
+      var imgOk = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'].indexOf(t) !== -1;
+      var vidOk = ['video/mp4', 'video/webm', 'video/quicktime'].indexOf(t) !== -1;
+      if (t === 'image/svg+xml') { toast('SVG não é permitido por segurança.', 'err'); return false; }
+      if (!imgOk && !(aceitaVideo && vidOk)) {
+        toast('Arquivo não permitido: envie foto PNG/JPG/WebP' + (aceitaVideo ? ' ou vídeo MP4/WebM.' : '.'), 'err');
+        return false;
+      }
+      var ehVideo = vidOk && !imgOk;
+      var max = ehVideo ? 30 * 1024 * 1024 : 5 * 1024 * 1024;
+      if (file.size > max) { toast('Arquivo muito grande (máx. ' + (ehVideo ? '30 MB' : '5 MB') + ').', 'err'); return false; }
+      return true;
+    }
+
     function uploadFotoPerfil(input) {
       var file = input.files[0];
       if (!file) return;
+      if (!validarMidia(file, false)) { input.value = ''; return; }
       var reader = new FileReader();
       reader.onload = function(e) {
         var base64 = e.target.result;
@@ -4141,6 +4137,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
     function uploadFotoPrincipalRegiao(input, regId) {
       var file = input.files[0];
       if (!file) return;
+      if (!validarMidia(file, false)) { input.value = ''; return; }
       var reader = new FileReader();
       reader.onload = function(e) {
         var base64 = e.target.result;
@@ -4159,7 +4156,7 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
     }
 
     function uploadGaleriaMultipla(input, regId) {
-      var files = Array.from(input.files || []);
+      var files = Array.from(input.files || []).filter(function(f) { return validarMidia(f, true); });
       if (!files.length) return;
       var normKey = regId === 'bela-vista-mararu' ? 'belaVistaMararu' : regId;
       SITE_DATA[normKey] = SITE_DATA[normKey] || {};
@@ -4257,15 +4254,6 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
         console.warn('Endpoint local indisponível:', e);
       }
 
-      var ghOk = false;
-      if (typeof saveSiteData === 'function' && localStorage.getItem('gh_rt_tok')) {
-        try {
-          ghOk = (await saveSiteData(SITE_DATA)) === true;
-        } catch(e) {
-          console.warn('Erro ao salvar no GitHub:', e);
-        }
-      }
-
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/></svg> Salvar & Publicar';
@@ -4278,8 +4266,6 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
       }
       if (localOk) {
         toast('Site publicado pelo painel — já vale na página inicial!', 'ok');
-      } else if (ghOk) {
-        toast('Site publicado via GitHub (leva ~1 minuto para atualizar).', 'ok');
       } else {
         toast('As demais seções não foram publicadas. Saia e entre de novo no painel e tente salvar outra vez.', 'err');
       }
@@ -4360,33 +4346,11 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
     }
 
     function salvarTokenGithub() {
-      var val = document.getElementById('gh-token-inp').value.trim();
-      if (!val) {
-        toast('Digite o token!', 'err');
-        return;
-      }
-      localStorage.setItem('gh_rt_tok', val);
-      toast('Token do GitHub salvo!', 'ok');
+      toast('A publicação agora é automática pelo servidor; nenhum token é necessário.', 'err');
     }
 
     function testarTokenGithub() {
-      var val = document.getElementById('gh-token-inp').value.trim();
-      if (!val) {
-        toast('Nenhum token informado!', 'err');
-        return;
-      }
-      fetch('https://api.github.com/user', {
-        headers: { Authorization: 'token ' + val }
-      }).then(function(r){ return r.json(); })
-      .then(function(d){
-        if (d.login) {
-          toast('Conectado ao GitHub como @' + d.login, 'ok');
-        } else {
-          toast('Token inválido ou sem permissão.', 'err');
-        }
-      }).catch(function(){
-        toast('Erro ao conectar ao GitHub.', 'err');
-      });
+      toast('A publicação agora é automática pelo servidor; nenhum token é necessário.', 'err');
     }
 
     function salvarNovaSenha() {
@@ -4424,30 +4388,25 @@ table th{color:var(--text-muted);text-transform:uppercase;font-size:11px;letter-
     var _ultimoTotalLeads = -1;
 
 
-    // ── RPC protegida por senha do Admin (visitas e leads) ──
+    // ── RPC do painel via servidor (/api/admin-rpc) ──
+    // O navegador manda so o token de sessao; quem chama o Supabase com a
+    // senha e o servidor. Sem senha salva no navegador, sem prompt de senha.
     async function rpcAdmin(nome, params) {
-      var senha = localStorage.getItem(SB_PASS_KEY) || localStorage.getItem(AUTH_KEY) || '';
-      async function chamar(s) {
-        var body = Object.assign({ p_senha: s }, params || {});
-        var r = await fetch(SB_URL + '/rest/v1/rpc/' + nome, {
+      var tk = localStorage.getItem(TOKEN_KEY) || '';
+      try {
+        var r = await fetch('/api/admin-rpc', {
           method: 'POST', cache: 'no-store',
-          headers: sbHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify(body)
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk },
+          body: JSON.stringify({ fn: nome, params: params || {} })
         });
         var txt = await r.text();
         var dados = null;
         try { dados = txt ? JSON.parse(txt) : null; } catch (e) {}
+        if (r.status === 401) toast('Sessão expirada. Saia e entre de novo no painel.', 'err');
         return { ok: r.ok, status: r.status, dados: dados, txt: txt };
+      } catch (e) {
+        return { ok: false, status: 0, dados: null, txt: '' };
       }
-      var res = await chamar(senha);
-      if (!res.ok && (res.status === 403 || (res.txt || '').indexOf('senha_invalida') !== -1)) {
-        var digitada = (prompt('Senha do Admin (a mesma do painel):') || '').trim();
-        if (digitada) {
-          res = await chamar(digitada);
-          if (res.ok) localStorage.setItem(SB_PASS_KEY, digitada);
-        }
-      }
-      return res;
     }
 
     // ── VISITAS DO SITE ──

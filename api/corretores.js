@@ -276,8 +276,32 @@ async function route(req, res) {
     const token = signToken({ role: 'corretor', sub: user.id, exp: Date.now() + CORRETOR_TTL_MS });
     return res.status(200).json({
       token,
-      user: { userId: user.id, email: user.email, role: 'corretor', name: user.name },
+      user: { userId: user.id, email: user.email, role: 'corretor', name: user.name, must_change_password: !!user.must_change_password },
     });
+  }
+
+  // Troca de senha do corretor logado (obrigatoria no 1o login quando a
+  // senha foi gerada pelo sistema; disponivel tambem quando ele quiser)
+  if (a === 'auth' && b === 'change-password' && method === 'POST') {
+    const me = await authenticate(req);
+    if (me.role !== 'corretor') throw new HttpError(400, 'Troca de senha vale para corretores.');
+    const atual = String(body.password || '');
+    const nova = String(body.new_password || '');
+    const rows = await sb('GET', 'corretores_users', { query: `id=${eq(me.userId)}` });
+    const user = rows && rows[0];
+    if (!user || !verifyPassword(atual, user.password_hash)) {
+      throw new HttpError(401, 'Senha atual incorreta.');
+    }
+    if (nova.length < 8) throw new HttpError(400, 'A nova senha precisa de pelo menos 8 caracteres.');
+    if (nova.replace(/\D/g, '') === String(user.phone || '').replace(/\D/g, '') && nova.replace(/\D/g, '').length >= 8) {
+      throw new HttpError(400, 'A nova senha nao pode ser o numero do telefone.');
+    }
+    if (safeEqual(nova, atual)) throw new HttpError(400, 'A nova senha precisa ser diferente da atual.');
+    await sb('PATCH', 'corretores_users', {
+      query: `id=${eq(user.id)}`,
+      body: { password_hash: hashPassword(nova), must_change_password: false, password_changed_at: new Date().toISOString() },
+    });
+    return res.status(200).json({ success: true });
   }
 
   if (a === 'auth' && b === 'logout' && method === 'POST') return res.status(200).json({ success: true });
@@ -388,22 +412,32 @@ async function route(req, res) {
       const name = String(body.name || '').trim();
       const email = String(body.email || '').trim().toLowerCase();
       const phone = String(body.phone || '').trim();
-      // Sem senha informada, a senha é o número do telefone (só dígitos, com DDD)
-      const password = String(body.password || '') || phone.replace(/\D/g, '');
+      // Seguranca (18/12/2026): a senha NUNCA e mais o telefone.
+      // Sem senha informada, o sistema gera uma temporaria aleatoria,
+      // devolvida UMA vez nesta resposta para o admin repassar ao
+      // corretor, que e obrigado a trocar no primeiro login.
+      const informada = String(body.password || '');
+      const temporaria = !informada;
+      const password = informada || crypto.randomBytes(9).toString('base64url');
 
       if (!name || !email) throw new HttpError(400, 'Informe nome e e-mail.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'E-mail inválido.');
-      if (password.length < 8) throw new HttpError(400, 'Informe o telefone com DDD (mínimo 8 números): ele é a senha de acesso do corretor.');
+      if (informada && informada.length < 8) throw new HttpError(400, 'A senha precisa de pelo menos 8 caracteres.');
+      if (informada && informada.replace(/\D/g, '') === phone.replace(/\D/g, '') && informada.replace(/\D/g, '').length >= 8) {
+        throw new HttpError(400, 'A senha nao pode ser o numero do telefone.');
+      }
       if (email === ADMIN_EMAIL) throw new HttpError(400, 'Este e-mail é reservado.');
 
       const exists = await sb('GET', 'corretores_users', { query: `email=${eq(email)}&select=id` });
       if (exists && exists.length) throw new HttpError(409, 'Já existe um corretor com este e-mail.');
 
       const created = await sb('POST', 'corretores_users', {
-        body: { id: 'rel-' + Date.now(), name, email, phone, status: 'active', password_hash: hashPassword(password) },
+        body: { id: 'rel-' + Date.now(), name, email, phone, status: 'active', password_hash: hashPassword(password), must_change_password: temporaria },
         prefer: 'return=representation',
       });
-      return res.status(200).json(toRealtor(created[0]));
+      const out = toRealtor(created[0]);
+      if (temporaria) out.senha_temporaria = password;
+      return res.status(200).json(out);
     }
     if (b && method === 'DELETE') {
       await authenticate(req, { admin: true });
