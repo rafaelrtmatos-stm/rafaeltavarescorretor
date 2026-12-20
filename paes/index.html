@@ -62,7 +62,7 @@
     .mapa-abrir{position:relative;display:block;width:100%;height:240px;padding:0;border:none;background:#141414;cursor:zoom-in;overflow:hidden}
     .mapa-abrir-in{position:absolute;top:0;right:0;height:100%;aspect-ratio:13995/3375}
     .mapa-abrir-in img{width:100%;height:100%;display:block}
-    .mapa-abrir-in .dot{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;border:1px solid rgba(255,255,255,0.85);box-shadow:0 1px 3px rgba(0,0,0,0.4)}
+    .mapa-abrir-in .dot{position:absolute;border-radius:50%;border-style:solid;border-color:#fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,0.4)}
     .mapa-abrir-tag{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:rgba(0,0,0,0.85);color:#E8C96A;border:1.5px solid rgba(201,168,76,0.6);padding:10px 18px;border-radius:100px;font-family:"Inter",sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.3px}
     .mapa-fs{position:fixed;inset:0;z-index:1000;background:#111;display:none}
     .mapa-fs.aberto{display:block}
@@ -411,37 +411,62 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
   function convX(x){ return CONV.ax*x+CONV.bx; }
   function convY(y){ return CONV.ay*y+CONV.by; }
   function num(v){ var n=parseFloat(String(v).replace(',','.')); return isFinite(n)?n:0; }
-  // Tamanho da bolinha: mesma calibração proporcional dos Mararu — diâmetro de 10px
-  // quando o mapa é exibido na largura de referência (mapaMarkerReferenceWidth),
-  // ajustado por mapaMarkerSizePercent, acompanhando o zoom. Se o cadastro do Paes
-  // ganhar esses campos, a página passa a usá-los; enquanto não tem, valem os
-  // padrões abaixo (equivalem ao tamanho visual já aprovado nesta página).
-  var CAL_PCT=100, CAL_REF=5000;
+  // Tamanho da bolinha (padrão aprovado): diâmetro SEMPRE proporcional à
+  // largura do mapa e anel branco SÓLIDO de 25% do diâmetro, em qualquer
+  // zoom — a bolinha é desenhada em coordenadas do mapa (dois círculos
+  // concêntricos), nunca com traço em px de tela nem mínimo em px de tela
+  // (o antigo mínimo de 5px inflava a bolinha ~6× no zoom afastado e as
+  // 208 bolinhas viravam uma massa só).
+  // Diâmetro: se o cadastro tiver a calibração oficial completa
+  // (mapaMarkerSizePercent + mapaMarkerReferenceWidth), vale a fórmula
+  // proporcional (10px na largura de referência × percentual). Enquanto o
+  // Paes não tem esses campos, o diâmetro é DERIVADO dos próprios lotes:
+  // 0,7 × distância mediana ao vizinho mais próximo (fração da largura).
+  var CAL_PCT=100, CAL_REF=5000, CAL_DO_CADASTRO=false, DIAM_FRAC=null;
+  function calcularDiamFrac(){
+    if(CAL_DO_CADASTRO){ DIAM_FRAC=10*(CAL_PCT/100)/CAL_REF; return DIAM_FRAC; }
+    var n=pontos.length; if(n<2){ DIAM_FRAC=0.005; return DIAM_FRAC; }
+    var nns=[], i, j;
+    for(i=0;i<n;i++){ var best=1e9;
+      for(j=0;j<n;j++){ if(j===i) continue;
+        var dx=(pontos[i].x-pontos[j].x)/100, dy=(pontos[i].y-pontos[j].y)/100*(H/W);
+        var dd=Math.sqrt(dx*dx+dy*dy); if(dd<best) best=dd; }
+      nns.push(best); }
+    nns.sort(function(a,b){return a-b;});
+    DIAM_FRAC=0.7*nns[Math.floor(n/2)];
+    return DIAM_FRAC;
+  }
   var SB='https://uftxcwcryqpkfdfxzlno.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmdHhjd2NyeXFwa2ZkZnh6bG5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NzU2NjcsImV4cCI6MjA5NDI1MTY2N30.Jrxm0Clp5P2KamDKsDSmwB5GLsuP2rbySeWuHEIuqyI';
   var fs=document.getElementById('mapa-fs'), mini=document.getElementById('mapa-mini');
   var mapa=null, limites=null, camada=null, pontos=[], info={};
   function cor(s){ if(s==='disponivel')return'#3b82f6'; if(s==='reservado'||s==='pre-reserva')return'#eab308'; return'#ef4444'; }
   function status(p){ var i=info[p.quadra+'-'+p.lote]||{}; return i.status||p.status||'disponivel'; }
-  function raio(){ var z=mapa.getZoom();
-    var larguraTela=W*Math.pow(2, z-ZN);                 // largura do mapa inteiro na tela (px)
-    var diamTela=10*(larguraTela/CAL_REF)*(CAL_PCT/100); // calibração proporcional (modelo Mararu)
-    if(diamTela<5) diamTela=5;                           // mínimo de 5px na tela, como no zoom mínimo atual
-    return (diamTela/2)/Math.pow(2, z);
+  function raio(){ // raio TOTAL da bolinha em unidades do mapa (constante: independe do zoom)
+    if(DIAM_FRAC==null) calcularDiamFrac();
+    return DIAM_FRAC*W/Math.pow(2, ZN+1);
   }
   function desenhar(){
     var d=0,r=0,v=0;
     pontos.forEach(function(p){ var s=status(p); if(s==='disponivel')d++; else if(s==='reservado'||s==='pre-reserva')r++; else v++; });
     var e; if(e=document.getElementById('stat-disp'))e.textContent=d; if(e=document.getElementById('stat-res'))e.textContent=r; if(e=document.getElementById('stat-vend'))e.textContent=v;
     if(mini){ mini.querySelectorAll('.dot').forEach(function(x){x.remove();});
+      if(DIAM_FRAC==null) calcularDiamFrac();
+      var imgMini=mini.querySelector('img');
+      var mw=(imgMini&&imgMini.clientWidth)||mini.clientWidth||0;
+      var ds=mw*DIAM_FRAC, dbw=ds*0.25; // mesmo % do mapa grande; anel branco sólido = 25% (border-box)
       var f=document.createDocumentFragment();
-      pontos.forEach(function(p){ var el=document.createElement('i'); el.className='dot'; el.style.left=p.x+'%'; el.style.top=p.y+'%'; el.style.background=cor(status(p)); f.appendChild(el); });
+      pontos.forEach(function(p){ var el=document.createElement('i'); el.className='dot'; el.style.left=p.x+'%'; el.style.top=p.y+'%'; el.style.background=cor(status(p)); el.style.width=ds+'px'; el.style.height=ds+'px'; el.style.margin=(-ds/2)+'px 0 0 '+(-ds/2)+'px'; el.style.borderWidth=dbw+'px'; f.appendChild(el); });
       mini.appendChild(f); }
     if(mapa){
       if(camada) camada.remove();
       camada=L.layerGroup(); var rr=raio();
       pontos.forEach(function(p){
         var ll=mapa.unproject([p.x/100*W, p.y/100*H], ZN);
-        L.circle(ll,{radius:rr,color:'#fff',weight:1.5,fillColor:cor(status(p)),fillOpacity:1,interactive:false}).addTo(camada);
+        // Dois círculos concêntricos: externo branco sólido (raio total) +
+        // interno com a cor do status (metade do raio) = anel branco de
+        // 25% do diâmetro em qualquer zoom.
+        L.circle(ll,{radius:rr,color:'#ffffff',weight:0,fillColor:'#ffffff',fillOpacity:1,interactive:false}).addTo(camada);
+        L.circle(ll,{radius:rr/2,color:cor(status(p)),weight:0,fillColor:cor(status(p)),fillOpacity:1,interactive:false}).addTo(camada);
       });
       camada.addTo(mapa);
     }
@@ -454,6 +479,8 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
     if(!d)return;
     if(d.cal!=null && isFinite(parseFloat(d.cal))) CAL_PCT=parseFloat(d.cal);
     if(d.ref!=null && isFinite(parseFloat(d.ref))) CAL_REF=parseFloat(d.ref);
+    CAL_DO_CADASTRO=(d.cal!=null && isFinite(parseFloat(d.cal)) && d.ref!=null && isFinite(parseFloat(d.ref)));
+    DIAM_FRAC=null;
     pontos=(d.pontos||[]).map(function(p){return {quadra:p.quadra,lote:p.lote,status:p.status,x:convX(num(p.xPercent)),y:convY(num(p.yPercent))};});
     info=d.info||{}; desenhar();
   }).catch(function(e){console.warn('Mapa Paes:',e);});
@@ -470,7 +497,12 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
       limites=L.latLngBounds(mapa.unproject([0,H],ZN),mapa.unproject([W,0],ZN));
       L.tileLayer('/imagens/paes-mapa-tiles-v4/{z}/{x}/{y}.jpg',{tileSize:256,minNativeZoom:0,maxNativeZoom:ZN,maxZoom:ZN+0.5,noWrap:true,bounds:limites,keepBuffer:4}).addTo(mapa);
       mapa.setMaxBounds(limites.pad(0.15));
-      mapa.on('zoom',function(){ if(camada){ var rr=raio(); camada.eachLayer(function(c){c.setRadius(rr);}); } });
+      // (Removido o antigo mapa.on('zoom') que fazia setRadius(rr) em TODAS
+      // as camadas: ele existia para o raio antigo, que dependia do zoom.
+      // Com o raio constante em unidades do mapa, o Leaflet escala os
+      // círculos sozinho — e o setRadius uniforme destruía o desenho de
+      // dois círculos, inflando o círculo interno (rr/2) para rr e
+      // cobrindo o anel branco a cada zoom.)
     }
     mapa.invalidateSize();
     var zf=mapa.getBoundsZoom(limites,false);
