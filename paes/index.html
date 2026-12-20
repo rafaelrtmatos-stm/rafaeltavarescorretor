@@ -453,7 +453,7 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
       if(DIAM_FRAC==null) calcularDiamFrac();
       var imgMini=mini.querySelector('img');
       var mw=(imgMini&&imgMini.clientWidth)||mini.clientWidth||0;
-      var ds=mw*DIAM_FRAC, dbw=ds*0.25; // mesmo % do mapa grande; anel branco sólido = 25% (border-box)
+      var ds=mw*DIAM_FRAC, dbw=ds*0.10; // mesmo % do mapa grande; anel branco sólido = 10% (border-box) — padrão 20/12/2026
       var f=document.createDocumentFragment();
       pontos.forEach(function(p){ var el=document.createElement('i'); el.className='dot'; el.style.left=p.x+'%'; el.style.top=p.y+'%'; el.style.background=cor(status(p)); el.style.width=ds+'px'; el.style.height=ds+'px'; el.style.margin=(-ds/2)+'px 0 0 '+(-ds/2)+'px'; el.style.borderWidth=dbw+'px'; f.appendChild(el); });
       mini.appendChild(f); }
@@ -463,10 +463,10 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
       pontos.forEach(function(p){
         var ll=mapa.unproject([p.x/100*W, p.y/100*H], ZN);
         // Dois círculos concêntricos: externo branco sólido (raio total) +
-        // interno com a cor do status (metade do raio) = anel branco de
-        // 25% do diâmetro em qualquer zoom.
+        // interno com a cor do status (0,8 do raio) = anel branco de
+        // 10% do diâmetro em qualquer zoom (padrão 20/12/2026).
         L.circle(ll,{radius:rr,color:'#ffffff',weight:0,fillColor:'#ffffff',fillOpacity:1,interactive:false}).addTo(camada);
-        L.circle(ll,{radius:rr/2,color:cor(status(p)),weight:0,fillColor:cor(status(p)),fillOpacity:1,interactive:false}).addTo(camada);
+        L.circle(ll,{radius:rr*0.8,color:cor(status(p)),weight:0,fillColor:cor(status(p)),fillOpacity:1,interactive:false}).addTo(camada);
       });
       camada.addTo(mapa);
     }
