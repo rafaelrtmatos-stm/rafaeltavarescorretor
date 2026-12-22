@@ -362,7 +362,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   </div>
 </section>
 
-<!-- Simulador de amortização — seção aprovada pelo Rafael em 22/12/2026 (prévia no visual do site) -->
+<!-- Simulador de amortização mesclado — aprovado pelo Rafael em 22/12/2026: arrastar (meses/ano) + total, economia e valor final -->
 <section id="sec-simulador-amort" style="background:var(--bg);border-bottom:1px solid var(--border);padding:80px 24px">
 <style>
 #sec-simulador-amort .simamort-wrap{max-width:560px;margin:0 auto}
@@ -374,63 +374,114 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 #sec-simulador-amort .simamort-chips{display:flex;gap:8px}
 #sec-simulador-amort .simamort-chip{flex:1;padding:12px 4px;border:1px solid rgba(201,168,76,0.14);border-radius:100px;background:transparent;color:#F2EDE4;font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .25s}
 #sec-simulador-amort .simamort-chip.on{background:linear-gradient(135deg,#B8902A,#E8C96A,#B8902A);color:#000;border-color:transparent;box-shadow:0 4px 18px rgba(201,168,76,.25)}
+#sec-simulador-amort .simamort-chip.sm{font-size:13px;padding:10px 4px}
+#sec-simulador-amort .simamort-sliderbox{background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.16);border-radius:14px;padding:14px 16px 10px}
 #sec-simulador-amort input[type=range]{width:100%;accent-color:#C9A84C;height:36px}
 #sec-simulador-amort .simamort-rangeval{font-weight:800;color:#E8C96A;letter-spacing:0;text-transform:none;font-size:13px}
+#sec-simulador-amort .simamort-equiv{font-size:12.5px;color:rgba(242,237,228,.55);margin-top:2px}
 #sec-simulador-amort .simamort-result{margin-top:22px;background:linear-gradient(180deg,rgba(201,168,76,.07),rgba(201,168,76,.02));border:1px solid rgba(201,168,76,0.14);border-radius:16px;padding:18px}
 #sec-simulador-amort .simamort-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(201,168,76,.12)}
 #sec-simulador-amort .simamort-row:last-child{border:0}
 #sec-simulador-amort .simamort-row span{color:rgba(242,237,228,.55);font-size:14px}
 #sec-simulador-amort .simamort-row b{color:#E8C96A;text-align:right;font-weight:700}
-#sec-simulador-amort .simamort-big{font-size:30px;font-weight:800;color:#E8C96A}
+#sec-simulador-amort .simamort-row b.verde{color:#7ee2a0}
+#sec-simulador-amort .simamort-big{font-size:26px;font-weight:800;color:#E8C96A}
 #sec-simulador-amort .simamort-note{font-size:12.5px;color:rgba(242,237,228,.55);margin-top:16px;line-height:1.55;font-weight:300}
 #sec-simulador-amort a.simamort-cta{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;margin-top:18px;background:transparent;border:1.5px solid rgba(37,211,102,.45);color:#25d366;text-decoration:none;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:15px 20px;border-radius:100px;font-size:12px}
 </style>
 <div class="simamort-wrap"><div class="simamort-card">
 <div class="simamort-kicker">Planejamento</div>
 <h2 class="simamort-title">Simule entrada, parcela e amortização</h2>
-<p class="simamort-sub">Veja em tempo real quanto tempo você reduz antecipando parcelas do fim do plano e envie o resumo pronto para o WhatsApp do Rafael.</p>
+<p class="simamort-sub">Escolha o tamanho do lote e o plano, arraste para antecipar parcelas do fim e veja o novo prazo, o total e a economia. Envie o resumo pronto para o WhatsApp do Rafael.</p>
+<label class="simamort-label">Tamanho do lote</label>
+<div class="simamort-chips" id="simamort-tamanhos"></div>
 <label class="simamort-label">Plano</label>
 <div class="simamort-chips" id="simamort-planos"></div>
-<label class="simamort-label">Parcelas antecipadas por ano: <span class="simamort-rangeval" id="simamort-klabel"></span></label>
-<input type="range" id="simamort-k" min="0" max="12" step="1" value="2">
+<label class="simamort-label">Antecipação — arraste</label>
+<div class="simamort-chips" id="simamort-modos" style="margin-bottom:10px">
+<button type="button" class="simamort-chip sm on" data-modo="meses">Contar em meses</button>
+<button type="button" class="simamort-chip sm" data-modo="ano">Contar em ano</button>
+</div>
+<div class="simamort-sliderbox">
+<label class="simamort-label" style="margin:0 0 2px"><span id="simamort-ktexto">Antecipar 1 parcela do fim</span>: <span class="simamort-rangeval" id="simamort-klabel"></span></label>
+<input type="range" id="simamort-k" min="1" max="12" step="1" value="6">
+<div class="simamort-equiv" id="simamort-equiv"></div>
+</div>
 <div class="simamort-result">
 <div class="simamort-row"><span>Entrada</span><b id="simamort-entrada"></b></div>
 <div class="simamort-row"><span>Parcela inicial</span><b id="simamort-parcela"></b></div>
 <div class="simamort-row"><span>Prazo do plano</span><b id="simamort-prazo"></b></div>
 <div class="simamort-row"><span>Novo prazo antecipando</span><b class="simamort-big" id="simamort-novo"></b></div>
 <div class="simamort-row"><span>Tempo eliminado</span><b id="simamort-elim"></b></div>
+<div class="simamort-row"><span>Total do plano (sem antecipar)</span><b id="simamort-total"></b></div>
+<div class="simamort-row"><span>Valor economizado</span><b class="verde" id="simamort-econ"></b></div>
+<div class="simamort-row"><span>Total que você vai pagar</span><b id="simamort-pago"></b></div>
+<div class="simamort-row"><span>Valor final do lote</span><b class="simamort-big" id="simamort-final"></b></div>
 </div>
 <a class="simamort-cta" id="simamort-wa" target="_blank" rel="noopener">Enviar simulação no WhatsApp</a>
-<p class="simamort-note">Valores da tabela vigente do lote padrão. Nos planos de 120 e 180 meses há reajuste anual da parcela; a simulação de prazo conta parcelas, sem projetar o reajuste. Condições exatas de quadra e lote são confirmadas diretamente com o corretor.</p>
+<p class="simamort-note">Valores da tabela vigente de cada tamanho de lote. Nos planos de 120 e 180 meses há reajuste anual da parcela; as parcelas antecipadas são pagas pelo valor da parcela atual — é dessa diferença que nasce a economia. Condições exatas de quadra e lote são confirmadas diretamente com o corretor.</p>
 </div></div>
 <script>
 (function(){
-  // Tabela oficial (faixa padrão) — mesmos valores da tabela de preços desta página.
-  var SIM={nome:"Mararu Ville 1\u00aa Etapa",entrada:600,planos:{36:1277.78,120:383.33,180:255.56}};
-  var plano=180;
+  var SIM={"nome": "Mararu Ville 1ª Etapa", "entrada": 600, "faixas": {"200": {"rotulo": "Até 200 m²", "36": {"parcela": 1277.78, "total": 46600.0, "fixa": true, "evo": [1277.78, 1277.78]}, "120": {"parcela": 383.33, "total": 65383.0, "fixa": false, "evo": [383.33, 410.16, 438.87, 469.59, 502.47, 537.64, 575.27, 615.54, 658.63, 704.74]}, "180": {"parcela": 255.56, "total": 83590.0, "fixa": false, "evo": [255.56, 276.0, 298.08, 321.93, 347.69, 375.5, 405.54, 437.98, 473.02, 510.87, 551.73, 595.87, 643.55, 695.03, 750.63]}}, "acima": {"rotulo": "Acima de 200 m²", "36": {"parcela": 1388.88, "total": 50600.0, "fixa": true, "evo": [1388.88, 1388.88]}, "120": {"parcela": 416.66, "total": 71229.0, "fixa": false, "evo": [416.66, 445.83, 477.03, 510.43, 546.16, 584.39, 625.29, 669.06, 715.9, 766.01]}, "180": {"parcela": 277.77, "total": 91104.0, "fixa": false, "evo": [277.77, 299.99, 323.99, 349.91, 377.9, 408.14, 440.78, 476.05, 514.13, 555.26, 599.68, 647.66, 699.47, 755.43, 815.86]}}}};
+  var faixa=Object.keys(SIM.faixas)[0], plano=180, modo="meses";
   function brl(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
-  function renderPlanos(){
-    var box=document.getElementById("simamort-planos");box.innerHTML="";
-    Object.keys(SIM.planos).forEach(function(p){
-      var b=document.createElement("button");b.type="button";b.className="simamort-chip"+(+p===plano?" on":"");b.textContent=p+"x";
-      b.onclick=function(){plano=+p;renderPlanos();calc();};box.appendChild(b);
+  function curva(p,n){
+    // monta a curva mensal de parcelas a partir da evolução anual oficial da página (evo),
+    // extrapolando os anos que faltarem pela última taxa anual, e ajusta a soma ao total oficial.
+    var anos=Math.ceil(n/12), anual=[], a, m;
+    for(a=0;a<anos;a++){
+      if(a<p.evo.length) anual.push(p.evo[a]);
+      else { var r=p.evo.length>1? p.evo[p.evo.length-1]/p.evo[p.evo.length-2] : 1; anual.push(p.evo[p.evo.length-1]*Math.pow(r, a-(p.evo.length-1))); }
+    }
+    var mens=[], soma=0;
+    for(m=0;m<n;m++){ var v=anual[Math.floor(m/12)]; mens.push(v); soma+=v; }
+    var fator=(p.total-SIM.entrada)/soma;
+    for(m=0;m<n;m++) mens[m]*=fator;
+    return mens;
+  }
+  function chips(boxId, itens, atual, cb){
+    var box=document.getElementById(boxId); box.innerHTML="";
+    itens.forEach(function(it){
+      var b=document.createElement("button"); b.type="button";
+      b.className="simamort-chip"+(it.v===atual?" on":""); b.textContent=it.t;
+      b.onclick=function(){cb(it.v);}; box.appendChild(b);
     });
   }
+  function renderControles(){
+    var rot={{"200": "Até 200 m²", "acima": "Acima de 200 m²"}};
+    chips("simamort-tamanhos", Object.keys(SIM.faixas).map(function(k){return {v:k, t:rot[k]};}), faixa, function(v){faixa=v; renderControles(); calc();});
+    chips("simamort-planos", Object.keys(SIM.faixas[faixa]).map(function(k){return {v:+k, t:k+"x"};}), plano, function(v){plano=v; renderControles(); calc();});
+    var mb=document.querySelectorAll("#simamort-modos .simamort-chip");
+    mb.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-modo")===modo); b.onclick=function(){modo=b.getAttribute("data-modo"); renderControles(); calc();}; });
+  }
   function calc(){
-    var k=+document.getElementById("simamort-k").value;
-    document.getElementById("simamort-klabel").textContent=k===0?"nenhuma":k+(k===1?" parcela/ano":" parcelas/ano");
-    // Pagando (12+k) parcelas a cada 12 meses, o plano de N parcelas fecha em ceil(N*12/(12+k)) meses.
-    var novo=Math.ceil(plano*12/(12+k)), elim=plano-novo;
+    var p=SIM.faixas[faixa][plano], x=+document.getElementById("simamort-k").value;
+    var porMes = modo==="meses" ? 1+1/x : 1+x/12;
+    document.getElementById("simamort-ktexto").textContent = modo==="meses" ? "Antecipar 1 parcela do fim" : "Antecipar parcelas do fim";
+    document.getElementById("simamort-klabel").textContent = modo==="meses" ? ("a cada "+x+(x===1?" mês":" meses")) : (x+(x===1?" parcela por ano":" parcelas por ano"));
+    document.getElementById("simamort-equiv").textContent = modo==="meses"
+      ? (x===1 ? "Todo mês você paga a parcela do mês + 1 parcela do fim do plano." : "É o mesmo que antecipar "+(12/x % 1===0 ? (12/x) : (12/x).toFixed(1).replace(".",","))+" parcela(s) por ano.")
+      : "É o mesmo que antecipar 1 parcela a cada "+(12/x % 1===0 ? (12/x) : (12/x).toFixed(1).replace(".",","))+" mês(es).";
+    var mens=curva(p, plano);
+    var novo=Math.ceil(plano/porMes), elim=plano-novo, pago=SIM.entrada+elim*p.parcela, i;
+    for(i=0;i<novo;i++) pago+=mens[i];
+    var econ=p.total-pago; if(econ<0.01){econ=0; pago=p.total;}
     document.getElementById("simamort-entrada").textContent=brl(SIM.entrada);
-    document.getElementById("simamort-parcela").textContent=brl(SIM.planos[plano])+" ("+plano+"x)";
+    document.getElementById("simamort-parcela").textContent=brl(p.parcela)+" ("+plano+"x)";
     document.getElementById("simamort-prazo").textContent=plano+" meses";
     document.getElementById("simamort-novo").textContent=novo+" meses";
-    document.getElementById("simamort-elim").textContent=elim===0?"\u2014":elim+" meses ("+(elim/12).toLocaleString("pt-BR",{maximumFractionDigits:1})+" anos)";
-    var msg="Ol\u00e1, Rafael! Simulei no site: "+SIM.nome+", entrada de "+brl(SIM.entrada)+", plano de "+plano+"x de "+brl(SIM.planos[plano])+(k?", antecipando "+k+" parcela(s) por ano fecho em "+novo+" meses":"")+". Quero saber os lotes dispon\u00edveis.";
+    document.getElementById("simamort-elim").textContent=elim===0?"—":elim+" meses ("+(elim/12).toLocaleString("pt-BR",{maximumFractionDigits:1})+" anos)";
+    document.getElementById("simamort-total").textContent=brl(p.total);
+    document.getElementById("simamort-econ").textContent=brl(econ);
+    document.getElementById("simamort-pago").textContent=brl(pago);
+    document.getElementById("simamort-final").textContent=brl(pago);
+    var fraseAnt = modo==="meses" ? ("antecipando 1 parcela a cada "+x+(x===1?" mês":" meses")) : ("antecipando "+x+(x===1?" parcela por ano":" parcelas por ano"));
+    var msg="Olá, Rafael! Simulei no site: "+SIM.nome+", lote "+SIM.faixas[faixa].rotulo.toLowerCase()+", entrada de "+brl(SIM.entrada)+", plano de "+plano+"x de "+brl(p.parcela)+", "+fraseAnt+" fecho em "+novo+" meses. Total do plano: "+brl(p.total)+"; com a antecipação pago "+brl(pago)+" e economizo "+brl(econ)+". Quero saber os lotes disponíveis.";
     document.getElementById("simamort-wa").href="https://wa.me/5593992332012?text="+encodeURIComponent(msg);
   }
   document.getElementById("simamort-k").oninput=calc;
-  renderPlanos();calc();
+  renderControles(); calc();
 })();
 </script>
 </section>
