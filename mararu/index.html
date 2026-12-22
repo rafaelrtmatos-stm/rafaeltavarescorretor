@@ -392,7 +392,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 <div class="simamort-wrap"><div class="simamort-card">
 <div class="simamort-kicker">Planejamento</div>
 <h2 class="simamort-title">Simule entrada, parcela e amortização</h2>
-<p class="simamort-sub">Escolha o tamanho do lote e o plano, arraste para antecipar parcelas do fim e veja o novo prazo, o total e a economia. Envie o resumo pronto para o WhatsApp do Rafael.</p>
+<p class="simamort-sub">Escolha o tamanho do lote e o plano, arraste para antecipar parcelas do fim e veja o novo prazo, o total e a economia.</p>
 <label class="simamort-label">Tamanho do lote</label>
 <div class="simamort-chips" id="simamort-tamanhos"></div>
 <label class="simamort-label">Plano</label>
@@ -418,7 +418,6 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 <div class="simamort-row"><span>Total que você vai pagar</span><b id="simamort-pago"></b></div>
 <div class="simamort-row"><span>Valor final do lote</span><b class="simamort-big" id="simamort-final"></b></div>
 </div>
-<a class="simamort-cta" id="simamort-wa" target="_blank" rel="noopener">Enviar simulação no WhatsApp</a>
 <p class="simamort-note">Valores da tabela vigente de cada tamanho de lote. Nos planos de 120 e 180 meses há reajuste anual da parcela; as parcelas antecipadas são pagas pelo valor da parcela atual — é dessa diferença que nasce a economia. Condições exatas de quadra e lote são confirmadas diretamente com o corretor.</p>
 </div></div>
 <script>
@@ -476,9 +475,6 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     document.getElementById("simamort-econ").textContent=brl(econ);
     document.getElementById("simamort-pago").textContent=brl(pago);
     document.getElementById("simamort-final").textContent=brl(pago);
-    var fraseAnt = modo==="meses" ? ("antecipando 1 parcela a cada "+x+(x===1?" mês":" meses")) : ("antecipando "+x+(x===1?" parcela por ano":" parcelas por ano"));
-    var msg="Olá, Rafael! Simulei no site: "+SIM.nome+", lote "+SIM.faixas[faixa].rotulo.toLowerCase()+", entrada de "+brl(SIM.entrada)+", plano de "+plano+"x de "+brl(p.parcela)+", "+fraseAnt+" fecho em "+novo+" meses. Total do plano: "+brl(p.total)+"; com a antecipação pago "+brl(pago)+" e economizo "+brl(econ)+". Quero saber os lotes disponíveis.";
-    document.getElementById("simamort-wa").href="https://wa.me/5593992332012?text="+encodeURIComponent(msg);
   }
   document.getElementById("simamort-k").oninput=calc;
   renderControles(); calc();
