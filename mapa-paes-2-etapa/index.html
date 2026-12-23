@@ -4,22 +4,360 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mapa de Lotes Disponíveis — Paes de Carvalho 2ª Etapa</title>
-<link rel="canonical" href="https://www.rafaeltavarescorretor.com.br/paes-2-etapa/">
-<meta name="robots" content="noindex">
+<link rel="canonical" href="https://www.rafaeltavarescorretor.com.br/mapa-paes-2-etapa/">
+<meta name="description" content="Veja em tempo real os lotes disponíveis, reservados e vendidos do Paes de Carvalho 2ª Etapa, em Alenquer/PA, com os preços por faixa.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mapa de Lotes Disponíveis — Paes de Carvalho 2ª Etapa">
 <meta property="og:description" content="Veja em tempo real os lotes disponíveis, reservados e vendidos do Paes de Carvalho 2ª Etapa, em Alenquer/PA, com os preços por faixa.">
-<meta property="og:image" content="https://www.rafaeltavarescorretor.com.br/imagens/og/og-paes-2-etapa-mapa-precos-v2.jpg">
+<meta property="og:image" content="https://www.rafaeltavarescorretor.com.br/imagens/og/og-paes-2-etapa-mapa-folha.jpg">
 <meta property="og:url" content="https://www.rafaeltavarescorretor.com.br/mapa-paes-2-etapa/">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Mapa de Lotes Disponíveis — Paes de Carvalho 2ª Etapa">
 <meta name="twitter:description" content="Veja em tempo real os lotes disponíveis, reservados e vendidos do Paes de Carvalho 2ª Etapa, em Alenquer/PA, com os preços por faixa.">
-<meta name="twitter:image" content="https://www.rafaeltavarescorretor.com.br/imagens/og/og-paes-2-etapa-mapa-precos-v2.jpg">
-<meta http-equiv="refresh" content="0; url=/paes-2-etapa/#sec-mapa">
-<script>location.replace('/paes-2-etapa/#sec-mapa');</script>
+<meta name="twitter:image" content="https://www.rafaeltavarescorretor.com.br/imagens/og/og-paes-2-etapa-mapa-folha.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde-folha:#0B5A34;
+    --fundo:#EDF2E9;
+    --cartao:#ffffff;
+    --texto:#14231A;
+    --texto2:#4C5B50;
+    --borda:#D8E2D2;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--fundo);color:var(--texto);font-family:"Inter",sans-serif;-webkit-font-smoothing:antialiased}
+  img{max-width:100%}
+
+  /* CABEÇALHO — faixa verde-escuro da folha */
+  .cabecalho{background:var(--verde-folha);padding:26px 20px 22px}
+  .cabecalho-in{max-width:1120px;margin:0 auto}
+  .cabecalho h1{color:#fff;font-size:clamp(24px,4.6vw,42px);font-weight:800;letter-spacing:.5px;line-height:1.08;text-transform:uppercase}
+  .cabecalho p{color:rgba(255,255,255,.78);font-size:clamp(13px,2.2vw,18px);font-weight:500;margin-top:6px}
+
+  main{max-width:1120px;margin:0 auto;padding:20px 16px 8px}
+
+  /* MAPA */
+  .mapa-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--borda);background:#fff;box-shadow:0 2px 10px rgba(11,90,52,.08)}
+  .mapa-abrir{position:relative;display:block;width:100%;height:auto;padding:0;border:none;background:#e9e9e9;cursor:zoom-in;overflow:hidden}
+  .mapa-abrir-in{position:relative;display:block;width:100%;aspect-ratio:6621/1650}
+  .mapa-abrir-in img{width:100%;height:100%;display:block}
+  .mapa-abrir-in .dot{position:absolute;border-radius:50%;border-style:solid;border-color:#fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,0.4)}
+  .mapa-abrir-tag{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:rgba(0,0,0,0.85);color:#fff;padding:9px 16px;border-radius:100px;font-family:"Inter",sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.3px}
+  .mapa-legenda{display:flex;justify-content:center;gap:20px;margin-top:12px;flex-wrap:wrap}
+  .mapa-leg-item{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--texto2);font-weight:600}
+  .mapa-leg-dot{width:12px;height:12px;border-radius:50%;background:#3b82f6;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+
+  /* MAPA EM TELA CHEIA */
+  .mapa-fs{position:fixed;inset:0;z-index:1000;background:#111;display:none}
+  .mapa-fs.aberto{display:block}
+  #mapa-fs-leaflet{position:absolute;inset:0;background:#111}
+  .mapa-fs-fechar{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:1001;width:46px;height:46px;border-radius:50%;background:#000;border:1.5px solid rgba(255,255,255,.65);color:#fff;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,0.6)}
+  .mapa-fs-dica{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1001;background:rgba(0,0,0,0.8);color:rgba(255,255,255,.85);font-size:12px;padding:8px 14px;border-radius:100px;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+  .mapa-fs .leaflet-control-attribution{display:none}
+  body.fs-aberto{overflow:hidden}
+
+  /* PREÇOS */
+  .precos{margin-top:30px}
+  .precos h2{color:var(--verde-folha);font-size:clamp(17px,3vw,23px);font-weight:800;letter-spacing:.4px;text-transform:uppercase;margin-bottom:16px}
+  .cartoes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .cartao-col{display:flex;flex-direction:column}
+  .cartao{background:var(--cartao);border:2.5px solid #999;border-radius:14px;padding:20px 20px 18px;flex:1}
+  .cartao .selo{font-size:11.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px}
+  .cartao .preco{font-size:clamp(30px,3.4vw,38px);font-weight:800;line-height:1.05;color:var(--texto);margin-bottom:12px}
+  .cartao .cond{font-size:15px;color:var(--texto);line-height:1.55;font-weight:500}
+  .cartao-quadras{font-size:12.5px;color:var(--texto2);line-height:1.5;margin-top:9px;padding:0 2px}
+
+  /* RODAPÉ DE CONTAGENS */
+  .rodape{margin-top:30px;border-top:1px solid var(--borda);padding:18px 2px 26px}
+  .contagens{display:flex;align-items:center;gap:26px;flex-wrap:wrap;font-size:16.5px}
+  .contagens .item{display:inline-flex;align-items:center;gap:8px}
+  .contagens .pt{width:15px;height:15px;border-radius:50%;display:inline-block;flex:none}
+  .contagens b{font-weight:800}
+  .contagens .total{margin-left:auto;font-weight:800}
+  .atualizado{font-size:12.5px;color:var(--texto2);margin-top:10px}
+
+  @media(max-width:768px){
+    .cabecalho{padding:20px 16px 17px}
+    main{padding:14px 10px 4px}
+    .cartoes{grid-template-columns:1fr;gap:14px}
+    .contagens{gap:14px;font-size:15px}
+    .contagens .total{margin-left:0;width:100%}
+  }
+</style>
 </head>
 <body>
-<p>Abrindo o mapa de lotes disponíveis… <a href="/paes-2-etapa/#sec-mapa">Toque aqui se não abrir sozinho</a>.</p>
+<script>
+/* Utilidades de escape (seguranca XSS) */
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function safeUrl(v){var u=String(v==null?'':v).trim();if(!u||/[\s"'<>`\\]/.test(u))return '';if(/^data:image\/(png|jpe?g|webp);base64,/i.test(u))return u;if(/^(https?:)?\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u))return '';return u;}
+function safeColor(v){var c=String(v==null?'':v).trim();return /^#[0-9a-fA-F]{3,8}$/.test(c)?c:'';}
+function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+</script>
+
+<header class="cabecalho">
+  <div class="cabecalho-in">
+    <h1>Paes de Carvalho 2ª Etapa</h1>
+    <p>Mapa e preços — cada lote na cor do seu preço</p>
+  </div>
+</header>
+
+<main>
+  <div class="mapa-wrap">
+    <button type="button" class="mapa-abrir" id="btn-mapa-abrir" aria-label="Abrir mapa dos lotes em tela cheia">
+      <span class="mapa-abrir-in" id="mapa-mini"><img id="mapa-mini-img" alt="Mapa de lotes do Empreendimento Paes de Carvalho 2ª Etapa" loading="lazy"></span>
+      <span class="mapa-abrir-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Toque para abrir em tela cheia</span>
+    </button>
+  </div>
+  <div class="mapa-legenda">
+    <div class="mapa-leg-item"><div class="mapa-leg-dot"></div>Disponível</div>
+    <div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#eab308"></div>Reservado</div>
+    <div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#ef4444"></div>Vendido</div>
+  </div>
+
+  <section class="precos">
+    <h2>Preço pela cor do lote no mapa</h2>
+    <div class="cartoes" id="cartoes"></div>
+  </section>
+
+  <footer class="rodape">
+    <div class="contagens">
+      <span class="item"><i class="pt" style="background:#3b82f6"></i><span><b id="n-disp">–</b> disponíveis</span></span>
+      <span class="item"><i class="pt" style="background:#eab308"></i><span><b id="n-res">–</b> reservados</span></span>
+      <span class="item"><i class="pt" style="background:#ef4444"></i><span><b id="n-vend">–</b> vendidos</span></span>
+      <span class="total"><b id="n-total">–</b> lotes no mapa</span>
+    </div>
+    <div class="atualizado">Atualizado em <span id="data-hoje"></span> · Geo Florestal · Consulte o corretor</div>
+  </footer>
+</main>
+
+<div class="mapa-fs" id="mapa-fs" role="dialog" aria-label="Mapa dos lotes em tela cheia">
+  <div id="mapa-fs-leaflet"></div>
+  <button type="button" class="mapa-fs-fechar" id="btn-mapa-fechar" aria-label="Fechar mapa">&times;</button>
+  <div class="mapa-fs-dica" id="mapa-fs-dica">Use dois dedos para dar zoom</div>
+</div>
+
+<script>
+/* Data de abertura da página (fuso America/Santarem) */
+(function(){
+  try{
+    var f=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Santarem',day:'2-digit',month:'2-digit',year:'numeric'});
+    document.getElementById('data-hoje').textContent=f.format(new Date());
+  }catch(e){
+    var d=new Date(), p=function(n){return (n<10?'0':'')+n;};
+    document.getElementById('data-hoje').textContent=p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear();
+  }
+})();
+</script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
+<script>
+(function(){
+  var W=6621, H=1650, ZN=6, ID='1798049392345';
+  // ═══ FOLHA DO MAPA AO VIVO — mesma maquinaria do mapa da página do
+  // empreendimento (/paes-2-etapa/): lê o registro da 2ª etapa no
+  // cadastro-mãe, base = mapaImagemUrl do registro, bolinha = SÓ a
+  // situação (azul disponível, amarelo reservado, vermelho vendido)
+  // com anel branco de 10%; o preço é a cor da planta e os cartões
+  // abaixo. O zoom em tela cheia enquadra só a faixa das quadras
+  // (mapaEnquadramento). Diferença desta página: a atualização de 15s
+  // relê o registro INTEIRO (pontos, preços e contagens da folha).
+  var SB='https://uftxcwcryqpkfdfxzlno.supabase.co';
+  var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmdHhjd2NyeXFwa2ZkZnh6bG5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NzU2NjcsImV4cCI6MjA5NDI1MTY2N30.Jrxm0Clp5P2KamDKsDSmwB5GLsuP2rbySeWuHEIuqyI';
+  var fs=document.getElementById('mapa-fs'), mini=document.getElementById('mapa-mini');
+  var pontos=[], info={}, regras=[], faixaMap={}, mapa=null, camada=null, camadaImg=null, limites=null, limitesVista=null, ENQ=null;
+  var DIAM_FRAC=null, CAL_PCT=null, CAL_REF=null, CAL_DO_CADASTRO=false;
+  var imgAtual=null;
+  function num(v){ var n=parseFloat(v); return isFinite(n)?n:0; }
+  function status(p){ var i=info[p.quadra+'-'+p.lote]||{}; return i.status||p.status||'disponivel'; }
+  function cor(s){ if(s==='disponivel')return'#3b82f6'; if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva')return'#eab308'; return'#ef4444'; }
+  function aplicarImg(urlBruta){
+    var url=safeUrl(urlBruta||'');
+    if(url===imgAtual) return;
+    imgAtual=url;
+    var im=mini?mini.querySelector('img'):null;
+    if(im){
+      if(url){ im.src=url; im.style.visibility=''; }
+      else { im.removeAttribute('src'); im.style.visibility='hidden'; }
+    }
+    if(mapa){
+      if(camadaImg){ if(url) camadaImg.setUrl(url); else { mapa.removeLayer(camadaImg); camadaImg=null; } }
+      else if(url&&limites){ camadaImg=L.imageOverlay(url,limites).addTo(mapa); }
+    }
+  }
+  function calcularDiamFrac(){
+    if(CAL_DO_CADASTRO){ DIAM_FRAC=10*(CAL_PCT/100)/CAL_REF; return DIAM_FRAC; }
+    var n=pontos.length; if(n<2){ DIAM_FRAC=0.005; return DIAM_FRAC; }
+    var nns=[], i, j;
+    for(i=0;i<n;i++){ var best=1e9;
+      for(j=0;j<n;j++){ if(j===i) continue;
+        var dx=(pontos[i].x-pontos[j].x)/100, dy=(pontos[i].y-pontos[j].y)/100*(H/W);
+        var dd=Math.sqrt(dx*dx+dy*dy); if(dd<best) best=dd; }
+      nns.push(best); }
+    nns.sort(function(a,b){return a-b;});
+    DIAM_FRAC=0.7*nns[Math.floor(n/2)];
+    return DIAM_FRAC;
+  }
+  function raio(){ // raio TOTAL da bolinha em unidades do mapa (constante: independe do zoom)
+    if(DIAM_FRAC==null) calcularDiamFrac();
+    return DIAM_FRAC*W/Math.pow(2, ZN+1);
+  }
+  function desenhar(){
+    var d=0,r=0,v=0;
+    pontos.forEach(function(p){ var s=status(p); if(s==='disponivel')d++; else if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva')r++; else v++; });
+    var e; if(e=document.getElementById('n-disp'))e.textContent=d; if(e=document.getElementById('n-res'))e.textContent=r; if(e=document.getElementById('n-vend'))e.textContent=v;
+    if(e=document.getElementById('n-total'))e.textContent=pontos.length;
+    if(mini){ mini.querySelectorAll('.dot').forEach(function(x){x.remove();});
+      if(DIAM_FRAC==null) calcularDiamFrac();
+      var imgMini=mini.querySelector('img');
+      var mw=(imgMini&&imgMini.clientWidth)||mini.clientWidth||0;
+      var ds=mw*DIAM_FRAC, dbw=ds*0.10; // mesmo % do mapa grande; anel sólido = 10% (border-box) — padrão 20/12/2026
+      var f=document.createDocumentFragment();
+      pontos.forEach(function(p){ var el=document.createElement('i'); el.className='dot'; el.style.left=p.x+'%'; el.style.top=p.y+'%';
+        // Bolinha = só a situação (regra do Rafael, 23/12/2026): azul
+        // disponível, amarelo reservado, vermelho vendido. O preço é a
+        // cor da planta. Anel branco de 10% (padrão da 1ª etapa).
+        el.style.background=cor(status(p)); el.style.borderColor='#ffffff';
+        el.style.width=ds+'px'; el.style.height=ds+'px'; el.style.margin=(-ds/2)+'px 0 0 '+(-ds/2)+'px'; el.style.borderWidth=dbw+'px'; f.appendChild(el); });
+      mini.appendChild(f); }
+    if(mapa){
+      if(camada) camada.remove();
+      camada=L.layerGroup(); var rr=raio();
+      pontos.forEach(function(p){
+        var ll=mapa.unproject([p.x/100*W, p.y/100*H], ZN);
+        // Dois círculos concêntricos: externo com a cor do ANEL (raio
+        // total) + interno com a cor do CENTRO (0,8 do raio) = anel de
+        // 10% do diâmetro em qualquer zoom (padrão 20/12/2026). Anel
+        // branco, centro = situação — bolinha NÃO indica preço; o preço
+        // é a cor da planta (regra do Rafael, 23/12/2026).
+        var anel='#ffffff';
+        var centro=cor(status(p));
+        L.circle(ll,{radius:rr,color:anel,weight:0,fillColor:anel,fillOpacity:1,interactive:false}).addTo(camada);
+        L.circle(ll,{radius:rr*0.8,color:centro,weight:0,fillColor:centro,fillOpacity:1,interactive:false}).addTo(camada);
+      });
+      camada.addTo(mapa);
+    }
+  }
+  // ── Faixas de preço ──────────────────────────────────────────────
+  // A faixa de cada lote NÃO vem gravada no ponto: ela é definida pelo
+  // campo "script" de cada regra de precosRegras ("Q8:1.2.3. Q9:..."),
+  // que é a fonte que o cadastro usa. Aqui o script é lido ao vivo e
+  // vira um mapa quadra-lote → regra. Lote fora de todo script (ex.:
+  // Q7 e Q41) fica sem faixa: aparece no mapa, mas em nenhum cartão.
+  // Se um ponto trouxer "faixa" gravada no futuro (cor ou id da
+  // regra), ela tem preferência sobre o script.
+  function montarFaixas(){
+    faixaMap={};
+    regras.forEach(function(r){
+      var script=String(r.script||'');
+      var re=/Q\s*(\d+)\s*:\s*([0-9][0-9.]*)/g, m;
+      while((m=re.exec(script))!==null){
+        var q=parseInt(m[1],10);
+        m[2].split('.').forEach(function(l){
+          if(l) faixaMap[q+'-'+parseInt(l,10)]=r;
+        });
+      }
+    });
+  }
+  function faixaDoPonto(p){
+    if(p.faixa!=null && p.faixa!==''){
+      var f=String(p.faixa).toLowerCase();
+      for(var i=0;i<regras.length;i++){
+        if(String(regras[i].cor||'').toLowerCase()===f || String(regras[i].id)===f) return regras[i];
+      }
+    }
+    return faixaMap[p.qn+'-'+p.ln]||null;
+  }
+  function fmtMilhar(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+  function fmtPreco(v){ return 'R$ '+fmtMilhar(num(v)); }
+  function fmtCond(v){ var n=num(v); return 'R$ '+fmtMilhar(Math.floor(n))+','+('0'+Math.round((n%1)*100)).slice(-2); }
+  function desenharCartoes(){
+    var box=document.getElementById('cartoes'); if(!box) return;
+    var porRegra={};
+    pontos.forEach(function(p){ var r=faixaDoPonto(p); if(r) (porRegra[r.id]=porRegra[r.id]||[]).push(p); });
+    var html='';
+    regras.forEach(function(r){
+      var lista=porRegra[r.id]||[];
+      var quadras=[], vistas={};
+      lista.forEach(function(p){ if(!vistas[p.qn]){ vistas[p.qn]=1; quadras.push(p.qn); } });
+      quadras.sort(function(a,b){return a-b;});
+      var corFaixa=safeColor(r.cor)||'#0B5A34';
+      var rotuloQuadras=quadras.map(function(q){return 'Q'+q;}).join(', ');
+      html+='<div class="cartao-col"><div class="cartao" style="border-color:'+corFaixa+'">'
+        +'<div class="selo" style="color:'+corFaixa+'">Lotes desta cor</div>'
+        +'<div class="preco">'+esc(fmtPreco(r.valor))+'</div>'
+        +'<div class="cond">Entrada '+esc(fmtCond(r.entrada))+'<br>'+esc(r.parcelas||'')+'x de '+esc(fmtCond(r.parcela))+'</div>'
+        +'</div>'
+        +'<div class="cartao-quadras">'+esc(rotuloQuadras)+' · '+lista.length+' lotes</div></div>';
+    });
+    box.innerHTML=html;
+  }
+  function carregar(campos){
+    return fetch(SB+'/rest/v1/empreendimentos?id=eq.'+ID+'&select='+campos,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+      .then(function(r){return r.json();}).then(function(rows){return rows&&rows[0];});
+  }
+  function aplicarBase(d){
+    var wN=num(d.wn), hN=num(d.hn);
+    if(wN>0&&hN>0&&(wN!==W||hN!==H)){
+      W=wN; H=hN; DIAM_FRAC=null;
+      if(mini) mini.style.aspectRatio=W+'/'+H;
+      if(mapa){ mapa.remove(); mapa=null; camada=null; camadaImg=null; limites=null; limitesVista=null; }
+    }
+    aplicarImg(d.img);
+  }
+  var CAMPOS='pontos:data->mapaPontos,info:data->lotesInfo,precos:data->precosRegras,cal:data->mapaMarkerSizePercent,ref:data->mapaMarkerReferenceWidth,img:data->mapaImagemUrl,wn:data->mapaImagemNaturalWidth,hn:data->mapaImagemNaturalHeight,enq:data->mapaEnquadramento';
+  function carregarTudo(){
+    carregar(CAMPOS).then(function(d){
+      if(!d)return;
+      if(d.enq && isFinite(parseFloat(d.enq.xMin)) && isFinite(parseFloat(d.enq.xMax)) && isFinite(parseFloat(d.enq.yMin)) && isFinite(parseFloat(d.enq.yMax))){
+        var e={xMin:num(d.enq.xMin),xMax:num(d.enq.xMax),yMin:num(d.enq.yMin),yMax:num(d.enq.yMax)};
+        if(e.xMax>e.xMin && e.yMax>e.yMin) ENQ=e;
+      }
+      if(d.cal!=null && isFinite(parseFloat(d.cal))) CAL_PCT=parseFloat(d.cal);
+      if(d.ref!=null && isFinite(parseFloat(d.ref))) CAL_REF=parseFloat(d.ref);
+      CAL_DO_CADASTRO=(d.cal!=null && isFinite(parseFloat(d.cal)) && d.ref!=null && isFinite(parseFloat(d.ref)));
+      DIAM_FRAC=null;
+      pontos=(d.pontos||[]).map(function(p){return {quadra:p.quadra,lote:p.lote,status:p.status,faixa:p.faixa,qn:parseInt(p.quadra,10),ln:parseInt(p.lote,10),x:num(p.xPercent),y:num(p.yPercent)};});
+      info=d.info||{};
+      regras=(d.precos||[]).slice().sort(function(a,b){return num(a.id)-num(b.id);});
+      montarFaixas();
+      aplicarBase(d);
+      desenhar();
+      desenharCartoes();
+    }).catch(function(e){console.warn('Folha do mapa Paes 2ª Etapa:',e);});
+  }
+  carregarTudo();
+  setInterval(carregarTudo,15000); window.addEventListener('focus',carregarTudo);
+  function abrir(){
+    if(typeof L==='undefined') return;
+    fs.classList.add('aberto'); document.body.classList.add('fs-aberto');
+    var dica=document.getElementById('mapa-fs-dica'); dica.style.opacity='1';
+    if(!('ontouchstart' in window)) dica.textContent='Role o mouse para dar zoom e arraste para mover';
+    setTimeout(function(){dica.style.opacity='0';},3500);
+    if(!mapa){
+      mapa=L.map('mapa-fs-leaflet',{crs:L.CRS.Simple,zoomControl:false,attributionControl:false,preferCanvas:true,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:90,maxBoundsViscosity:0.8,bounceAtZoomLimits:false});
+      limites=L.latLngBounds(mapa.unproject([0,H],ZN),mapa.unproject([W,0],ZN));
+      if(ENQ) limitesVista=L.latLngBounds(mapa.unproject([ENQ.xMin/100*W,ENQ.yMax/100*H],ZN),mapa.unproject([ENQ.xMax/100*W,ENQ.yMin/100*H],ZN));
+      else limitesVista=limites;
+      if(imgAtual) camadaImg=L.imageOverlay(imgAtual,limites).addTo(mapa);
+      mapa.setMaxBounds(limitesVista.pad(0.10));
+    }
+    mapa.invalidateSize();
+    var zf=mapa.getBoundsZoom(limitesVista||limites,false);
+    mapa.setMinZoom(Math.floor(zf*4)/4); mapa.setMaxZoom(ZN+0.5);
+    mapa.fitBounds(limitesVista||limites,{animate:false});
+    desenhar();
+  }
+  function fechar(){fs.classList.remove('aberto'); document.body.classList.remove('fs-aberto');}
+  document.getElementById('btn-mapa-abrir').addEventListener('click',abrir);
+  document.getElementById('btn-mapa-fechar').addEventListener('click',fechar);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')fechar();});
+  window.addEventListener('resize',function(){if(mapa&&fs.classList.contains('aberto')){mapa.invalidateSize();var zf=mapa.getBoundsZoom(limitesVista||limites,false);mapa.setMinZoom(Math.floor(zf*4)/4);}});
+})();
+
+</script>
+<script>/* Contador de visitas (18/12/2026) */try{navigator.sendBeacon('/api/visita',new Blob([JSON.stringify({pagina:location.pathname,referrer:document.referrer})],{type:'application/json'}));}catch(e){}</script>
 </body>
 </html>
