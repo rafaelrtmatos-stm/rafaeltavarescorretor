@@ -2740,6 +2740,16 @@
     if (el.id === 'btn-wpp-comp' || el.id === 'modal-wpp') return false;
     if (el.hasAttribute('data-direct-wpp') || el.classList.contains('btn-direct-wpp')) return false;
 
+    // Links wa.me que já carregam a mensagem pronta do empreendimento (ex.: botões
+    // "Tenho interesse" das páginas de empreendimento): seguem DIRETO para a conversa
+    // do WhatsApp, sem abrir o assistente. O botão do modal de regiões (rm-wpp-final)
+    // continua no fluxo do assistente, como definido na lista de interceptação abaixo.
+    if (el.id !== 'rm-wpp-final' &&
+        (href.indexOf('wa.me') !== -1 || href.indexOf('whatsapp.com/send') !== -1) &&
+        href.indexOf('text=') !== -1) {
+      return false;
+    }
+
     if (el.classList.contains('nav-falar-txt') ||
         el.classList.contains('nav-wpp') ||
         el.classList.contains('btn-wpp') ||
