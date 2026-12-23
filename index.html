@@ -782,6 +782,14 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       <div class="ecard-foto" style="background-image:url('/imagens/monte-alegre-hero.jpg')"><span class="ecard-badge ecard-badge-lancamento">LANÇAMENTO</span></div>
       <div class="ecard-corpo"><div class="ecard-nome">Monte Alegre</div><div class="ecard-preco">Entrada <b>R$ 500</b><br>Parcela a partir de <b>R$ 300</b></div><div class="ecard-loc">📍 Monte Alegre, PA</div></div>
     </a>
+    <a href="/chacara-cumaru/" class="ecard">
+      <div class="ecard-foto" style="background-image:url('https://uftxcwcryqpkfdfxzlno.supabase.co/storage/v1/object/public/mapas/1797970011360_cumaru-colorido.jpg')"><span class="ecard-badge ecard-badge-lancamento">LANÇAMENTO</span></div>
+      <div class="ecard-corpo"><div class="ecard-nome">Chácara Cumaru</div><div class="ecard-preco">Entrada <b>R$ 500</b><br>Parcela a partir de <b>R$ 300</b></div><div class="ecard-loc">📍 Estrada do Pariçó · Monte Alegre</div></div>
+    </a>
+    <a href="/jussara-mia/" class="ecard">
+      <div class="ecard-foto" style="background-image:url('/imagens/monte-alegre-foto1.jpg')"><span class="ecard-badge ecard-badge-lancamento">LANÇAMENTO</span></div>
+      <div class="ecard-corpo"><div class="ecard-nome">Jussaramia</div><div class="ecard-preco">Entrada <b>R$ 500</b><br>Parcela a partir de <b>R$ 300</b></div><div class="ecard-loc">📍 Monte Alegre, PA</div></div>
+    </a>
     <a href="/vitoriaregia/" class="ecard">
       <div class="ecard-foto" style="background-image:url('/imagens/cucuruna-hero.jpg')"><span class="ecard-badge ecard-badge-promocao">PROMOÇÃO</span></div>
       <div class="ecard-corpo"><div class="ecard-nome">Vitória Régia</div><div class="ecard-preco">Entrada <b>R$ 500</b><br>Parcela a partir de <b>R$ 312,50</b></div><div class="ecard-loc">📍 Cucurunã · Santarém</div></div>
@@ -817,7 +825,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:32px" id="filtro-cidades-grade">
       <button class="btn-filtro-cid active" id="tab-cid-todas" onclick="filtrarGradePorCidade('todas', this)">
         <span>Todas as Cidades</span>
-        <span class="badge-cid-count">9</span>
+        <span class="badge-cid-count">11</span>
       </button>
       <button class="btn-filtro-cid" id="tab-cid-santarem" onclick="filtrarGradePorCidade('santarem', this)">
         <span>📍 Santarém</span>
@@ -829,7 +837,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       </button>
       <button class="btn-filtro-cid" id="tab-cid-monte-alegre" onclick="filtrarGradePorCidade('monte-alegre', this)">
         <span>📍 Monte Alegre</span>
-        <span class="badge-cid-count">1</span>
+        <span class="badge-cid-count">3</span>
       </button>
     </div>
 
@@ -922,7 +930,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
           <div style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.3);color:var(--gold);font-size:18px">📍</div>
           <div>
             <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--text);line-height:1.05">Monte Alegre <span style="font-size:14px;color:var(--gold);font-family:'Inter',sans-serif;font-weight:600;letter-spacing:1px">— PA</span></h3>
-            <div style="font-size:12px;color:var(--text3);margin-top:4px">1 empreendimento disponível · Lançamento exclusivo</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:4px">3 empreendimentos disponíveis · Chácara Cumaru, Jussaramia e Monte Alegre</div>
           </div>
         </div>
         <a href="/onde-estamos/monte-alegre/" class="link-cidade-escritorio">
@@ -934,6 +942,14 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
         <a href="/monte-alegre/" class="ecard-grid" style="text-decoration:none;background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:all .2s ease;display:block;">
           <div class="ecard-foto" style="height:140px;background-image:url('/imagens/monte-alegre-hero.jpg');background-size:cover;background-position:center;position:relative"><span class="ecard-badge ecard-badge-lancamento">LANÇAMENTO</span></div>
           <div class="ecard-corpo"><div class="ecard-nome">Monte Alegre</div><div class="ecard-preco">Entrada <b>R$ 500</b><br>Parcela a partir de <b>R$ 300</b></div><div class="ecard-loc">📍 Monte Alegre, PA</div></div>
+        </a>
+        <a href="/chacara-cumaru/" class="ecard-grid" style="text-decoration:none;background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:all .2s ease;display:block;">
+          <div class="ecard-foto" style="height:140px;background-image:url('https://uftxcwcryqpkfdfxzlno.supabase.co/storage/v1/object/public/mapas/1797970011360_cumaru-colorido.jpg');background-size:cover;background-position:center;position:relative"><span class="ecard-badge ecard-badge-lancamento">LANÇAMENTO</span></div>
+          <div class="ecard-corpo"><div class="ecard-nome">Chácara Cumaru</div><div class="ecard-preco">Entrada <b>R$ 500</b><br>Parcela a partir de <b>R$ 300</b></div><div class="ecard-loc">📍 Estrada do Pariçó · Monte Alegre</div></div>
+        </a>
+        <a href="/jussara-mia/" class="ecard-grid" style="text-decoration:none;background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:all .2s ease;display:block;">
+          <div class="ecard-foto" style="height:140px;background-image:url('/imagens/monte-alegre-foto1.jpg');background-size:cover;background-position:center;position:relative"><span class="ecard-badge ecard-badge-lancamento">LANÇAMENTO</span></div>
+          <div class="ecard-corpo"><div class="ecard-nome">Jussaramia</div><div class="ecard-preco">Entrada <b>R$ 500</b><br>Parcela a partir de <b>R$ 300</b></div><div class="ecard-loc">📍 Monte Alegre, PA</div></div>
         </a>
       </div>
     </div>
@@ -1474,7 +1490,8 @@ var _pinosCidades={
     {nome:'Paes de Carvalho',lat:-1.9233197,lng:-54.7318192,cor:'#C9A84C',desc:'Empreendimento Paes de Carvalho, perto do aeroporto. Entrada de R$ 500 e 100 parcelas fixas de R$ 300.',msg:'Olá, tenho interesse em empreendimento em Alenquer',link:'/paes/'}
   ],
   'monte-alegre': [
-    {nome:'Jussaramia',lat:-1.983333,lng:-54.047139,cor:'#C9A84C',desc:'Empreendimento Jussaramia em Monte Alegre.',msg:'Olá Rafael! Tenho interesse no Jussaramia em Monte Alegre!',link:'/monte-alegre/'}
+    {nome:'Jussaramia',lat:-1.983333,lng:-54.047139,cor:'#C9A84C',desc:'Empreendimento Jussaramia em Monte Alegre.',msg:'Olá Rafael! Tenho interesse no Jussaramia em Monte Alegre!',link:'/jussara-mia/'},
+    {nome:'Chácara Cumaru',lat:-1.9856411,lng:-54.0509085,cor:'#f87171',desc:'🔥 Chácara Cumaru — chácaras em Monte Alegre, na Estrada do Pariçó. Lotes a partir de R$ 30.500, entrada de R$ 500 e 100 parcelas a partir de R$ 300.',msg:'Olá Rafael! Tenho interesse na Chácara Cumaru em Monte Alegre!',link:'/chacara-cumaru/'}
   ]
 };
 
@@ -1513,7 +1530,8 @@ var _linksPorNome={
   'Campo Novo':'/campo-novo/',
   'Alenquer':'/jardim/',
   'Paes de Carvalho':'/paes/',
-  'Jussaramia':'/monte-alegre/'
+  'Jussaramia':'/jussara-mia/',
+  'Chácara Cumaru':'/chacara-cumaru/'
 };
 // Todos os pinos (Santarém + Alenquer + Monte Alegre) no mesmo mapa
 function _todosPinos(){
