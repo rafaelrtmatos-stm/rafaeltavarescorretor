@@ -590,7 +590,7 @@ function renderMapaVisual(lotesInfo,pontos,imgUrl){
     var info=lotesInfo[key]||{};
     var cor=corLote(info.status||p.status||'disponivel');
     h+='<div style="position:absolute;left:'+safeNum(p.xPercent)+'%;top:'+safeNum(p.yPercent)+'%;transform:translate(-50%,-50%);width:'+sz+'px;height:'+sz+'px;pointer-events:none">';
-    h+='<div style="width:100%;height:100%;border-radius:50%;background:'+safeColor(cor)+';border:1.5px solid rgba(255,255,255,0.8);box-shadow:0 1px 4px rgba(0,0,0,0.4)"></div>';
+    h+='<div style="width:100%;height:100%;border-radius:50%;background:'+safeColor(cor)+';border:'+(sz*0.1).toFixed(1)+'px solid #ffffff;box-shadow:0 1px 4px rgba(0,0,0,0.4)"></div>';
     h+='</div>';
   });
   h+='</div></div>';

@@ -299,7 +299,7 @@ function aplicarDadosSaoBraz(data){
   var h='<div style="position:relative;width:100%"><img src="'+safeUrl(imgUrl)+'" style="width:100%;display:block" alt="Mapa de lotes São Braz por faixa de preço"><div style="position:absolute;inset:0">';
   pontos.forEach(function(p){
     var cor=corLote(stDe(p.quadra,p.lote,p));
-    h+='<div style="position:absolute;left:'+safeNum(p.xPercent)+'%;top:'+safeNum(p.yPercent)+'%;transform:translate(-50%,-50%);width:'+sz+'px;height:'+sz+'px;pointer-events:none"><div style="width:100%;height:100%;border-radius:50%;background:'+safeColor(cor)+';border:1.5px solid rgba(255,255,255,0.95);box-shadow:0 1px 4px rgba(0,0,0,0.45)"></div></div>';
+    h+='<div style="position:absolute;left:'+safeNum(p.xPercent)+'%;top:'+safeNum(p.yPercent)+'%;transform:translate(-50%,-50%);width:'+sz+'px;height:'+sz+'px;pointer-events:none"><div style="width:100%;height:100%;border-radius:50%;background:'+safeColor(cor)+';border:'+(sz*0.1).toFixed(1)+'px solid #ffffff;box-shadow:0 1px 4px rgba(0,0,0,0.45)"></div></div>';
   });
   h+='</div></div>';
   wrap.innerHTML=h;
