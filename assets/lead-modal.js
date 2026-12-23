@@ -563,6 +563,47 @@
     return { nome: 'Geral / Portal Principal', slug: 'geral' };
   }
 
+  // ── REGRA 23/12/2026 (pedido do Rafael): TODO botão de contato/interesse
+  // do site abre o WhatsApp dele DIRETO, com a mensagem já preenchida —
+  // sem passar pelo assistente/funil. Frases por empreendimento:
+  var FRASES_WPP_DIRETO = {
+    'alenquer': 'Olá! Tenho interesse no terreno em Alenquer!',
+    'chacara-cumaru': 'Olá! Tenho interesse em terreno em Monte Alegre!',
+    'monte-alegre': 'Olá! Tenho interesse em terreno em Monte Alegre!',
+    'mararu': 'Olá! Tenho interesse em terreno no Mararu Ville 1ª Etapa!',
+    'mararu2': 'Olá! Tenho interesse em terreno no Mararu Ville 2ª Etapa!',
+    'bela-vista-mararu': 'Olá! Tenho interesse em terreno no Bela Vista do Mararu!',
+    'sao-braz': 'Olá! Tenho interesse em terreno no São Braz!',
+    'pajucara': 'Olá! Tenho interesse em terreno no Pajuçara!',
+    'santa-maria': 'Olá! Tenho interesse em terreno na Santa Maria!',
+    'campo-novo': 'Olá! Tenho interesse em terreno no Campo Novo!',
+    'cucuruna': 'Olá! Tenho interesse em terreno no Vitória Régia!',
+    'espirito-santo': 'Olá! Tenho interesse em terreno no Espírito Santo!',
+    'geral': 'Olá! Tenho interesse em um terreno!'
+  };
+
+  function fraseWppDireto(empInfo) {
+    var path = window.location.pathname.toLowerCase();
+    if (path.indexOf('alugueis') !== -1) {
+      return 'Olá! Tenho interesse em um imóvel para alugar!';
+    }
+    var slug = (empInfo && empInfo.slug) || '';
+    if (slug && FRASES_WPP_DIRETO[slug]) return FRASES_WPP_DIRETO[slug];
+    // Modal de regiões da home: monta a frase pelo nome da região escolhida
+    var nome = (empInfo && empInfo.nome) || '';
+    if (nome && nome !== 'Geral / Portal Principal') {
+      if (/alenquer/i.test(nome)) return FRASES_WPP_DIRETO['alenquer'];
+      if (/monte alegre/i.test(nome)) return FRASES_WPP_DIRETO['monte-alegre'];
+      return 'Olá! Tenho interesse em terreno em ' + nome + '!';
+    }
+    return FRASES_WPP_DIRETO['geral'];
+  }
+
+  function abrirWhatsappDireto(empInfo) {
+    var frase = fraseWppDireto(empInfo || identificarEmpreendimento());
+    window.open('https://wa.me/' + NUMERO_RAFAEL + '?text=' + encodeURIComponent(frase), '_blank', 'noopener');
+  }
+
   // Geração da mensagem do WhatsApp com todos os dados do cliente
   function gerarMensagemWhatsApp(dados) {
     var nome = (dados.nome || '').trim() || 'Cliente';
@@ -2741,11 +2782,10 @@
     if (el.hasAttribute('data-direct-wpp') || el.classList.contains('btn-direct-wpp')) return false;
 
     // Links wa.me que já carregam a mensagem pronta do empreendimento (ex.: botões
-    // "Tenho interesse" das páginas de empreendimento): seguem DIRETO para a conversa
-    // do WhatsApp, sem abrir o assistente. O botão do modal de regiões (rm-wpp-final)
-    // continua no fluxo do assistente, como definido na lista de interceptação abaixo.
-    if (el.id !== 'rm-wpp-final' &&
-        (href.indexOf('wa.me') !== -1 || href.indexOf('whatsapp.com/send') !== -1) &&
+    // "Tenho interesse" das páginas de empreendimento e o rm-wpp-final do modal de
+    // regiões, cujo href a própria home monta com a mensagem da região): seguem
+    // DIRETO para a conversa do WhatsApp, sem abrir o assistente.
+    if ((href.indexOf('wa.me') !== -1 || href.indexOf('whatsapp.com/send') !== -1) &&
         href.indexOf('text=') !== -1) {
       return false;
     }
@@ -2754,7 +2794,6 @@
         el.classList.contains('nav-wpp') ||
         el.classList.contains('btn-wpp') ||
         el.classList.contains('wpp-flutuante') ||
-        el.id === 'rm-wpp-final' ||
         el.id === 'rm-wpp-flutuante') {
       return true;
     }
@@ -2769,6 +2808,13 @@
     }
 
     if (href.indexOf('wa.me') !== -1 || href.indexOf('whatsapp.com/send') !== -1) {
+      return true;
+    }
+
+    // Regra 23/12/2026: qualquer outro link de contato que apontava pro
+    // formulário do assistente (?form=1) também vai direto pro WhatsApp.
+    // Exceção: "Deixar meu depoimento", que continua no assistente.
+    if (el.tagName === 'A' && href.indexOf('form=1') !== -1 && texto.indexOf('depoimento') === -1) {
       return true;
     }
 
@@ -2796,9 +2842,6 @@
       e.preventDefault();
       e.stopPropagation();
 
-      // Desbloqueia áudio imediatamente com o gesto do usuário
-      obterAudioContext();
-
       var empPersonalizado = null;
       var rmNome = document.getElementById('rm-nome');
       var modalReg = document.getElementById('modal-regiao');
@@ -2809,7 +2852,9 @@
         };
       }
 
-      abrirModal(empPersonalizado);
+      // Regra 23/12/2026: direto pro WhatsApp com a mensagem preenchida,
+      // sem abrir o assistente/funil.
+      abrirWhatsappDireto(empPersonalizado || identificarEmpreendimento());
       return false;
     }
   }, true);
@@ -2853,7 +2898,13 @@
     try {
       var params = new URLSearchParams(window.location.search);
       if (params.get('form') === '1') {
-        abrirModal();
+        if (params.get('tipo') === 'depoimento') {
+          abrirModal();
+        } else {
+          // Regra 23/12/2026: link de contato copiado (?form=1) também vai
+          // direto pro WhatsApp com a mensagem do empreendimento da página.
+          window.location.replace('https://wa.me/' + NUMERO_RAFAEL + '?text=' + encodeURIComponent(fraseWppDireto(identificarEmpreendimento())));
+        }
       }
     } catch (e) {}
   }
