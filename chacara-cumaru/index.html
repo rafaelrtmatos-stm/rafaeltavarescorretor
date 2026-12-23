@@ -163,7 +163,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 
 <section class="hero">
   <div class="hero-bg">
-    
+    <img src="/imagens/chacara-cumaru-hero-aerea.jpg" alt="Vista aérea da Chácara Cumaru com a planta do loteamento — Estrada do Pariçó, Rua Castanheira, Rua Maçaranduba e Rua Existente, Monte Alegre, PA" loading="eager" fetchpriority="high">
     <div class="hero-overlay"></div>
   </div>
   <div class="hero-content">
@@ -673,6 +673,24 @@ fetch('/site_data.json?_='+Date.now())
     if(txt&&d&&d.lancamento&&d.lancamento.marcaDaguaTxt)txt.textContent=d.lancamento.marcaDaguaTxt;
 
     var galeria=(d.cumaru&&d.cumaru.galeria)||[];
+    var galeriaAlts=[];
+    if(!galeria.length){
+      // Galeria fixa: fotos reais enviadas pelo Rafael em 23/12/2026
+      galeria=[
+        '/imagens/galeria-cumaru-1.jpg',
+        '/imagens/galeria-cumaru-2.jpg',
+        '/imagens/galeria-cumaru-3.jpg',
+        '/imagens/galeria-cumaru-4.jpg',
+        '/imagens/galeria-cumaru-5.jpg'
+      ];
+      galeriaAlts=[
+        'Lote demarcado com estaca branca na Chácara Cumaru, com rua de terra em primeiro plano e árvores ao fundo',
+        'Rua de terra do loteamento Chácara Cumaru com marcas de máquina, moto ao fundo e casa à direita',
+        'Área aberta de lotes com estacas de demarcação e árvores ao fundo na Chácara Cumaru',
+        'Área arborizada da Chácara Cumaru com árvores de troncos pintados e terreno arenoso',
+        'Rua de terra de acesso à porteira de entrada da Chácara Cumaru, com cerca e poste de energia'
+      ];
+    }
     var grid=document.getElementById('galeria-grid');
     if(!grid)return;
 
@@ -682,13 +700,14 @@ fetch('/site_data.json?_='+Date.now())
     }
 
     window.mararuGaleria = galeria;
+    window.mararuGaleriaAlts = galeriaAlts;
     var cardStyle='flex:0 0 290px;border-radius:14px;overflow:hidden;border:1px solid rgba(201,168,76,0.2);background:var(--bg3);position:relative;box-shadow:0 6px 24px rgba(0,0,0,0.5);transition:transform .25s;cursor:pointer';
     grid.innerHTML=galeria.map(function(url,idx){
       var isVideo=url.indexOf('.mp4')>=0||url.indexOf('.webm')>=0||url.indexOf('.mov')>=0;
       if(isVideo){
         return '<div style="'+cardStyle+'" onclick="abrirGaleriaLightbox('+idx+')"><video src="'+safeUrl(url)+'" muted playsinline preload="metadata" poster="'+safeUrl(url)+'" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;pointer-events:none" autoplay muted loop></video><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"><div style="width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid #fff;margin-left:3px"></div></div></div></div>';
       }
-      return '<div style="'+cardStyle+';aspect-ratio:16/9" onclick="abrirGaleriaLightbox('+idx+')"><img src="'+safeUrl(url)+'" alt="Chácara Cumaru" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></div>';
+      return '<div style="'+cardStyle+';aspect-ratio:16/9" onclick="abrirGaleriaLightbox('+idx+')"><img src="'+safeUrl(url)+'" alt="'+(galeriaAlts[idx]||'Chácara Cumaru')+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></div>';
     }).join('');
   }).catch(function(){});
 
@@ -749,11 +768,12 @@ function abrirGaleriaLightbox(idx){
   glbIndex=idx;
   var track=document.getElementById('galeria-lightbox-track');
   if(!track)return;
-  track.innerHTML=galeria.map(function(url){
+  var galeriaAlts=window.mararuGaleriaAlts||[];
+  track.innerHTML=galeria.map(function(url,idx){
     if(glbIsVideo(url)){
       return '<div style="min-width:100%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><video src="'+safeUrl(url)+'" controls playsinline poster="'+safeUrl(url)+'" style="max-width:92vw;max-height:85vh;width:auto;height:auto;border-radius:8px" autoplay muted loop></video></div>';
     }
-    return '<div style="min-width:100%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="'+safeUrl(url)+'" style="max-width:92vw;max-height:85vh;width:auto;height:auto;object-fit:contain;border-radius:8px;cursor:pointer" onclick="galeriaLightboxNav(1)" alt="Chácara Cumaru"></div>';
+    return '<div style="min-width:100%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="'+safeUrl(url)+'" style="max-width:92vw;max-height:85vh;width:auto;height:auto;object-fit:contain;border-radius:8px;cursor:pointer" onclick="galeriaLightboxNav(1)" alt="'+(galeriaAlts[idx]||'Chácara Cumaru')+'"></div>';
   }).join('');
   var lb=document.getElementById('galeria-lightbox');
   if(lb) lb.style.display='flex';
