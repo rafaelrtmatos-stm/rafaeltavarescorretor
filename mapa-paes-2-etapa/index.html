@@ -42,7 +42,7 @@
   /* MAPA */
   .mapa-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--borda);background:#fff;box-shadow:0 2px 10px rgba(11,90,52,.08)}
   .mapa-abrir{position:relative;display:block;width:100%;height:auto;padding:0;border:none;background:#e9e9e9;cursor:zoom-in;overflow:hidden}
-  .mapa-abrir-in{position:relative;display:block;width:100%;aspect-ratio:6621/1650}
+  .mapa-abrir-in{position:relative;display:block;width:100%;aspect-ratio:6621/1650;overflow:hidden}
   .mapa-abrir-in img{width:100%;height:100%;display:block}
   .mapa-abrir-in .dot{position:absolute;border-radius:50%;border-style:solid;border-color:#fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,0.4)}
   .mapa-abrir-tag{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:rgba(0,0,0,0.85);color:#fff;padding:9px 16px;border-radius:100px;font-family:"Inter",sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.3px}
@@ -166,18 +166,59 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   // cadastro-mãe, base = mapaImagemUrl do registro, bolinha = SÓ a
   // situação (azul disponível, amarelo reservado, vermelho vendido)
   // com anel branco de 10%; o preço é a cor da planta e os cartões
-  // abaixo. O zoom em tela cheia enquadra só a faixa das quadras
-  // (mapaEnquadramento). Diferença desta página: a atualização de 15s
+  // abaixo. O enquadramento (vista embutida E tela cheia) é a CAIXA
+  // DAS BOLINHAS, calculada ao vivo dos mapaPontos: a página abre com
+  // zoom só na faixa que tem lotes — a área verde sem bolinhas e a
+  // pista ficam fora da vista inicial (regra do Rafael, 23/12/2026).
+  // Diferença desta página: a atualização de 15s
   // relê o registro INTEIRO (pontos, preços e contagens da folha).
   var SB='https://uftxcwcryqpkfdfxzlno.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmdHhjd2NyeXFwa2ZkZnh6bG5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NzU2NjcsImV4cCI6MjA5NDI1MTY2N30.Jrxm0Clp5P2KamDKsDSmwB5GLsuP2rbySeWuHEIuqyI';
   var fs=document.getElementById('mapa-fs'), mini=document.getElementById('mapa-mini');
-  var pontos=[], info={}, regras=[], faixaMap={}, mapa=null, camada=null, camadaImg=null, limites=null, limitesVista=null, ENQ=null;
+  var pontos=[], info={}, regras=[], faixaMap={}, mapa=null, camada=null, camadaImg=null, limites=null, limitesVista=null, ENQ=null, CAIXA=null;
   var DIAM_FRAC=null, CAL_PCT=null, CAL_REF=null, CAL_DO_CADASTRO=false;
   var imgAtual=null;
   function num(v){ var n=parseFloat(v); return isFinite(n)?n:0; }
   function status(p){ var i=info[p.quadra+'-'+p.lote]||{}; return i.status||p.status||'disponivel'; }
   function cor(s){ if(s==='disponivel')return'#3b82f6'; if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva')return'#eab308'; return'#ef4444'; }
+  // ── Enquadramento = CAIXA DAS BOLINHAS (regra do Rafael, 23/12/2026) ──
+  // Caixa = min/max de xPercent/yPercent dos mapaPontos, com margem de
+  // ~2% do tamanho da caixa em cada lado (limitada à imagem). É ela que
+  // enquadra a vista embutida e a tela cheia: nada de abrir o mapa com
+  // zoom na base inteira (área verde sem lotes + pista, tudo longe).
+  function caixaBolinhas(){
+    if(!pontos.length) return null;
+    var xMin=100,xMax=0,yMin=100,yMax=0,i,p;
+    for(i=0;i<pontos.length;i++){ p=pontos[i];
+      if(p.x<xMin)xMin=p.x; if(p.x>xMax)xMax=p.x;
+      if(p.y<yMin)yMin=p.y; if(p.y>yMax)yMax=p.y; }
+    if(xMax<=xMin||yMax<=yMin) return null;
+    var mx=(xMax-xMin)*0.02, my=(yMax-yMin)*0.02;
+    return { xMin:Math.max(0,xMin-mx), xMax:Math.min(100,xMax+mx),
+             yMin:Math.max(0,yMin-my), yMax:Math.min(100,yMax+my) };
+  }
+  // Vista embutida enquadrada na caixa: o contêiner ganha a proporção
+  // da caixa e a imagem é ampliada/deslocada pra mostrar só essa faixa;
+  // as bolinhas são posicionadas nas coordenadas DA CAIXA (ver desenhar).
+  function enquadrarMini(){
+    if(!mini) return;
+    var im=mini.querySelector('img');
+    if(!CAIXA){
+      mini.style.aspectRatio=W+'/'+H;
+      if(im){ im.style.position=''; im.style.width=''; im.style.height=''; im.style.left=''; im.style.top=''; im.style.maxWidth=''; }
+      return;
+    }
+    var bw=CAIXA.xMax-CAIXA.xMin, bh=CAIXA.yMax-CAIXA.yMin;
+    mini.style.aspectRatio=(bw/100*W).toFixed(2)+'/'+(bh/100*H).toFixed(2);
+    if(im){
+      im.style.position='absolute';
+      im.style.width=(10000/bw)+'%';
+      im.style.height='auto';
+      im.style.maxWidth='none';
+      im.style.left=(-CAIXA.xMin/bw*100)+'%';
+      im.style.top=(-CAIXA.yMin/bh*100)+'%';
+    }
+  }
   function aplicarImg(urlBruta){
     var url=safeUrl(urlBruta||'');
     if(url===imgAtual) return;
@@ -215,12 +256,18 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     var e; if(e=document.getElementById('n-disp'))e.textContent=d; if(e=document.getElementById('n-res'))e.textContent=r; if(e=document.getElementById('n-vend'))e.textContent=v;
     if(e=document.getElementById('n-total'))e.textContent=pontos.length;
     if(mini){ mini.querySelectorAll('.dot').forEach(function(x){x.remove();});
+      enquadrarMini();
       if(DIAM_FRAC==null) calcularDiamFrac();
       var imgMini=mini.querySelector('img');
       var mw=(imgMini&&imgMini.clientWidth)||mini.clientWidth||0;
       var ds=mw*DIAM_FRAC, dbw=ds*0.10; // mesmo % do mapa grande; anel sólido = 10% (border-box) — padrão 20/12/2026
       var f=document.createDocumentFragment();
-      pontos.forEach(function(p){ var el=document.createElement('i'); el.className='dot'; el.style.left=p.x+'%'; el.style.top=p.y+'%';
+      pontos.forEach(function(p){ var el=document.createElement('i'); el.className='dot';
+        // Posição nas coordenadas DA CAIXA das bolinhas (a vista está
+        // enquadrada nela); sem caixa, cai pras coordenadas da imagem.
+        var px=CAIXA? (p.x-CAIXA.xMin)/(CAIXA.xMax-CAIXA.xMin)*100 : p.x;
+        var py=CAIXA? (p.y-CAIXA.yMin)/(CAIXA.yMax-CAIXA.yMin)*100 : p.y;
+        el.style.left=px+'%'; el.style.top=py+'%';
         // Bolinha = só a situação (regra do Rafael, 23/12/2026): azul
         // disponível, amarelo reservado, vermelho vendido. O preço é a
         // cor da planta. Anel branco de 10% (padrão da 1ª etapa).
@@ -243,6 +290,14 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
         L.circle(ll,{radius:rr*0.8,color:centro,weight:0,fillColor:centro,fillOpacity:1,interactive:false}).addTo(camada);
       });
       camada.addTo(mapa);
+      // Atualização de 15s MANTÉM o enquadramento na caixa das bolinhas:
+      // renova limites/minZoom sem voltar pra base inteira.
+      if(CAIXA){
+        limitesVista=L.latLngBounds(mapa.unproject([CAIXA.xMin/100*W,CAIXA.yMax/100*H],ZN),mapa.unproject([CAIXA.xMax/100*W,CAIXA.yMin/100*H],ZN));
+        mapa.setMaxBounds(limitesVista.pad(0.10));
+        var zf2=mapa.getBoundsZoom(limitesVista,false);
+        mapa.setMinZoom(Math.floor(zf2*4)/4);
+      }
     }
   }
   // ── Faixas de preço ──────────────────────────────────────────────
@@ -307,7 +362,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     var wN=num(d.wn), hN=num(d.hn);
     if(wN>0&&hN>0&&(wN!==W||hN!==H)){
       W=wN; H=hN; DIAM_FRAC=null;
-      if(mini) mini.style.aspectRatio=W+'/'+H;
+      enquadrarMini();
       if(mapa){ mapa.remove(); mapa=null; camada=null; camadaImg=null; limites=null; limitesVista=null; }
     }
     aplicarImg(d.img);
@@ -325,6 +380,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       CAL_DO_CADASTRO=(d.cal!=null && isFinite(parseFloat(d.cal)) && d.ref!=null && isFinite(parseFloat(d.ref)));
       DIAM_FRAC=null;
       pontos=(d.pontos||[]).map(function(p){return {quadra:p.quadra,lote:p.lote,status:p.status,faixa:p.faixa,qn:parseInt(p.quadra,10),ln:parseInt(p.lote,10),x:num(p.xPercent),y:num(p.yPercent)};});
+      CAIXA=caixaBolinhas();
       info=d.info||{};
       regras=(d.precos||[]).slice().sort(function(a,b){return num(a.id)-num(b.id);});
       montarFaixas();
@@ -344,11 +400,14 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     if(!mapa){
       mapa=L.map('mapa-fs-leaflet',{crs:L.CRS.Simple,zoomControl:false,attributionControl:false,preferCanvas:true,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:90,maxBoundsViscosity:0.8,bounceAtZoomLimits:false});
       limites=L.latLngBounds(mapa.unproject([0,H],ZN),mapa.unproject([W,0],ZN));
-      if(ENQ) limitesVista=L.latLngBounds(mapa.unproject([ENQ.xMin/100*W,ENQ.yMax/100*H],ZN),mapa.unproject([ENQ.xMax/100*W,ENQ.yMin/100*H],ZN));
-      else limitesVista=limites;
       if(imgAtual) camadaImg=L.imageOverlay(imgAtual,limites).addTo(mapa);
-      mapa.setMaxBounds(limitesVista.pad(0.10));
     }
+    // Enquadramento inicial = CAIXA DAS BOLINHAS (não o mapaEnquadramento
+    // nem a base inteira): maxBounds travado na caixa + ~10% de folga e
+    // minZoom = o zoom desse enquadramento, como na /paes-2-etapa/.
+    if(CAIXA) limitesVista=L.latLngBounds(mapa.unproject([CAIXA.xMin/100*W,CAIXA.yMax/100*H],ZN),mapa.unproject([CAIXA.xMax/100*W,CAIXA.yMin/100*H],ZN));
+    else limitesVista=limites;
+    mapa.setMaxBounds(limitesVista.pad(0.10));
     mapa.invalidateSize();
     var zf=mapa.getBoundsZoom(limitesVista||limites,false);
     mapa.setMinZoom(Math.floor(zf*4)/4); mapa.setMaxZoom(ZN+0.5);
