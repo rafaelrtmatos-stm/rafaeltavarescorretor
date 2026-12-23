@@ -82,7 +82,12 @@
   @media(max-width:768px){
     .cabecalho{padding:20px 16px 17px}
     main{padding:14px 10px 4px}
-    .cartoes{grid-template-columns:1fr;gap:14px}
+    .cartoes{grid-template-columns:repeat(3,1fr);gap:8px}
+    .cartao{padding:10px 8px 9px;border-width:2px;border-radius:10px}
+    .cartao .selo{font-size:8.5px;letter-spacing:.6px;margin-bottom:5px}
+    .cartao .preco{font-size:clamp(15px,5vw,22px);margin-bottom:7px}
+    .cartao .cond{font-size:10.5px;line-height:1.45}
+    .cartao-quadras{font-size:9.5px;line-height:1.45;margin-top:6px;padding:0 1px}
     .contagens{gap:14px;font-size:15px}
     .contagens .total{margin-left:0;width:100%}
   }
