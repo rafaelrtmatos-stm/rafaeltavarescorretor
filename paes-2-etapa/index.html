@@ -201,6 +201,118 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   </div>
 </section>
 
+<style>
+  /* Preços Paes 2ª Etapa — cards lado a lado (mesmo componente da Chácara Cumaru, cores do mapa da 2ª etapa) */
+  #sec-tabela{--verde:#73D925;--azul:#47CC91;--laranja:#A49934}
+  #sec-tabela .btn-wa{display:inline-flex;align-items:center;justify-content:center;background:var(--gold);color:#000;border-radius:100px;font-weight:700;letter-spacing:.5px;text-decoration:none}
+  /* Desktop: cards grandes, 3 lado a lado */
+  .cards-desk{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+  .card-desk{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px 24px;text-align:center}
+  .card-desk .barra{height:4px;border-radius:4px;margin:-28px -24px 20px}
+  .card-desk .dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4);margin:0 auto 12px}
+  .card-desk .nome{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--gold);text-transform:uppercase;margin-bottom:4px}
+  .card-desk .faixa{font-size:12.5px;color:var(--text3);margin-bottom:16px}
+  .card-desk .rotulo{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+  .card-desk .preco{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:700;color:var(--text);line-height:1.1;margin-bottom:12px}
+  .card-desk .cond{font-size:14px;color:var(--text2);line-height:1.7}
+  .card-desk .cond b{color:var(--text)}
+  .card-desk .cond b.parc{color:var(--gold)}
+  .card-desk .btn-wa{margin-top:18px;padding:11px 22px;font-size:12px}
+  /* Celular: 3 cardzinhos compactos numa fileira só */
+  .cards-mob{display:none}
+  @media(max-width:768px){
+    #sec-tabela{padding:36px 12px !important}
+    #sec-tabela .section-title{font-size:30px;letter-spacing:-1px}
+    #sec-tabela .section-sub{font-size:12.5px}
+    .cards-desk{display:none}
+    .cards-mob{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+    .card-mob{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 7px 11px;text-align:center;display:flex;flex-direction:column;align-items:center}
+    .card-mob .barra{height:3px;border-radius:3px;align-self:stretch;margin:-12px -7px 9px}
+    .card-mob .dot{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.4);margin-bottom:6px}
+    .card-mob .nome{font-size:9px;font-weight:800;letter-spacing:.4px;color:var(--gold);text-transform:uppercase;line-height:1.35;min-height:24px}
+    .card-mob .preco{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:var(--text);line-height:1.05;margin:5px 0 6px;white-space:nowrap}
+    .card-mob .cond{font-size:9.5px;color:var(--text2);line-height:1.5}
+    .card-mob .cond b{color:var(--text)}
+    .card-mob .cond b.parc{color:var(--gold)}
+    .card-mob .btn-wa{margin-top:auto;padding-top:0}
+    .card-mob .btn-wa a{display:inline-flex;margin-top:9px;background:var(--gold);color:#000;padding:7px 6px;border-radius:100px;font-size:9px;font-weight:700;letter-spacing:.2px;text-decoration:none;width:100%;justify-content:center}
+  }
+</style>
+
+<!-- TABELA DE PREÇOS -->
+<section id="sec-tabela" style="background:var(--bg);border-bottom:1px solid var(--border);padding:80px 24px">
+  <div class="section-inner">
+    <div class="section-tag">Tabela de Preços</div>
+    <h2 class="section-title">Preços e <em>Condições</em></h2>
+    <p class="section-sub">O valor muda pela posição do lote no mapa: frente para a rua, meio da quadra ou fundo da quadra. Parcelas fixas, sem reajuste anual.</p>
+    <div class="cards-desk">
+      <div class="card-desk">
+        <div class="barra" style="background:var(--verde)"></div>
+        <div class="dot" style="background:var(--verde)"></div>
+        <div class="nome">Frente para a rua</div>
+        <div class="faixa">Lotes da faixa verde no mapa</div>
+        <div class="rotulo">Valor total</div>
+        <div class="preco">R$ 41.000</div>
+        <div class="cond">Entrada de <b>R$ 1.000</b><br>100 parcelas fixas de <b class="parc">R$ 400</b>, sem reajuste anual</div>
+        <a class="btn-wa" href="https://wa.me/5593992332012?text=Ol%C3%A1%21%20Tenho%20interesse%20em%20terreno%20de%20frente%20pra%20rua%2C%20em%20Alenquer%21" target="_blank" rel="noopener noreferrer">Tenho interesse</a>
+      </div>
+      <div class="card-desk">
+        <div class="barra" style="background:var(--azul)"></div>
+        <div class="dot" style="background:var(--azul)"></div>
+        <div class="nome">Meio da quadra</div>
+        <div class="faixa">Lotes da faixa azul no mapa</div>
+        <div class="rotulo">Valor total</div>
+        <div class="preco">R$ 35.700</div>
+        <div class="cond">Entrada de <b>R$ 700</b><br>100 parcelas fixas de <b class="parc">R$ 350</b>, sem reajuste anual</div>
+        <a class="btn-wa" href="https://wa.me/5593992332012?text=Ol%C3%A1%21%20Tenho%20interesse%20em%20terreno%20meio%20da%20quadra%2C%20em%20Alenquer%21" target="_blank" rel="noopener noreferrer">Tenho interesse</a>
+      </div>
+      <div class="card-desk">
+        <div class="barra" style="background:var(--laranja)"></div>
+        <div class="dot" style="background:var(--laranja)"></div>
+        <div class="nome">Fundo da quadra</div>
+        <div class="faixa">Lotes da faixa laranja no mapa</div>
+        <div class="rotulo">Valor total</div>
+        <div class="preco">R$ 30.500</div>
+        <div class="cond">Entrada de <b>R$ 500</b><br>100 parcelas fixas de <b class="parc">R$ 300</b>, sem reajuste anual</div>
+        <a class="btn-wa" href="https://wa.me/5593992332012?text=Ol%C3%A1%21%20Tenho%20interesse%20em%20terreno%20fundo%20da%20quadra%2C%20em%20Alenquer%21" target="_blank" rel="noopener noreferrer">Tenho interesse</a>
+      </div>
+    </div>
+    <div class="cards-mob">
+      <div class="card-mob">
+        <div class="barra" style="background:var(--verde)"></div>
+        <div class="dot" style="background:var(--verde)"></div>
+        <div class="nome">Frente para a rua</div>
+        <div class="preco">R$ 41.000</div>
+        <div class="cond">Entrada <b>R$ 1.000</b><br>100× <b class="parc">R$ 400</b></div>
+        <div class="btn-wa" style="background:none;margin-top:auto;width:100%">
+          <a href="https://wa.me/5593992332012?text=Ol%C3%A1%21%20Tenho%20interesse%20em%20terreno%20de%20frente%20pra%20rua%2C%20em%20Alenquer%21" target="_blank" rel="noopener noreferrer">Tenho interesse</a>
+        </div>
+      </div>
+      <div class="card-mob">
+        <div class="barra" style="background:var(--azul)"></div>
+        <div class="dot" style="background:var(--azul)"></div>
+        <div class="nome">Meio da quadra</div>
+        <div class="preco">R$ 35.700</div>
+        <div class="cond">Entrada <b>R$ 700</b><br>100× <b class="parc">R$ 350</b></div>
+        <div class="btn-wa" style="background:none;margin-top:auto;width:100%">
+          <a href="https://wa.me/5593992332012?text=Ol%C3%A1%21%20Tenho%20interesse%20em%20terreno%20meio%20da%20quadra%2C%20em%20Alenquer%21" target="_blank" rel="noopener noreferrer">Tenho interesse</a>
+        </div>
+      </div>
+      <div class="card-mob">
+        <div class="barra" style="background:var(--laranja)"></div>
+        <div class="dot" style="background:var(--laranja)"></div>
+        <div class="nome">Fundo da quadra</div>
+        <div class="preco">R$ 30.500</div>
+        <div class="cond">Entrada <b>R$ 500</b><br>100× <b class="parc">R$ 300</b></div>
+        <div class="btn-wa" style="background:none;margin-top:auto;width:100%">
+          <a href="https://wa.me/5593992332012?text=Ol%C3%A1%21%20Tenho%20interesse%20em%20terreno%20fundo%20da%20quadra%2C%20em%20Alenquer%21" target="_blank" rel="noopener noreferrer">Tenho interesse</a>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:20px;font-size:12px;color:var(--text3)">* Condições da tabela oficial do empreendimento. Consulte o corretor.</div>
+  </div>
+</section>
+
 <section id="sec-localizacao">
   <div class="section-inner">
     <div class="section-tag">Localização</div>
