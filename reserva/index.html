@@ -2855,7 +2855,19 @@ function validarStep2(){
 }
 
 function validarStep3(){
-  // Informações do empreendimento, quadra, lote e valores são opcionais
+  // Informações do empreendimento, quadra, lote e valores são opcionais.
+  // Exceção (pedido do Rafael, 23/12/2026): no PARCELADO a data de
+  // vencimento é obrigatória — sem data, não avança. No À VISTA não
+  // há vencimento (o campo nem aparece), então não se exige nada.
+  if(!pagamentoAvista){
+    const el=document.getElementById('vencimento');
+    const h=document.getElementById('h-venc');
+    if(!el || !el.value){
+      if(el){ el.classList.add('erro'); el.classList.remove('ok'); el.scrollIntoView({behavior:'smooth',block:'center'}); }
+      if(h){ h.className='hint erro-txt'; h.textContent='Escolha a data de vencimento da 1ª parcela para continuar'; }
+      return false;
+    }
+  }
   return true;
 }
 
