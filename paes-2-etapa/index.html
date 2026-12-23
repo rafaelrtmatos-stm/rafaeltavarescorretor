@@ -526,11 +526,15 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
   // centro = cor da faixa, anel = cor da situação — mesmo desenho de
   // dois círculos da 1ª etapa, trocando os papéis das cores. Lote sem
   // faixa identificada desenha igual ao da 1ª etapa (anel branco +
-  // centro com a cor da situação).
+  // centro com a cor da situação); (5) o zoom em tela cheia enquadra
+  // SÓ a faixa das quadras (campo mapaEnquadramento do registro, em %:
+  // xMin/yMin/xMax/yMax) — a área verde-escura do extremo oeste da
+  // base, ainda não liberada, fica fora do enquadramento inicial e do
+  // limite de navegação; sem o campo, enquadra a imagem inteira.
   var SB='https://uftxcwcryqpkfdfxzlno.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmdHhjd2NyeXFwa2ZkZnh6bG5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NzU2NjcsImV4cCI6MjA5NDI1MTY2N30.Jrxm0Clp5P2KamDKsDSmwB5GLsuP2rbySeWuHEIuqyI';
   var fs=document.getElementById('mapa-fs'), mini=document.getElementById('mapa-mini');
-  var pontos=[], info={}, mapa=null, camada=null, camadaImg=null, limites=null;
+  var pontos=[], info={}, mapa=null, camada=null, camadaImg=null, limites=null, limitesVista=null, ENQ=null;
   var DIAM_FRAC=null, CAL_PCT=null, CAL_REF=null, CAL_DO_CADASTRO=false;
   var REGRAS=null, FAIXA_POR_LOTE={}, imgAtual=null;
   function num(v){ var n=parseFloat(v); return isFinite(n)?n:0; }
@@ -660,12 +664,16 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
     if(wN>0&&hN>0&&(wN!==W||hN!==H)){
       W=wN; H=hN; DIAM_FRAC=null;
       if(mini) mini.style.aspectRatio=W+'/'+H;
-      if(mapa){ mapa.remove(); mapa=null; camada=null; camadaImg=null; limites=null; }
+      if(mapa){ mapa.remove(); mapa=null; camada=null; camadaImg=null; limites=null; limitesVista=null; }
     }
     aplicarImg(d.img);
   }
-  carregar('pontos:data->mapaPontos,info:data->lotesInfo,cal:data->mapaMarkerSizePercent,ref:data->mapaMarkerReferenceWidth,regras:data->precosRegras,img:data->mapaImagemUrl,wn:data->mapaImagemNaturalWidth,hn:data->mapaImagemNaturalHeight').then(function(d){
+  carregar('pontos:data->mapaPontos,info:data->lotesInfo,cal:data->mapaMarkerSizePercent,ref:data->mapaMarkerReferenceWidth,regras:data->precosRegras,img:data->mapaImagemUrl,wn:data->mapaImagemNaturalWidth,hn:data->mapaImagemNaturalHeight,enq:data->mapaEnquadramento').then(function(d){
     if(!d)return;
+    if(d.enq && isFinite(parseFloat(d.enq.xMin)) && isFinite(parseFloat(d.enq.xMax)) && isFinite(parseFloat(d.enq.yMin)) && isFinite(parseFloat(d.enq.yMax))){
+      var e={xMin:num(d.enq.xMin),xMax:num(d.enq.xMax),yMin:num(d.enq.yMin),yMax:num(d.enq.yMax)};
+      if(e.xMax>e.xMin && e.yMax>e.yMin) ENQ=e;
+    }
     if(d.cal!=null && isFinite(parseFloat(d.cal))) CAL_PCT=parseFloat(d.cal);
     if(d.ref!=null && isFinite(parseFloat(d.ref))) CAL_REF=parseFloat(d.ref);
     CAL_DO_CADASTRO=(d.cal!=null && isFinite(parseFloat(d.cal)) && d.ref!=null && isFinite(parseFloat(d.ref)));
@@ -694,20 +702,22 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
     if(!mapa){
       mapa=L.map('mapa-fs-leaflet',{crs:L.CRS.Simple,zoomControl:false,attributionControl:false,preferCanvas:true,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:90,maxBoundsViscosity:0.8,bounceAtZoomLimits:false});
       limites=L.latLngBounds(mapa.unproject([0,H],ZN),mapa.unproject([W,0],ZN));
+      if(ENQ) limitesVista=L.latLngBounds(mapa.unproject([ENQ.xMin/100*W,ENQ.yMax/100*H],ZN),mapa.unproject([ENQ.xMax/100*W,ENQ.yMin/100*H],ZN));
+      else limitesVista=limites;
       if(imgAtual) camadaImg=L.imageOverlay(imgAtual,limites).addTo(mapa);
-      mapa.setMaxBounds(limites.pad(0.15));
+      mapa.setMaxBounds(limitesVista.pad(0.10));
     }
     mapa.invalidateSize();
-    var zf=mapa.getBoundsZoom(limites,false);
+    var zf=mapa.getBoundsZoom(limitesVista||limites,false);
     mapa.setMinZoom(Math.floor(zf*4)/4); mapa.setMaxZoom(ZN+0.5);
-    mapa.fitBounds(limites,{animate:false});
+    mapa.fitBounds(limitesVista||limites,{animate:false});
     desenhar();
   }
   function fechar(){fs.classList.remove('aberto'); document.body.classList.remove('fs-aberto');}
   document.getElementById('btn-mapa-abrir').addEventListener('click',abrir);
   document.getElementById('btn-mapa-fechar').addEventListener('click',fechar);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')fechar();});
-  window.addEventListener('resize',function(){if(mapa&&fs.classList.contains('aberto')){mapa.invalidateSize();var zf=mapa.getBoundsZoom(limites,false);mapa.setMinZoom(Math.floor(zf*4)/4);}});
+  window.addEventListener('resize',function(){if(mapa&&fs.classList.contains('aberto')){mapa.invalidateSize();var zf=mapa.getBoundsZoom(limitesVista||limites,false);mapa.setMinZoom(Math.floor(zf*4)/4);}});
 })();
 
 </script>
