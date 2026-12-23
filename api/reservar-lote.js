@@ -16,6 +16,13 @@
  * - SEM prazo de expiração: o amarelo fica até o escritório mudar no Rumo.
  * - Só o status dos lotes do envio muda dentro de lotesInfo; todo o resto
  *   do JSON (mapaPontos, precosRegras, demais campos) é preservado.
+ * - FAIXA DE PREÇO (página-loja do mapa, 23/12/2026): se o empreendimento
+ *   usa precosRegras com "script" (ex.: Paes 2ª Etapa), lote DISPONÍVEL
+ *   que não está em nenhuma faixa NÃO é marcado — vira conflito
+ *   "sem_preco_definido" na resposta, pra página avisar o cliente.
+ *   Empreendimento sem script em precosRegras não ganha essa checagem
+ *   (comportamento legado). O preço NUNCA vem do cliente: é sempre o
+ *   que está no cadastro.
  *
  * A tabela empreendimentos só tem SELECT público (RLS), então a escrita
  * é só aqui no servidor, com SUPABASE_SERVICE_ROLE_KEY (mesmo padrão de
@@ -117,6 +124,24 @@ module.exports = async (req, res) => {
     const lotesInfo = (data.lotesInfo && typeof data.lotesInfo === 'object') ? data.lotesInfo : {};
     const pontos = Array.isArray(data.mapaPontos) ? data.mapaPontos : [];
 
+    // Faixas de preço pelo "script" de precosRegras — mesma derivação da
+    // folha do mapa (/mapa-paes-2-etapa/): "Q8:1.2.3. Q9:..." vira o
+    // conjunto de chaves "8-1", "8-2"... Sem script, sem checagem.
+    const faixaSet = new Set();
+    const regras = Array.isArray(data.precosRegras) ? data.precosRegras : [];
+    for (const r of regras) {
+      const script = String((r && r.script) || '');
+      const reFaixa = /Q\s*(\d+)\s*:\s*([0-9][0-9.]*)/g;
+      let mf;
+      while ((mf = reFaixa.exec(script)) !== null) {
+        const qf = String(parseInt(mf[1], 10));
+        for (const lf of mf[2].split('.')) {
+          if (lf) faixaSet.add(qf + '-' + String(parseInt(lf, 10)));
+        }
+      }
+    }
+    const usaFaixas = faixaSet.size > 0;
+
     // 2) Decide lote a lote: só amarela o que hoje está disponível.
     const marcados = [];
     const conflitos = [];
@@ -147,6 +172,12 @@ module.exports = async (req, res) => {
       }
       if (statusAtual !== 'disponivel') {
         conflitos.push({ lote: p.chave, motivo: 'ja_' + String(statusAtual).replace(/[^a-z-]/gi, '') });
+        continue;
+      }
+      if (usaFaixas && !faixaSet.has(p.chave) && !faixaSet.has(p.chaveCrua)) {
+        // Disponível mas sem preço definido no cadastro: não vende pela
+        // página — a página avisa o cliente e o lote fica como está.
+        conflitos.push({ lote: p.chave, motivo: 'sem_preco_definido' });
         continue;
       }
       // Marca preservando os demais campos do lote (frente, fundo, área...).

@@ -79,6 +79,41 @@
   .contagens .total{margin-left:auto;font-weight:800}
   .atualizado{font-size:12.5px;color:var(--texto2);margin-top:10px}
 
+  /* ESCOLHA DE LOTES (modelo loja) */
+  .mapa-abrir-in .dot{cursor:pointer}
+  .mapa-dica-escolha{text-align:center;font-size:13px;color:var(--texto2);font-weight:600;margin-top:8px}
+  .mapa-dica-escolha b{color:var(--verde-folha)}
+  .carrinho{display:none;margin-top:22px;background:var(--cartao);border:1px solid var(--borda);border-radius:12px;box-shadow:0 2px 10px rgba(11,90,52,.08);padding:18px}
+  .carrinho.visivel{display:block}
+  .carrinho h2{color:var(--verde-folha);font-size:17px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;margin-bottom:12px}
+  .carrinho-lista{display:flex;flex-direction:column;gap:8px}
+  .carrinho-item{display:flex;align-items:center;gap:10px;background:#F4F8F1;border:1px solid var(--borda);border-radius:10px;padding:10px 12px;font-size:14px}
+  .carrinho-item .fx{width:13px;height:13px;border-radius:50%;flex:none;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+  .carrinho-item .ql{font-weight:700}
+  .carrinho-item .vl{margin-left:auto;font-weight:800;white-space:nowrap}
+  .carrinho-item .rm{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--borda);background:#fff;color:#b3261e;font-size:17px;line-height:1;cursor:pointer}
+  .carrinho-item.sem-preco{background:#FDF6E0;border-color:#E7D48A}
+  .carrinho-item .aviso-sp{color:#8a5c00;font-weight:700;font-size:12.5px;margin-left:auto;text-align:right}
+  .carrinho-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--borda);font-size:16px;font-weight:800}
+  .carrinho-acoes{display:flex;gap:10px;margin-top:14px}
+  .btn-confirmar{flex:1;background:var(--verde-folha);color:#fff;border:none;border-radius:10px;padding:15px;font-size:15.5px;font-weight:800;cursor:pointer;font-family:"Inter",sans-serif}
+  .btn-confirmar:disabled{background:#9db8a9;cursor:not-allowed}
+  .btn-limpar{background:#fff;color:var(--texto2);border:1px solid var(--borda);border-radius:10px;padding:15px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:"Inter",sans-serif}
+  .fs-carrinho{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:1002;display:none;align-items:center;gap:10px;background:rgba(255,255,255,.97);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+  .fs-carrinho.visivel{display:flex}
+  .fs-carrinho .info{font-size:13.5px;font-weight:700;color:var(--texto);line-height:1.3}
+  .fs-carrinho .info small{display:block;font-weight:600;color:var(--texto2);font-size:11.5px}
+  .fs-carrinho button{margin-left:auto;background:var(--verde-folha);color:#fff;border:none;border-radius:9px;padding:12px 16px;font-size:14px;font-weight:800;cursor:pointer;font-family:"Inter",sans-serif;white-space:nowrap}
+  .aviso-overlay{display:none;position:fixed;inset:0;z-index:1100;background:rgba(8,20,12,.62);align-items:center;justify-content:center;padding:20px}
+  .aviso-overlay.aberto{display:flex}
+  .aviso-box{background:#fff;border-radius:16px;padding:24px 20px 20px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .aviso-box h3{color:var(--verde-folha);font-size:20px;font-weight:800;margin-bottom:10px}
+  .aviso-box p{font-size:14px;line-height:1.55;color:var(--texto);margin-bottom:10px}
+  .aviso-box .btn-confirmar{width:100%;margin-top:6px}
+  .aviso-box .btn-voltar{width:100%;background:none;border:none;color:var(--texto2);font-size:13px;font-weight:600;padding:11px;cursor:pointer;font-family:"Inter",sans-serif}
+  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:1200;background:rgba(10,25,15,.94);color:#fff;font-size:13.5px;font-weight:600;padding:12px 18px;border-radius:100px;max-width:92vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+  .toast.mostrar{opacity:1;transform:translateX(-50%) translateY(0)}
+
   @media(max-width:768px){
     .cabecalho{padding:20px 16px 17px}
     main{padding:14px 10px 4px}
@@ -121,6 +156,17 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     <div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#eab308"></div>Reservado</div>
     <div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#ef4444"></div>Vendido</div>
   </div>
+  <p class="mapa-dica-escolha">Toque num lote <b>azul (disponível)</b> para escolher — pode escolher mais de um. Depois é só confirmar e preencher a reserva.</p>
+
+  <section class="carrinho" id="carrinho" aria-label="Lotes escolhidos">
+    <h2>Seus lotes</h2>
+    <div class="carrinho-lista" id="carrinho-lista"></div>
+    <div class="carrinho-total"><span>Total</span><span id="carrinho-total">R$ 0,00</span></div>
+    <div class="carrinho-acoes">
+      <button type="button" class="btn-limpar" id="btn-limpar-sel">Limpar</button>
+      <button type="button" class="btn-confirmar" id="btn-confirmar-sel">Confirmar e reservar</button>
+    </div>
+  </section>
 
   <section class="precos">
     <h2>Preço pela cor do lote no mapa</h2>
@@ -142,7 +188,24 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   <div id="mapa-fs-leaflet"></div>
   <button type="button" class="mapa-fs-fechar" id="btn-mapa-fechar" aria-label="Fechar mapa">&times;</button>
   <div class="mapa-fs-dica" id="mapa-fs-dica">Use dois dedos para dar zoom</div>
+  <div class="fs-carrinho" id="fs-carrinho">
+    <div class="info"><span id="fs-carrinho-txt"></span><small>Toque num lote escolhido para tirar</small></div>
+    <button type="button" id="btn-fs-confirmar">Confirmar</button>
+  </div>
 </div>
+
+<div class="aviso-overlay" id="aviso-pre" role="dialog" aria-label="Aviso de pré-reserva">
+  <div class="aviso-box">
+    <h3>Pré-reserva dos seus lotes</h3>
+    <p>Ao continuar, os lotes escolhidos ficam <b>pré-reservados</b> pra você. A reserva se confirma com o <b>pagamento da entrada</b> e o envio dos seus dados ao corretor.</p>
+    <p>Se mudar de ideia, sem problema: você pode <b>cancelar</b> ou <b>trocar por outro lote disponível</b> falando com o corretor.</p>
+    <p>Como a escolha é livre e sem trava de tempo, vale pra quem <b>concluir o envio primeiro</b>: se outro cliente concluir a reserva do mesmo lote antes de você, o lote fica com quem enviou primeiro — e a página te avisa na hora.</p>
+    <button type="button" class="btn-confirmar" id="btn-aviso-continuar">Entendi, continuar</button>
+    <button type="button" class="btn-voltar" id="btn-aviso-voltar">Voltar ao mapa</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 /* Data de abertura da página (fuso America/Santarem) */
@@ -178,6 +241,78 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   var pontos=[], info={}, regras=[], faixaMap={}, mapa=null, camada=null, camadaImg=null, limites=null, limitesVista=null, ENQ=null, CAIXA=null;
   var DIAM_FRAC=null, CAL_PCT=null, CAL_REF=null, CAL_DO_CADASTRO=false;
   var imgAtual=null;
+  var empNome='';
+  // ── ESCOLHA DE LOTES (modelo loja, sem trava — decisão do Rafael,
+  // 23/12/2026): o cliente toca nas bolinhas DISPONÍVEIS e escolhe um
+  // ou mais lotes; a seleção fica no sessionStorage, o carrinho soma
+  // pelas faixas do cadastro e o Confirmar leva pra /reserva/ já
+  // preenchida. Quem concluir o envio primeiro fica com o lote — a
+  // ponte /api/reservar-lote nunca sobrescreve reservado/vendido.
+  var sel={}, pontosMap={};
+  try{ (JSON.parse(sessionStorage.getItem('paes2Sel')||'[]')).forEach(function(k){ sel[k]=1; }); }catch(e){}
+  function salvarSel(){ try{ sessionStorage.setItem('paes2Sel', JSON.stringify(Object.keys(sel))); }catch(e){} }
+  function pontoPorChave(k){ return pontosMap[k]||null; }
+  function fmtBRL(v){ return num(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+  var toastTimer=null;
+  function toast(msg){
+    var t=document.getElementById('toast'); if(!t) return;
+    t.textContent=msg; t.classList.add('mostrar');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ t.classList.remove('mostrar'); }, 3800);
+  }
+  function itensSelecao(){
+    return Object.keys(sel).map(pontoPorChave).filter(Boolean)
+      .sort(function(a,b){ return a.qn-b.qn || a.ln-b.ln; })
+      .map(function(p){ return { p:p, regra:faixaDoPonto(p) }; });
+  }
+  function alternarSelecao(chave){
+    var p=pontoPorChave(chave); if(!p) return;
+    if(status(p)!=='disponivel'){ toast('Este lote não está disponível.'); return; }
+    if(sel[chave]) delete sel[chave]; else sel[chave]=1;
+    salvarSel(); desenhar(); renderCarrinho();
+  }
+  function renderCarrinho(){
+    var itens=itensSelecao();
+    var box=document.getElementById('carrinho'), lista=document.getElementById('carrinho-lista');
+    var fsBar=document.getElementById('fs-carrinho'), fsTxt=document.getElementById('fs-carrinho-txt');
+    var comPreco=itens.filter(function(i){ return !!i.regra; });
+    var total=comPreco.reduce(function(s,i){ return s+num(i.regra.valor); },0);
+    if(!itens.length){ if(box)box.classList.remove('visivel'); if(fsBar)fsBar.classList.remove('visivel'); return; }
+    if(lista){
+      lista.innerHTML=itens.map(function(i){
+        var chave=i.p.qn+'-'+i.p.ln;
+        if(i.regra){
+          return '<div class="carrinho-item"><span class="fx" style="background:'+esc(safeColor(i.regra.cor)||'#999')+'"></span>'
+            +'<span class="ql">Quadra '+i.p.qn+' · Lote '+i.p.ln+'</span>'
+            +'<span class="vl">'+esc(fmtBRL(i.regra.valor))+'</span>'
+            +'<button type="button" class="rm" data-rem="'+chave+'" aria-label="Tirar lote">&times;</button></div>';
+        }
+        return '<div class="carrinho-item sem-preco"><span class="fx" style="background:#c9a227"></span>'
+          +'<span class="ql">Quadra '+i.p.qn+' · Lote '+i.p.ln+'</span>'
+          +'<span class="aviso-sp">sem preço definido — não entra no pedido</span>'
+          +'<button type="button" class="rm" data-rem="'+chave+'" aria-label="Tirar lote">&times;</button></div>';
+      }).join('');
+    }
+    var tot=document.getElementById('carrinho-total'); if(tot) tot.textContent=fmtBRL(total);
+    var btn=document.getElementById('btn-confirmar-sel'); if(btn) btn.disabled=!comPreco.length;
+    if(box) box.classList.add('visivel');
+    if(fsTxt) fsTxt.textContent=itens.length+' lote'+(itens.length>1?'s':'')+' · '+fmtBRL(total);
+    if(fsBar) fsBar.classList.add('visivel');
+  }
+  function confirmarSelecao(){
+    var comPreco=itensSelecao().filter(function(i){ return !!i.regra; });
+    if(!comPreco.length){ toast('Escolha pelo menos um lote com preço definido.'); return; }
+    fechar();
+    var av=document.getElementById('aviso-pre'); if(av) av.classList.add('aberto');
+  }
+  function avisoContinuar(){
+    var comPreco=itensSelecao().filter(function(i){ return !!i.regra; });
+    if(!comPreco.length) return;
+    var payload={ v:1, empId:ID, empNome:empNome||'PAES DE CARVALHO 2ª ETAPA',
+      lotes:comPreco.map(function(i){ return { quadra:String(i.p.qn), lote:String(i.p.ln) }; }) };
+    try{ sessionStorage.setItem('reservaMapa', JSON.stringify(payload)); }catch(e){}
+    window.location.href='/reserva/?origem=mapa';
+  }
   function num(v){ var n=parseFloat(v); return isFinite(n)?n:0; }
   function status(p){ var i=info[p.quadra+'-'+p.lote]||{}; return i.status||p.status||'disponivel'; }
   function cor(s){ if(s==='disponivel')return'#3b82f6'; if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva')return'#eab308'; return'#ef4444'; }
@@ -272,7 +407,12 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
         // disponível, amarelo reservado, vermelho vendido. O preço é a
         // cor da planta. Anel branco de 10% (padrão da 1ª etapa).
         el.style.background=cor(status(p)); el.style.borderColor='#ffffff';
-        el.style.width=ds+'px'; el.style.height=ds+'px'; el.style.margin=(-ds/2)+'px 0 0 '+(-ds/2)+'px'; el.style.borderWidth=dbw+'px'; f.appendChild(el); });
+        el.style.width=ds+'px'; el.style.height=ds+'px'; el.style.margin=(-ds/2)+'px 0 0 '+(-ds/2)+'px'; el.style.borderWidth=dbw+'px';
+        // Escolha (modelo loja): a bolinha carrega a chave do lote; a
+        // escolhida ganha um anel verde-escuro por fora do anel branco.
+        el.dataset.chave=p.qn+'-'+p.ln;
+        if(sel[p.qn+'-'+p.ln]) el.style.boxShadow='0 0 0 3px #0B5A34, 0 1px 3px rgba(0,0,0,0.4)';
+        f.appendChild(el); });
       mini.appendChild(f); }
     if(mapa){
       if(camada) camada.remove();
@@ -286,8 +426,19 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
         // é a cor da planta (regra do Rafael, 23/12/2026).
         var anel='#ffffff';
         var centro=cor(status(p));
+        var chave=p.qn+'-'+p.ln;
+        // Lote escolhido: anel de destaque verde-escuro em volta.
+        if(sel[chave]){
+          L.circle(ll,{radius:rr*1.55,color:'#0B5A34',weight:3,fillColor:'#0B5A34',fillOpacity:0.16,interactive:false}).addTo(camada);
+        }
         L.circle(ll,{radius:rr,color:anel,weight:0,fillColor:anel,fillOpacity:1,interactive:false}).addTo(camada);
         L.circle(ll,{radius:rr*0.8,color:centro,weight:0,fillColor:centro,fillOpacity:1,interactive:false}).addTo(camada);
+        // Só lote DISPONÍVEL aceita toque (área de toque maior que a
+        // bolinha, invisível). Reservado/vendido não seleciona.
+        if(status(p)==='disponivel'){
+          var toque=L.circle(ll,{radius:rr*1.7,color:'#ffffff',weight:0,fillColor:'#ffffff',fillOpacity:0,interactive:true}).addTo(camada);
+          toque.on('click',(function(k){ return function(){ alternarSelecao(k); }; })(chave));
+        }
       });
       camada.addTo(mapa);
       // Atualização de 15s MANTÉM o enquadramento na caixa das bolinhas:
@@ -367,7 +518,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     }
     aplicarImg(d.img);
   }
-  var CAMPOS='pontos:data->mapaPontos,info:data->lotesInfo,precos:data->precosRegras,cal:data->mapaMarkerSizePercent,ref:data->mapaMarkerReferenceWidth,img:data->mapaImagemUrl,wn:data->mapaImagemNaturalWidth,hn:data->mapaImagemNaturalHeight,enq:data->mapaEnquadramento';
+  var CAMPOS='pontos:data->mapaPontos,info:data->lotesInfo,precos:data->precosRegras,cal:data->mapaMarkerSizePercent,ref:data->mapaMarkerReferenceWidth,img:data->mapaImagemUrl,wn:data->mapaImagemNaturalWidth,hn:data->mapaImagemNaturalHeight,enq:data->mapaEnquadramento,nome:data->nome';
   function carregarTudo(){
     carregar(CAMPOS).then(function(d){
       if(!d)return;
@@ -380,13 +531,25 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       CAL_DO_CADASTRO=(d.cal!=null && isFinite(parseFloat(d.cal)) && d.ref!=null && isFinite(parseFloat(d.ref)));
       DIAM_FRAC=null;
       pontos=(d.pontos||[]).map(function(p){return {quadra:p.quadra,lote:p.lote,status:p.status,faixa:p.faixa,qn:parseInt(p.quadra,10),ln:parseInt(p.lote,10),x:num(p.xPercent),y:num(p.yPercent)};});
+      pontosMap={}; pontos.forEach(function(p){ pontosMap[p.qn+'-'+p.ln]=p; });
+      if(d.nome) empNome=String(d.nome);
       CAIXA=caixaBolinhas();
       info=d.info||{};
       regras=(d.precos||[]).slice().sort(function(a,b){return num(a.id)-num(b.id);});
       montarFaixas();
+      // Escolha (sem trava): se um lote escolhido saiu de disponível
+      // (outro cliente concluiu primeiro), ele sai da seleção e a
+      // página avisa — nada de segurar lote pra ninguém.
+      var saiu=[];
+      Object.keys(sel).forEach(function(k){
+        var p=pontoPorChave(k);
+        if(!p || status(p)!=='disponivel'){ delete sel[k]; if(p) saiu.push(p); }
+      });
+      if(saiu.length){ salvarSel(); toast('O lote '+saiu.map(function(p){return 'Q'+p.qn+' L'+p.ln;}).join(', ')+' acabou de ser reservado e saiu da sua seleção.'); }
       aplicarBase(d);
       desenhar();
       desenharCartoes();
+      renderCarrinho();
     }).catch(function(e){console.warn('Folha do mapa Paes 2ª Etapa:',e);});
   }
   carregarTudo();
@@ -417,6 +580,26 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   function fechar(){fs.classList.remove('aberto'); document.body.classList.remove('fs-aberto');}
   document.getElementById('btn-mapa-abrir').addEventListener('click',abrir);
   document.getElementById('btn-mapa-fechar').addEventListener('click',fechar);
+  // Toque numa bolinha da vista embutida escolhe/tira o lote SEM abrir
+  // a tela cheia (o clique na bolinha não propaga pro botão do mapa);
+  // toque fora da bolinha segue abrindo o mapa grande, como sempre.
+  if(mini) mini.addEventListener('click',function(ev){
+    var dot=ev.target&&ev.target.closest?ev.target.closest('.dot'):null;
+    if(dot&&dot.dataset&&dot.dataset.chave){ ev.stopPropagation(); alternarSelecao(dot.dataset.chave); }
+  });
+  document.getElementById('carrinho-lista').addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest?ev.target.closest('[data-rem]'):null;
+    if(b) alternarSelecao(b.getAttribute('data-rem'));
+  });
+  document.getElementById('btn-limpar-sel').addEventListener('click',function(){
+    sel={}; salvarSel(); desenhar(); renderCarrinho();
+  });
+  document.getElementById('btn-confirmar-sel').addEventListener('click',confirmarSelecao);
+  document.getElementById('btn-fs-confirmar').addEventListener('click',confirmarSelecao);
+  document.getElementById('btn-aviso-continuar').addEventListener('click',avisoContinuar);
+  document.getElementById('btn-aviso-voltar').addEventListener('click',function(){
+    document.getElementById('aviso-pre').classList.remove('aberto');
+  });
   document.addEventListener('keydown',function(e){if(e.key==='Escape')fechar();});
   window.addEventListener('resize',function(){if(mapa&&fs.classList.contains('aberto')){mapa.invalidateSize();var zf=mapa.getBoundsZoom(limitesVista||limites,false);mapa.setMinZoom(Math.floor(zf*4)/4);}});
 })();

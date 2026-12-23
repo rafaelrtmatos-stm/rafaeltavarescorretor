@@ -875,7 +875,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   <div class="wizard-step" id="wizard-step-3">
     
     <!-- ESCOLHA DO EMPREENDIMENTO -->
-    <div class="section-card">
+    <div class="section-card" id="card-emp-lotes">
       <div class="section-head">
         <div class="section-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
         <div>
@@ -916,7 +916,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     </div>
 
     <!-- PLANO DE PAGAMENTO + VENCIMENTO -->
-    <div class="section-card">
+    <div class="section-card" id="card-pagamento">
       <div class="section-head">
         <div class="section-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
         <div>
@@ -1264,6 +1264,7 @@ function alternarAvista(){
   if(vw) vw.style.display=pagamentoAvista?'none':'block';
   if(aw) aw.style.display=pagamentoAvista?'block':'none';
   if(pw) pw.style.display=pagamentoAvista?'none':(empUsaPlano()?'block':'none');
+  if(pagamentoAvista) mapaPrefillAvista();
   salvarRascunhoLocal();
 }
 function valorAvistaNum(){
@@ -2063,6 +2064,7 @@ async function carregarDadosDoBanco(){
         dadosReserva = dadosAoVivo;
         popularSelectCidades();
         carregarRascunhoLocal();
+        aplicarSelecaoDoMapa();
         return;
       }
     }
@@ -2082,6 +2084,7 @@ async function carregarDadosDoBanco(){
   }
   popularSelectCidades();
   carregarRascunhoLocal();
+  aplicarSelecaoDoMapa();
 }
 
 function popularSelectCidades(cidadePreSel){
@@ -2934,10 +2937,11 @@ function gerarResumoRevisao(){
       <span class="resumo-label">Valor da Reserva:</span>
       <span class="resumo-val" style="color:var(--gold)">${lotes.length>0?valorReservaFmt(lotes.length)+' ('+lotes.length+' lote'+(lotes.length>1?'s':'')+' x R$ 600,00)':'—'}</span>
     </div>`:''}
-    ${empEhPaes()&&!pagamentoAvista?`<div class="resumo-item">
+    ${empEhPaes()&&!pagamentoAvista&&!mapaSel?`<div class="resumo-item">
       <span class="resumo-label">Plano:</span>
       <span class="resumo-val">Entrada de R$ 500,00 + 100x de R$ 300,00 (total R$ 30.500,00)</span>
     </div>`:''}
+    ${mapaSel&&!pagamentoAvista?mapaResumoPlanoHtml():''}
     ${planoResumo!==null&&!pagamentoAvista?`<div class="resumo-item">
       <span class="resumo-label">Plano:</span>
       <span class="resumo-val">${planoResumo}</span>
@@ -3085,10 +3089,15 @@ function montarMensagemCadastro(){
   }
   // Plano (só para Mararu Ville 1/2 e Bela Vista do Mararu)
   const linhaPlano=empUsaPlano()?`PLANO: ${planoSelecionado?planoSelecionado+'x':'—'}\n`:'';
-  // Pagamento à vista: troca o bloco inteiro de plano/vencimento
-  const blocoPagamento=pagamentoAvista
+  // Pagamento à vista: troca o bloco inteiro de plano/vencimento.
+  // Vindo do MAPA, o bloco sai das faixas de cada lote (mapaBlocoPagamento)
+  // — inclusive sem o plano fixo antigo do Paes, que não vale pras faixas
+  // da 2ª Etapa.
+  const blocoPagamento=mapaSel
+    ? mapaBlocoPagamento(vencFmt)
+    : (pagamentoAvista
     ? `PAGAMENTO: À VISTA\nVALOR DO LOTE: ${valorAvistaFmt()}\n`
-    : `${empUsaPlano()?`VALOR DA RESERVA: ${lotes.length>0?valorReservaFmt(lotes.length):'—'}\n`:''}${linhaPlano}${empEhPaes()?'ENTRADA: R$ 500,00\nPARCELAS: 100x de R$ 300,00\nVALOR TOTAL: R$ 30.500,00\n':''}DATA DE VENCIMENTO: ${vencFmt}\n`;
+    : `${empUsaPlano()?`VALOR DA RESERVA: ${lotes.length>0?valorReservaFmt(lotes.length):'—'}\n`:''}${linhaPlano}${empEhPaes()?'ENTRADA: R$ 500,00\nPARCELAS: 100x de R$ 300,00\nVALOR TOTAL: R$ 30.500,00\n':''}DATA DE VENCIMENTO: ${vencFmt}\n`);
 
   const msg = 
 `CADASTRO DO COMPRADOR
@@ -3112,22 +3121,277 @@ VENDEDOR: RAFAEL TAVARES`;
   return msg;
 }
 
+// ── VINDA DO MAPA (página-loja, 23/12/2026) ──────────────────
+// O cliente escolheu os lotes tocando nas bolinhas da folha do mapa
+// (/mapa-paes-2-etapa/) e caiu aqui com a seleção no sessionStorage.
+// Nesse modo: empreendimento e lotes já vêm preenchidos e o cartão de
+// escolha NEM APARECE (a etapa pula); os valores do pagamento vêm das
+// faixas de preço do cadastro (precosRegras) — nunca da URL; e o envio
+// confere a resposta da ponte: se um lote foi reservado por outra
+// pessoa entre a escolha e o envio (modelo SEM trava: enviou,
+// reservou), a página avisa com clareza e oferece voltar ao mapa.
+const mapaSel=(function(){
+  try{
+    const raw=sessionStorage.getItem('reservaMapa');
+    if(!raw) return null;
+    const p=JSON.parse(raw);
+    if(!p||!p.empId||!Array.isArray(p.lotes)||!p.lotes.length) return null;
+    return p;
+  }catch(e){ return null; }
+})();
+let mapaFaixas=null; // chave "Q-L" -> regra de precosRegras
+let mapaAplicado=false;
+
+function chaveNormMapa(q,l){
+  const a=parseInt(q,10), b=parseInt(l,10);
+  return (isNaN(a)?String(q).trim():String(a))+'-'+(isNaN(b)?String(l).trim():String(b));
+}
+function fmtBRLMapa(v){
+  const n=parseFloat(v);
+  return isFinite(n)?n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';
+}
+function mapaItens(){
+  if(!mapaSel) return [];
+  return mapaSel.lotes.map(function(l){
+    return { quadra:String(l.quadra), lote:String(l.lote), regra:(mapaFaixas||{})[chaveNormMapa(l.quadra,l.lote)]||null };
+  });
+}
+function mapaTotais(){
+  const itens=mapaItens().filter(function(i){ return !!i.regra; });
+  return {
+    itens:itens,
+    valor:itens.reduce(function(s,i){ return s+(parseFloat(i.regra.valor)||0); },0),
+    entrada:itens.reduce(function(s,i){ return s+(parseFloat(i.regra.entrada)||0); },0)
+  };
+}
+
+function aplicarSelecaoDoMapa(){
+  if(!mapaSel||mapaAplicado) return;
+  mapaAplicado=true;
+  try{
+    let cidId='', empObj=null;
+    dadosReserva.cidades.forEach(function(c){
+      (c.empreendimentos||[]).forEach(function(e){
+        if(String(e.id)===String(mapaSel.empId)){ cidId=c.id; empObj=e; }
+      });
+    });
+    if(!empObj) return;
+    document.getElementById('cidade-lote').value=cidId;
+    aoMudarCidadeLote();
+    document.getElementById('emp-lote').value=String(mapaSel.empId);
+    aoMudarEmpreendimentoLote();
+    document.getElementById('lotes-wrap').innerHTML='';
+    numItensLote=0;
+    mapaSel.lotes.forEach(function(l){ adicionarItemLote(String(l.quadra), String(l.lote)); });
+
+    // A etapa de empreendimento/lotes PULA: o cartão de escolha some
+    // e entra um resumo do que foi escolhido no mapa.
+    const card=document.getElementById('card-emp-lotes');
+    if(card){
+      const resumo=document.createElement('div');
+      resumo.className='section-card';
+      resumo.id='mapa-resumo-card';
+      const lista=mapaSel.lotes.map(function(l){ return 'Quadra '+l.quadra+' · Lote '+l.lote; }).join('<br>');
+      resumo.innerHTML='<div class="section-head">'
+        +'<div class="section-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>'
+        +'<div><div class="section-title">Lotes escolhidos no mapa</div>'
+        +'<div class="section-sub">'+esc(empObj.nome)+'</div></div></div>'
+        +'<div style="font-size:14px;line-height:1.7;font-weight:600">'+lista+'</div>'
+        +'<div style="margin-top:12px"><a href="/mapa-paes-2-etapa/" style="color:var(--gold);font-size:12.5px;font-weight:700">← Voltar ao mapa para alterar a escolha</a></div>';
+      card.parentNode.insertBefore(resumo, card);
+      card.style.display='none';
+    }
+  }catch(e){ console.warn('Aplicar seleção do mapa:', e); }
+  carregarFaixasDoMapa();
+}
+
+// Faixas direto do cadastro-mãe (mesma leitura da folha do mapa):
+// o preço é derivado das precosRegras do registro, nunca da URL.
+function carregarFaixasDoMapa(){
+  const SB='https://uftxcwcryqpkfdfxzlno.supabase.co';
+  const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmdHhjd2NyeXFwa2ZkZnh6bG5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NzU2NjcsImV4cCI6MjA5NDI1MTY2N30.Jrxm0Clp5P2KamDKsDSmwB5GLsuP2rbySeWuHEIuqyI';
+  fetch(SB+'/rest/v1/empreendimentos?id=eq.'+encodeURIComponent(mapaSel.empId)+'&select=pontos:data->mapaPontos,info:data->lotesInfo,precos:data->precosRegras',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+    .then(function(r){ return r.json(); })
+    .then(function(rows){
+      const d=rows&&rows[0]; if(!d) return;
+      const regras=(d.precos||[]).slice();
+      const mapa={};
+      regras.forEach(function(r){
+        const re=/Q\s*(\d+)\s*:\s*([0-9][0-9.]*)/g; let m;
+        const script=String(r.script||'');
+        while((m=re.exec(script))!==null){
+          const q=String(parseInt(m[1],10));
+          m[2].split('.').forEach(function(l){ if(l) mapa[q+'-'+String(parseInt(l,10))]=r; });
+        }
+      });
+      // "faixa" gravada no ponto (se existir um dia) tem preferência.
+      (d.pontos||[]).forEach(function(p){
+        if(p.faixa!=null&&p.faixa!==''){
+          const f=String(p.faixa).toLowerCase();
+          for(let i=0;i<regras.length;i++){
+            if(String(regras[i].cor||'').toLowerCase()===f||String(regras[i].id)===f){
+              mapa[chaveNormMapa(p.quadra,p.lote)]=regras[i];
+            }
+          }
+        }
+      });
+      mapaFaixas=mapa;
+      renderPlanoMapa();
+      if(pagamentoAvista) mapaPrefillAvista();
+    })
+    .catch(function(e){ console.warn('Faixas do mapa:', e); });
+}
+
+function renderPlanoMapa(){
+  const card=document.getElementById('card-pagamento');
+  if(!card) return;
+  let box=document.getElementById('mapa-plano-box');
+  if(!box){
+    box=document.createElement('div');
+    box.id='mapa-plano-box';
+    box.style.cssText='background:var(--bg3);border:1px solid rgba(169,130,47,0.35);border-radius:12px;padding:14px 16px;margin-bottom:16px';
+    const head=card.querySelector('.section-head');
+    if(head&&head.nextSibling) card.insertBefore(box, head.nextSibling); else card.appendChild(box);
+  }
+  const t=mapaTotais();
+  if(!t.itens.length){ box.innerHTML='<div style="font-size:13px;font-weight:600">Carregando os valores dos lotes…</div>'; return; }
+  const linhas=t.itens.map(function(i){
+    return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0">'
+      +'<span>Quadra '+esc(i.quadra)+' · Lote '+esc(i.lote)+'</span>'
+      +'<span style="font-weight:700;text-align:right">Entrada '+fmtBRLMapa(i.regra.entrada)+' + '+esc(i.regra.parcelas)+'x de '+fmtBRLMapa(i.regra.parcela)+'</span></div>';
+  }).join('');
+  // Parcelas somadas quando todas as faixas têm o mesmo nº de parcelas.
+  const parcNums=[...new Set(t.itens.map(function(i){ return String(i.regra.parcelas); }))];
+  const somaParc=t.itens.reduce(function(s,i){ return s+(parseFloat(i.regra.parcela)||0); },0);
+  const linhaParc=parcNums.length===1
+    ? '<div style="display:flex;justify-content:space-between;font-size:13.5px;padding-top:8px"><span>Parcelas (somadas)</span><b>'+parcNums[0]+'x de '+fmtBRLMapa(somaParc)+'</b></div>' : '';
+  box.innerHTML='<div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:8px">Valores dos lotes escolhidos (pela faixa de cada lote)</div>'
+    +linhas
+    +'<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px">'
+    +'<div style="display:flex;justify-content:space-between;font-size:13.5px"><span>Entrada total</span><b>'+fmtBRLMapa(t.entrada)+'</b></div>'
+    +linhaParc
+    +'<div style="display:flex;justify-content:space-between;font-size:14.5px;margin-top:4px"><span>Valor total</span><b style="color:var(--gold)">'+fmtBRLMapa(t.valor)+'</b></div>'
+    +'</div>'
+    +'<div style="font-size:11.5px;color:var(--text3);margin-top:8px">No parcelado, você só escolhe a data de vencimento aqui embaixo. No à vista, o valor total já vem preenchido.</div>';
+}
+
+// À vista vindo do mapa: o campo já nasce com o total das faixas.
+function mapaPrefillAvista(){
+  if(!mapaSel||!mapaFaixas) return;
+  const t=mapaTotais();
+  if(!t.itens.length) return;
+  const el=document.getElementById('valor-avista');
+  if(!el) return;
+  el.value=String(Math.round(t.valor*100));
+  formatarMoedaInput(el);
+}
+
+function mapaBlocoPagamento(vencFmt){
+  const t=mapaTotais();
+  if(pagamentoAvista){
+    return 'PAGAMENTO: À VISTA\nVALOR TOTAL: '+(t.itens.length?fmtBRLMapa(t.valor):valorAvistaFmt())+'\n';
+  }
+  if(!t.itens.length){
+    return 'DATA DE VENCIMENTO: '+vencFmt+'\n';
+  }
+  const linhas=t.itens.map(function(i){
+    return 'LOTE '+i.lote+' (QUADRA '+i.quadra+'): ENTRADA '+fmtBRLMapa(i.regra.entrada)+' + '+i.regra.parcelas+'x DE '+fmtBRLMapa(i.regra.parcela)+' — TOTAL '+fmtBRLMapa(i.regra.valor);
+  }).join('\n');
+  return linhas+'\nENTRADA TOTAL: '+fmtBRLMapa(t.entrada)+'\nVALOR TOTAL: '+fmtBRLMapa(t.valor)+'\nDATA DE VENCIMENTO: '+vencFmt+'\n';
+}
+
+function mapaResumoPlanoHtml(){
+  const t=mapaTotais();
+  if(!t.itens.length) return '';
+  const linhas=t.itens.map(function(i){
+    return '<div class="resumo-item"><span class="resumo-label">Plano Q'+esc(i.quadra)+' L'+esc(i.lote)+':</span>'
+      +'<span class="resumo-val">Entrada '+fmtBRLMapa(i.regra.entrada)+' + '+esc(i.regra.parcelas)+'x de '+fmtBRLMapa(i.regra.parcela)+' (total '+fmtBRLMapa(i.regra.valor)+')</span></div>';
+  }).join('');
+  return linhas+'<div class="resumo-item"><span class="resumo-label">Valor Total:</span><span class="resumo-val" style="color:var(--gold)">'+fmtBRLMapa(t.valor)+'</span></div>';
+}
+
+// ── Envio vindo do mapa: confere a ponte ANTES de abrir o WhatsApp ──
+function chavesPedidasMapa(){
+  return obterLotesDaReserva()
+    .filter(function(l){ return l.quadra&&l.lote&&l.quadra!=='—'&&l.lote!=='—'; })
+    .map(function(l){ return chaveNormMapa(l.quadra,l.lote); });
+}
+function textoConflitoMapa(c){
+  const partes=c.lote.split('-');
+  const nome='Quadra '+partes[0]+' · Lote '+partes.slice(1).join('-');
+  if(c.motivo==='sem_preco_definido') return '<b>'+nome+'</b> está sem preço definido e não pode ser reservado por aqui.';
+  if(c.motivo==='lote_nao_encontrado') return '<b>'+nome+'</b> não foi encontrado no cadastro.';
+  return '<b>'+nome+'</b> acabou de ser reservado por outra pessoa.';
+}
+async function enviarMapa(){
+  const res=await marcarReservaNoMapa();
+  const pedidos=chavesPedidasMapa();
+  let conf=[];
+  if(res&&res.ok&&Array.isArray(res.conflitos)){
+    conf=res.conflitos.filter(function(c){ return pedidos.indexOf(c.lote)!==-1; });
+  }
+  if(conf.length){ mostrarConflitoMapa(conf); return; }
+  abrirWhatsMapa();
+}
+function mostrarConflitoMapa(conf){
+  window.__mapaConflitos=conf;
+  const pedidos=chavesPedidasMapa();
+  const restantes=pedidos.filter(function(k){ return !conf.some(function(c){ return c.lote===k; }); });
+  const txt=document.getElementById('conflito-texto');
+  if(txt) txt.innerHTML=conf.map(textoConflitoMapa).join('<br>')+(restantes.length?'<br><br>Os demais lotes da sua escolha foram reservados normalmente.':'');
+  const btn=document.getElementById('conflito-continuar');
+  if(btn) btn.style.display=restantes.length?'block':'none';
+  const ov=document.getElementById('conflito-overlay');
+  if(ov) ov.classList.add('aberto');
+}
+function conflitoFechar(){
+  const ov=document.getElementById('conflito-overlay');
+  if(ov) ov.classList.remove('aberto');
+}
+function conflitoContinuarSem(){
+  const conf=window.__mapaConflitos||[];
+  document.querySelectorAll('.lote-item-card').forEach(function(card){
+    const idx=card.getAttribute('data-lote-idx');
+    const q=document.getElementById('quadra-lote-'+idx);
+    const l=document.getElementById('num-lote-'+idx);
+    if(q&&l&&conf.some(function(c){ return c.lote===chaveNormMapa(q.value,l.value); })) removerItemLote(idx);
+  });
+  if(mapaSel) mapaSel.lotes=mapaSel.lotes.filter(function(x){
+    return !conf.some(function(c){ return c.lote===chaveNormMapa(x.quadra,x.lote); });
+  });
+  renderPlanoMapa();
+  conflitoFechar();
+  // Os lotes restantes JÁ foram marcados pela ponte nesta mesma
+  // chamada — não chama a ponte de novo, só abre o WhatsApp.
+  abrirWhatsMapa();
+}
+function abrirWhatsMapa(){
+  const msg=montarMensagemCadastro();
+  confirmarDocumentoPaes(function(){
+    try{ sessionStorage.removeItem('reservaMapa'); sessionStorage.removeItem('paes2Sel'); }catch(e){}
+    window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank','noopener');
+  });
+}
+
 // ── PONTE DA RESERVA (23/12/2026) ─────────────────────────────
 // Ao enviar, os lotes escolhidos que estão disponíveis ficam amarelos
 // (reservado) no mapa automaticamente, via /api/reservar-lote.
-// É fogo-e-esquece: se falhar, o WhatsApp abre igual e a falha é
-// registrada no servidor pro escritório. Nunca trava o cliente.
+// No fluxo normal é fogo-e-esquece: se falhar, o WhatsApp abre igual e
+// a falha é registrada no servidor pro escritório. Nunca trava o
+// cliente. Retorna uma Promise com a resposta da ponte (ou null) —
+// quem vem do MAPA aguarda a resposta pra avisar de conflito na hora
+// (ver enviarMapa); os demais chamadores ignoram o retorno.
 function marcarReservaNoMapa(){
   try{
     const empSel=document.getElementById('emp-lote');
     const empId=empSel?empSel.value:'';
-    if(!empId) return;
+    if(!empId) return Promise.resolve(null);
     const empNome=(empSel.selectedIndex>0)?empSel.options[empSel.selectedIndex].text:'';
     const lotes=obterLotesDaReserva().filter(function(l){
       return l.quadra && l.lote && l.quadra!=='—' && l.lote!=='—';
     });
-    if(!lotes.length) return;
-    fetch('/api/reservar-lote',{
+    if(!lotes.length) return Promise.resolve(null);
+    return fetch('/api/reservar-lote',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
@@ -3138,12 +3402,14 @@ function marcarReservaNoMapa(){
         lotes:lotes
       }),
       keepalive:true
-    }).catch(function(){});
-  }catch(e){}
+    }).then(function(r){ return r.json().catch(function(){ return null; }); })
+      .catch(function(){ return null; });
+  }catch(e){ return Promise.resolve(null); }
 }
 
 function enviar(){
   if(!validarFormulario())return;
+  if(mapaSel){ enviarMapa(); return; }
   const msg=montarMensagemCadastro();
 
   // Gravar Lead no CRM / Painel de Leads
@@ -3295,6 +3561,7 @@ function fecharPopupConclusao(){
 }
 
 function popupEnviarWhatsapp(){
+  if(mapaSel){ enviarMapa(); return; }
   const msg=montarMensagemCadastro();
   marcarReservaNoMapa();
   confirmarDocumentoPaes(function(){window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank', 'noopener');});
@@ -3391,6 +3658,16 @@ function copiarChavePix(){
 }
 </script>
 <script src="/assets/lead-modal.js" defer></script>
+<div id="conflito-overlay" class="doc-paes-overlay">
+  <div class="doc-paes-box">
+    <div class="doc-paes-ic">⚠️</div>
+    <h3>Um lote mudou de situação</h3>
+    <p id="conflito-texto"></p>
+    <button type="button" id="conflito-continuar" class="doc-paes-ok" style="display:none" onclick="conflitoContinuarSem()">Continuar sem esse(s) lote(s)</button>
+    <a href="/mapa-paes-2-etapa/" class="doc-paes-ok" id="conflito-voltar-mapa" style="display:block;text-align:center;text-decoration:none;margin-top:10px;background:#0B5A34">Voltar ao mapa e escolher outro</a>
+    <button type="button" class="doc-paes-voltar" onclick="conflitoFechar()">Fechar</button>
+  </div>
+</div>
 <div id="doc-paes-overlay" class="doc-paes-overlay" onclick="if(event.target===this)docPaesFechar()">
   <div class="doc-paes-box">
     <div class="doc-paes-ic">📄</div>
