@@ -182,17 +182,16 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   <div class="section-inner">
     <div class="section-tag">Mapa de implantação</div>
     <h2 class="section-title">Mapa dos <em>Lotes</em></h2>
-    <p class="section-sub">São <span id="total-lotes">208</span> lotes no total. As bolinhas mostram a situação de cada lote em tempo real. Abra o mapa em tela cheia e dê zoom para ver o número e o tamanho de cada lote.</p>
+    <p class="section-sub">São <span id="total-lotes">208</span> lotes no total. A cor de cada bolinha mostra a faixa de preço do lote (verde, azul ou laranja), e o anel da bolinha mostra a situação em tempo real: azul disponível, amarelo reservado, vermelho vendido. Abra o mapa em tela cheia e dê zoom para ver o número e o tamanho de cada lote.</p>
     <div class="mapa-wrap">
       <button type="button" class="mapa-abrir" id="btn-mapa-abrir" aria-label="Abrir mapa dos lotes em tela cheia">
         <span class="mapa-abrir-in" id="mapa-mini"><img id="mapa-mini-img" alt="Mapa de lotes do Empreendimento Paes de Carvalho 2ª Etapa" loading="lazy"></span>
         <span class="mapa-abrir-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Toque para abrir em tela cheia</span>
       </button>
     </div>
-    <div class="mapa-legenda">
-      <div class="mapa-leg-item"><div class="mapa-leg-dot"></div>Disponível</div>
-      <div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#eab308"></div>Reservado</div>
-      <div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#ef4444"></div>Vendido</div>
+    <div class="mapa-legenda" style="flex-direction:column;align-items:center;gap:10px">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;width:100%" id="legenda-faixas-row"><span class="mapa-leg-item" style="color:var(--gold);font-weight:600">Cor da bolinha = preço:</span><span id="legenda-faixas" style="display:contents"><div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#73D925"></div>Verde · R$ 41.000</div><div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#47CC91"></div>Azul · R$ 35.700</div><div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:#A49934"></div>Laranja · R$ 30.500</div></span></div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;width:100%"><span class="mapa-leg-item" style="color:var(--gold);font-weight:600">Anel da bolinha = situação:</span><div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:transparent;border:3px solid #3b82f6"></div>Disponível</div><div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:transparent;border:3px solid #eab308"></div>Reservado</div><div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:transparent;border:3px solid #ef4444"></div>Vendido</div></div>
     </div>
     <div class="mapa-stats">
       <div class="mapa-stat"><div class="mapa-stat-num" style="color:#3b82f6" id="stat-disp">–</div><div class="mapa-stat-lbl">Disponíveis</div></div>
@@ -522,12 +521,12 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
   // a URL estiver vazia no cadastro (upload depende da sessão do
   // Rafael), o quadro fica no formato da planta e as bolinhas já
   // aparecem — a base entra sozinha quando a URL for preenchida, pois
-  // a atualização periódica relê o campo; (4) a bolinha é SÓ a
-  // situação do lote, igual à 1ª etapa: preenchimento na cor da
-  // situação (azul disponível, amarelo reservado, vermelho vendido)
-  // com o anel branco de 10% — preço NÃO entra na bolinha: o preço é
-  // a cor da própria planta colorida e os cards abaixo do mapa;
-  // (5) o zoom em tela cheia enquadra
+  // a atualização periódica relê o campo; (4) a bolinha é colorida
+  // pela FAIXA de preço do lote (precosRegras, "Preços por cor"):
+  // centro = cor da faixa, anel = cor da situação — mesmo desenho de
+  // dois círculos da 1ª etapa, trocando os papéis das cores. Lote sem
+  // faixa identificada desenha igual ao da 1ª etapa (anel branco +
+  // centro com a cor da situação); (5) o zoom em tela cheia enquadra
   // SÓ a faixa das quadras (campo mapaEnquadramento do registro, em %:
   // xMin/yMin/xMax/yMax) — a área verde-escura do extremo oeste da
   // base, ainda não liberada, fica fora do enquadramento inicial e do
@@ -537,12 +536,58 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
   var fs=document.getElementById('mapa-fs'), mini=document.getElementById('mapa-mini');
   var pontos=[], info={}, mapa=null, camada=null, camadaImg=null, limites=null, limitesVista=null, ENQ=null;
   var DIAM_FRAC=null, CAL_PCT=null, CAL_REF=null, CAL_DO_CADASTRO=false;
-  var imgAtual=null;
+  var REGRAS=null, FAIXA_POR_LOTE={}, imgAtual=null;
   function num(v){ var n=parseFloat(v); return isFinite(n)?n:0; }
   function convX(v){ return v; }
   function convY(v){ return v; }
+  function norm(s){ return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ª/g,'a').replace(/º/g,'o').trim(); }
   function status(p){ var i=info[p.quadra+'-'+p.lote]||{}; return i.status||p.status||'disponivel'; }
   function cor(s){ if(s==='disponivel')return'#3b82f6'; if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva')return'#eab308'; return'#ef4444'; }
+  function montarFaixas(regras){
+    FAIXA_POR_LOTE={};
+    (regras||[]).forEach(function(r){
+      var sc=String((r&&r.script)||'');
+      if(!sc) return;
+      sc.split(/\s+/).forEach(function(tok){
+        var m=/^[Qq](\d+)[:\-](.+)$/.exec(tok);
+        if(!m) return;
+        m[2].split(/[.,;]+/).forEach(function(n){
+          n=String(n).trim(); if(!n) return;
+          FAIXA_POR_LOTE[m[1]+'-'+n]=r;
+        });
+      });
+    });
+  }
+  function faixaDe(p){
+    if(p.faixa!=null&&String(p.faixa)!==''){
+      var f=String(p.faixa), c=safeColor(f);
+      if(c) return {cor:c};
+      var nf=norm(f), achou=null;
+      (REGRAS||[]).forEach(function(r){
+        if(achou||!r) return;
+        var nomes=[r.nome,r.faixa,r.titulo,r.label];
+        for(var i=0;i<nomes.length;i++){ if(nomes[i]&&norm(nomes[i])===nf){ achou=r; break; } }
+        if(!achou&&r.cor&&norm(r.cor)===nf) achou=r;
+      });
+      if(achou) return achou;
+    }
+    return FAIXA_POR_LOTE[p.quadra+'-'+p.lote]||null;
+  }
+  function fmtBRL(v){ var n=Number(v); if(!(n>0)) return ''; return 'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+  function montarLegendaFaixas(){
+    var row=document.getElementById('legenda-faixas-row');
+    var box=document.getElementById('legenda-faixas');
+    if(!row||!box) return;
+    var regras=(REGRAS||[]).filter(function(r){ return r&&safeColor(r.cor); });
+    if(!regras.length){ row.style.display='none'; return; }
+    regras.sort(function(a,b){ return (Number(b.valor)||0)-(Number(a.valor)||0); });
+    box.innerHTML=regras.map(function(r){
+      var c=safeColor(r.cor);
+      var nm=r.nome||r.faixa||r.titulo||r.label||({'#73d925':'Verde','#47cc91':'Azul','#a49934':'Laranja'})[String(c).toLowerCase()]||'Faixa';
+      return '<div class="mapa-leg-item"><div class="mapa-leg-dot" style="background:'+c+'"></div>'+esc(nm)+' · '+esc(fmtBRL(r.valor))+'</div>';
+    }).join('');
+    row.style.display='flex';
+  }
   function aplicarImg(urlBruta){
     var url=safeUrl(urlBruta||'');
     if(url===imgAtual) return;
@@ -586,7 +631,10 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
       var ds=mw*DIAM_FRAC, dbw=ds*0.10; // mesmo % do mapa grande; anel sólido = 10% (border-box) — padrão 20/12/2026
       var f=document.createDocumentFragment();
       pontos.forEach(function(p){ var el=document.createElement('i'); el.className='dot'; el.style.left=p.x+'%'; el.style.top=p.y+'%';
-        el.style.background=cor(status(p));
+        // Bolinha = só a situação (regra do Rafael, 23/12/2026): azul
+        // disponível, amarelo reservado, vermelho vendido. O preço é a
+        // cor da planta. Anel branco de 10% (padrão da 1ª etapa).
+        el.style.background=cor(status(p)); el.style.borderColor='#ffffff';
         el.style.width=ds+'px'; el.style.height=ds+'px'; el.style.margin=(-ds/2)+'px 0 0 '+(-ds/2)+'px'; el.style.borderWidth=dbw+'px'; f.appendChild(el); });
       mini.appendChild(f); }
     if(mapa){
@@ -594,11 +642,12 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
       camada=L.layerGroup(); var rr=raio();
       pontos.forEach(function(p){
         var ll=mapa.unproject([p.x/100*W, p.y/100*H], ZN);
-        // Dois círculos concêntricos: externo branco (raio total) +
-        // interno com a cor da SITUAÇÃO (0,8 do raio) = anel branco de
-        // 10% do diâmetro em qualquer zoom (padrão 20/12/2026, igual
-        // à 1ª etapa). A bolinha é só situação — o preço é a cor da
-        // própria planta e os cards, nunca a bolinha.
+        // Dois círculos concêntricos: externo com a cor do ANEL (raio
+        // total) + interno com a cor do CENTRO (0,8 do raio) = anel de
+        // 10% do diâmetro em qualquer zoom (padrão 20/12/2026). Anel
+        // branco, centro = situação (igual à 1ª etapa) — bolinha NÃO
+        // indica preço; o preço é a cor da planta (regra do Rafael,
+        // 23/12/2026).
         var anel='#ffffff';
         var centro=cor(status(p));
         L.circle(ll,{radius:rr,color:anel,weight:0,fillColor:anel,fillOpacity:1,interactive:false}).addTo(camada);
@@ -620,7 +669,7 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
     }
     aplicarImg(d.img);
   }
-  carregar('pontos:data->mapaPontos,info:data->lotesInfo,cal:data->mapaMarkerSizePercent,ref:data->mapaMarkerReferenceWidth,img:data->mapaImagemUrl,wn:data->mapaImagemNaturalWidth,hn:data->mapaImagemNaturalHeight,enq:data->mapaEnquadramento').then(function(d){
+  carregar('pontos:data->mapaPontos,info:data->lotesInfo,cal:data->mapaMarkerSizePercent,ref:data->mapaMarkerReferenceWidth,regras:data->precosRegras,img:data->mapaImagemUrl,wn:data->mapaImagemNaturalWidth,hn:data->mapaImagemNaturalHeight,enq:data->mapaEnquadramento').then(function(d){
     if(!d)return;
     if(d.enq && isFinite(parseFloat(d.enq.xMin)) && isFinite(parseFloat(d.enq.xMax)) && isFinite(parseFloat(d.enq.yMin)) && isFinite(parseFloat(d.enq.yMax))){
       var e={xMin:num(d.enq.xMin),xMax:num(d.enq.xMax),yMin:num(d.enq.yMin),yMax:num(d.enq.yMax)};
@@ -632,11 +681,15 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
     DIAM_FRAC=null;
     pontos=(d.pontos||[]).map(function(p){return {quadra:p.quadra,lote:p.lote,status:p.status,faixa:p.faixa,x:convX(num(p.xPercent)),y:convY(num(p.yPercent))};});
     info=d.info||{};
+    REGRAS=Array.isArray(d.regras)?d.regras:null;
+    montarFaixas(REGRAS);
+    montarLegendaFaixas();
     aplicarBase(d);
     desenhar();
   }).catch(function(e){console.warn('Mapa Paes 2ª Etapa:',e);});
-  function atualizar(){ carregar('info:data->lotesInfo,img:data->mapaImagemUrl,wn:data->mapaImagemNaturalWidth,hn:data->mapaImagemNaturalHeight').then(function(d){ if(!d) return;
+  function atualizar(){ carregar('info:data->lotesInfo,regras:data->precosRegras,img:data->mapaImagemUrl,wn:data->mapaImagemNaturalWidth,hn:data->mapaImagemNaturalHeight').then(function(d){ if(!d) return;
       if(d.info) info=d.info;
+      if(Array.isArray(d.regras)){ REGRAS=d.regras; montarFaixas(REGRAS); montarLegendaFaixas(); }
       aplicarBase(d);
       desenhar();
     }).catch(function(){}); }
