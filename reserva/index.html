@@ -198,6 +198,9 @@ select.input option{background:#FFFFFF;color:#1A1710}
 .btn-add-comprador:hover{background:rgba(169,130,47,0.12);border-color:rgba(169,130,47,0.55)}
 .venc-aviso-40{background:rgba(184,131,0,0.08);border:1px solid rgba(184,131,0,0.35);border-radius:10px;padding:12px 14px;font-size:12px;color:#8a5c00;margin-top:8px;line-height:1.6;display:none}
 .plano-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.avista-toggle{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg3);color:var(--text2);font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif}
+.avista-toggle input{width:20px;height:20px;accent-color:#b8912a;cursor:pointer;flex:0 0 auto}
+.avista-toggle small{display:block;font-size:11px;font-weight:500;opacity:.8}
 .plano-opt{padding:14px 6px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg3);color:var(--text2);font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
 .plano-opt small{display:block;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;opacity:.75;margin-top:2px}
 .plano-opt:hover{border-color:var(--border2)}
@@ -934,6 +937,11 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
         </div>
 
         <div class="field">
+          <label class="label">Forma de Pagamento</label>
+          <label class="avista-toggle"><input type="checkbox" id="pag-avista" onchange="alternarAvista()"><span>Pagamento à vista<small>Sem parcelas: a data de vencimento some e entra o valor do lote</small></span></label>
+        </div>
+
+        <div class="field" id="venc-wrap">
           <label class="label">Data de Vencimento da 1ª Parcela</label>
           <div class="input-icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -944,6 +952,15 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
             <strong>Você pode continuar o envio</strong>, mas o prazo precisará ser confirmado pelo corretor.
           </div>
           <span class="hint" id="h-venc"></span>
+        </div>
+
+        <div class="field" id="avista-wrap" style="display:none">
+          <label class="label">Valor do Lote (à vista)</label>
+          <div class="input-icon">
+            <span style="font-size:13px;font-weight:700;color:var(--text2)">R$</span>
+            <input class="input" id="valor-avista" type="text" inputmode="numeric" autocomplete="off" placeholder="0,00" oninput="formatarMoedaInput(this)">
+          </div>
+          <span class="hint">Digite o valor combinado do lote. No cadastro vai constar PAGAMENTO À VISTA com esse valor.</span>
         </div>
       </div>
     </div>
@@ -1232,6 +1249,32 @@ function selecionarPlano(p){
   planoSelecionado=p;
   atualizarPlano();
   salvarRascunhoLocal();
+}
+
+// ── Pagamento à vista (pedido do Rafael, 23/12/2026) ──
+// Marcou à vista: some a data de vencimento (e o plano), entra o
+// valor do lote, e o cadastro sai com PAGAMENTO: À VISTA.
+let pagamentoAvista=false;
+function alternarAvista(){
+  const chk=document.getElementById('pag-avista');
+  pagamentoAvista=!!(chk&&chk.checked);
+  const vw=document.getElementById('venc-wrap');
+  const aw=document.getElementById('avista-wrap');
+  const pw=document.getElementById('plano-wrap');
+  if(vw) vw.style.display=pagamentoAvista?'none':'block';
+  if(aw) aw.style.display=pagamentoAvista?'block':'none';
+  if(pw) pw.style.display=pagamentoAvista?'none':(empUsaPlano()?'block':'none');
+  salvarRascunhoLocal();
+}
+function valorAvistaNum(){
+  const el=document.getElementById('valor-avista');
+  if(!el) return 0;
+  const n=parseFloat((el.value||'').replace(/[^\d,]/g,'').replace(',','.'));
+  return isNaN(n)?0:n;
+}
+function valorAvistaFmt(){
+  const n=valorAvistaNum();
+  return n>0?n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';
 }
 
 // ── CPF validação ──────────────────────────────────────
@@ -2256,6 +2299,8 @@ function salvarRascunhoLocal(){
       empLote: document.getElementById('emp-lote')?.value || '',
       vencimento: document.getElementById('vencimento')?.value || '',
       plano: planoSelecionado || '',
+      pagAvista: pagamentoAvista,
+      valorAvista: document.getElementById('valor-avista')?.value || '',
       lotes: obterLotesDaReserva()
     };
     
@@ -2313,6 +2358,11 @@ function carregarRascunhoLocal(){
     if(dados.vencimento){
       document.getElementById('vencimento').value = dados.vencimento;
       validarVencimento();
+    }
+    if(dados.valorAvista) document.getElementById('valor-avista').value = dados.valorAvista;
+    if(dados.pagAvista){
+      const chkAv=document.getElementById('pag-avista');
+      if(chkAv){ chkAv.checked = true; alternarAvista(); }
     }
 
     if(dados.cidadeLote){
@@ -2379,6 +2429,12 @@ function limparFormulario(){
   validarVencimento();
   planoSelecionado = planoDaUrl;
   atualizarPlano();
+  const chkAvR = document.getElementById('pag-avista');
+  if(chkAvR) chkAvR.checked = false;
+  const vAvR = document.getElementById('valor-avista');
+  if(vAvR) vAvR.value = '';
+  pagamentoAvista = false;
+  alternarAvista();
 
   voltarParaStep(1);
   atualizarVisibilidadeBarraRascunho();
@@ -2862,22 +2918,29 @@ function gerarResumoRevisao(){
       <span class="resumo-label">Lote(s) / Quadra(s):</span>
       <span class="resumo-val" style="color:var(--gold)">${lotesFmt || '—'}</span>
     </div>
-    ${empUsaPlano()?`<div class="resumo-item">
+    ${empUsaPlano()&&!pagamentoAvista?`<div class="resumo-item">
       <span class="resumo-label">Valor da Reserva:</span>
       <span class="resumo-val" style="color:var(--gold)">${lotes.length>0?valorReservaFmt(lotes.length)+' ('+lotes.length+' lote'+(lotes.length>1?'s':'')+' x R$ 600,00)':'—'}</span>
     </div>`:''}
-    ${empEhPaes()?`<div class="resumo-item">
+    ${empEhPaes()&&!pagamentoAvista?`<div class="resumo-item">
       <span class="resumo-label">Plano:</span>
       <span class="resumo-val">Entrada de R$ 500,00 + 100x de R$ 300,00 (total R$ 30.500,00)</span>
     </div>`:''}
-    ${planoResumo!==null?`<div class="resumo-item">
+    ${planoResumo!==null&&!pagamentoAvista?`<div class="resumo-item">
       <span class="resumo-label">Plano:</span>
       <span class="resumo-val">${planoResumo}</span>
     </div>`:''}
-    <div class="resumo-item">
-      <span class="resumo-label">1ª Parcela:</span>
-      <span class="resumo-val" style="color:var(--gold)">${vencFmt}</span>
+    ${pagamentoAvista?`<div class=\"resumo-item\">
+      <span class=\"resumo-label\">Pagamento:</span>
+      <span class=\"resumo-val\" style=\"color:var(--gold)\">À VISTA</span>
     </div>
+    <div class=\"resumo-item\">
+      <span class=\"resumo-label\">Valor do Lote:</span>
+      <span class=\"resumo-val\" style=\"color:var(--gold)\">${valorAvistaFmt()}</span>
+    </div>`:`<div class=\"resumo-item\">
+      <span class=\"resumo-label\">1ª Parcela:</span>
+      <span class=\"resumo-val\" style=\"color:var(--gold)\">${vencFmt}</span>
+    </div>`}
     <div class="resumo-item">
       <span class="resumo-label">Vendedor:</span>
       <span class="resumo-val">RAFAEL TAVARES</span>
@@ -3010,6 +3073,10 @@ function montarMensagemCadastro(){
   }
   // Plano (só para Mararu Ville 1/2 e Bela Vista do Mararu)
   const linhaPlano=empUsaPlano()?`PLANO: ${planoSelecionado?planoSelecionado+'x':'—'}\n`:'';
+  // Pagamento à vista: troca o bloco inteiro de plano/vencimento
+  const blocoPagamento=pagamentoAvista
+    ? `PAGAMENTO: À VISTA\nVALOR DO LOTE: ${valorAvistaFmt()}\n`
+    : `${empUsaPlano()?`VALOR DA RESERVA: ${lotes.length>0?valorReservaFmt(lotes.length):'—'}\n`:''}${linhaPlano}${empEhPaes()?'ENTRADA: R$ 500,00\nPARCELAS: 100x de R$ 300,00\nVALOR TOTAL: R$ 30.500,00\n':''}DATA DE VENCIMENTO: ${vencFmt}\n`;
 
   const msg = 
 `CADASTRO DO COMPRADOR
@@ -3027,7 +3094,7 @@ CONTATO: ${contatosString}
 LOTE: ${listaLotes || '—'}
 QUADRA: ${listaQuadras || '—'}
 EMPREENDIMENTO: ${empNome ? empNome.toUpperCase() : '—'}
-${empUsaPlano()?`VALOR DA RESERVA: ${lotes.length>0?valorReservaFmt(lotes.length):'—'}\n`:''}${linhaPlano}${empEhPaes()?'ENTRADA: R$ 500,00\nPARCELAS: 100x de R$ 300,00\nVALOR TOTAL: R$ 30.500,00\n':''}DATA DE VENCIMENTO: ${vencFmt}
+${blocoPagamento}
 VENDEDOR: RAFAEL TAVARES`;
 
   return msg;
