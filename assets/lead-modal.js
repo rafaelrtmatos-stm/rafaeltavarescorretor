@@ -526,7 +526,10 @@
     if (path.indexOf('sao-braz') !== -1 || path.indexOf('sao-bras') !== -1) {
       return { nome: 'São Braz', slug: 'sao-braz' };
     }
-    if (path.indexOf('monte-alegre') !== -1) {
+    if (path.indexOf('chacara-cumaru') !== -1) {
+      return { nome: 'Chácara Cumaru', slug: 'chacara-cumaru' };
+    }
+    if (path.indexOf('monte-alegre') !== -1 || path.indexOf('jussara-mia') !== -1) {
       return { nome: 'Jussaramia', slug: 'monte-alegre' };
     }
     if (path.indexOf('pajucara') !== -1 || path.indexOf('pajuca') !== -1) {
@@ -1122,6 +1125,7 @@
       { nome: 'Mararu Ville Segunda Etapa', slug: 'mararu2' },
       { nome: 'São Braz', slug: 'sao-braz' },
       { nome: 'Jussaramia', slug: 'monte-alegre' },
+      { nome: 'Chácara Cumaru', slug: 'chacara-cumaru' },
       { nome: 'Pajucará', slug: 'pajucara' },
       { nome: 'Santa Maria', slug: 'santa-maria' },
       { nome: 'Campo Novo', slug: 'campo-novo' },
