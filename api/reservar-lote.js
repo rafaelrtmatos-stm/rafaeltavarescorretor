@@ -1,0 +1,188 @@
+/**
+ * Ponte da reserva do site (23/12/2026) — decisão do Rafael:
+ * POST /api/reservar-lote { empreendimento_id, empreendimento_nome, nome,
+ *                           telefone, lotes: [{ quadra, lote }] }
+ *
+ * Quando o cliente envia o formulário de reserva (/reserva/), os lotes
+ * escolhidos que hoje estão DISPONÍVEIS ficam AMARELOS (status "reservado")
+ * automaticamente no cadastro-mãe (Supabase, tabela empreendimentos,
+ * data.lotesInfo, chave "QUADRA-LOTE").
+ *
+ * Regras (não mudar sem o Rafael):
+ * - VERMELHO nunca é automático: lote já "reservado", "vendido",
+ *   "indisponivel" ou qualquer outro status NÃO é sobrescrito — vira
+ *   conflito registrado em site_leads (painel) e o envio do cliente
+ *   segue normal (lead + WhatsApp).
+ * - SEM prazo de expiração: o amarelo fica até o escritório mudar no Rumo.
+ * - Só o status dos lotes do envio muda dentro de lotesInfo; todo o resto
+ *   do JSON (mapaPontos, precosRegras, demais campos) é preservado.
+ *
+ * A tabela empreendimentos só tem SELECT público (RLS), então a escrita
+ * é só aqui no servidor, com SUPABASE_SERVICE_ROLE_KEY (mesmo padrão de
+ * api/admin-rpc.js e api/save-site-data.js). Se a gravação falhar, o
+ * cliente NÃO é travado: a falha é registrada em site_leads e a página
+ * abre o WhatsApp igual.
+ */
+const SB = 'https://uftxcwcryqpkfdfxzlno.supabase.co';
+const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmdHhjd2NyeXFwa2ZkZnh6bG5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NzU2NjcsImV4cCI6MjA5NDI1MTY2N30.Jrxm0Clp5P2KamDKsDSmwB5GLsuP2rbySeWuHEIuqyI';
+
+const txt = (v, max) => (v == null ? '' : String(v).slice(0, max || 300));
+
+// Anti-abuso: limite por IP em memória (por instância), igual ao leads.
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_CALLS = 10;
+const hits = new Map();
+const tooMany = (ip) => {
+  const now = Date.now();
+  const a = hits.get(ip);
+  if (!a || a.resetAt <= now) { hits.set(ip, { count: 1, resetAt: now + WINDOW_MS }); return false; }
+  a.count += 1;
+  return a.count > MAX_CALLS;
+};
+
+// Mesma normalização de chave do Rumo (motor.ts > chaveLote):
+// número perde o zero à esquerda ("01" -> "1"); texto fica como está.
+function chaveLote(quadra, lote) {
+  const q = parseInt(String(quadra), 10);
+  const l = parseInt(String(lote), 10);
+  return (Number.isNaN(q) ? String(quadra).trim() : String(q)) + '-' +
+         (Number.isNaN(l) ? String(lote).trim() : String(l));
+}
+
+const parteOk = (v) => /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,11}$/.test(v);
+
+async function registrarAviso(lead, texto) {
+  try {
+    await fetch(SB + '/rest/v1/site_leads', {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        nome: lead.nome || 'Cliente Reserva',
+        telefone: lead.telefone || null,
+        empreendimento: lead.empreendimento_nome || null,
+        origem_url: 'https://www.rafaeltavarescorretor.com.br/reserva/',
+        objetivo: txt('Reserva de Lote — ' + texto, 300),
+        respostas_extras: { ponte_reserva: txt(texto, 300) },
+        status: 'Novo'
+      })
+    });
+  } catch (e) { /* aviso nunca quebra o envio */ }
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') return res.status(405).json({ ok: false, erro: 'metodo' });
+
+  let b = req.body;
+  if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+  if (!b || typeof b !== 'object') b = {};
+
+  // Campo armadilha (igual ao leads): formulário real não tem este campo.
+  if (b.site_extra_check) return res.status(204).end();
+
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+  if (tooMany(ip)) return res.status(429).json({ ok: false, erro: 'muitas_tentativas' });
+
+  const empId = txt(b.empreendimento_id, 60).trim();
+  const lead = {
+    nome: txt(b.nome, 160),
+    telefone: txt(b.telefone, 40),
+    empreendimento_nome: txt(b.empreendimento_nome, 160)
+  };
+  const lotesIn = Array.isArray(b.lotes) ? b.lotes.slice(0, 10) : [];
+
+  if (!/^[A-Za-z0-9-]{1,60}$/.test(empId) || lotesIn.length === 0) {
+    return res.status(400).json({ ok: false, erro: 'dados_invalidos' });
+  }
+  const pedidos = [];
+  for (const l of lotesIn) {
+    const q = txt(l && l.quadra, 12).trim();
+    const n = txt(l && l.lote, 12).trim();
+    if (!parteOk(q) || !parteOk(n)) return res.status(400).json({ ok: false, erro: 'lote_invalido' });
+    pedidos.push({ quadra: q, lote: n, chave: chaveLote(q, n), chaveCrua: q + '-' + n });
+  }
+
+  const headers = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+
+  try {
+    // 1) Lê o registro atual (mesma fonte ao vivo da página de reserva).
+    const rGet = await fetch(SB + '/rest/v1/empreendimentos?id=eq.' + encodeURIComponent(empId) + '&select=id,data', { headers });
+    if (!rGet.ok) throw new Error('leitura_' + rGet.status);
+    const rows = await rGet.json();
+    if (!rows || !rows.length || !rows[0].data) {
+      await registrarAviso(lead, 'PONTE RESERVA: empreendimento não encontrado (' + empId + ')');
+      return res.status(404).json({ ok: false, erro: 'empreendimento_nao_encontrado' });
+    }
+    const data = rows[0].data;
+    const lotesInfo = (data.lotesInfo && typeof data.lotesInfo === 'object') ? data.lotesInfo : {};
+    const pontos = Array.isArray(data.mapaPontos) ? data.mapaPontos : [];
+
+    // 2) Decide lote a lote: só amarela o que hoje está disponível.
+    const marcados = [];
+    const conflitos = [];
+    for (const p of pedidos) {
+      // Acha a chave real no cadastro (normalizada ou crua).
+      let chave = null;
+      if (Object.prototype.hasOwnProperty.call(lotesInfo, p.chave)) chave = p.chave;
+      else if (p.chaveCrua !== p.chave && Object.prototype.hasOwnProperty.call(lotesInfo, p.chaveCrua)) chave = p.chaveCrua;
+
+      let statusAtual = null;
+      if (chave) {
+        statusAtual = (lotesInfo[chave] && lotesInfo[chave].status) || null;
+      }
+      if (statusAtual == null) {
+        // Sem status no lotesInfo: vale o status da bolinha no mapa.
+        const ponto = pontos.find((pt) => {
+          const k = (pt && pt.key) || ((pt && pt.quadra) + '-' + (pt && pt.lote));
+          return k === p.chave || k === p.chaveCrua;
+        });
+        if (ponto) {
+          statusAtual = ponto.status || 'disponivel';
+          if (!chave) chave = p.chave;
+        }
+      }
+      if (statusAtual == null) {
+        conflitos.push({ lote: p.chave, motivo: 'lote_nao_encontrado' });
+        continue;
+      }
+      if (statusAtual !== 'disponivel') {
+        conflitos.push({ lote: p.chave, motivo: 'ja_' + String(statusAtual).replace(/[^a-z-]/gi, '') });
+        continue;
+      }
+      // Marca preservando os demais campos do lote (frente, fundo, área...).
+      const anterior = (chave && lotesInfo[chave]) ? lotesInfo[chave] : {};
+      lotesInfo[chave] = Object.assign({}, anterior, { status: 'reservado' });
+      marcados.push(chave);
+    }
+
+    // 3) Grava só se algo mudou — preservando todo o resto do JSON.
+    if (marcados.length > 0) {
+      data.lotesInfo = lotesInfo;
+      const rPatch = await fetch(SB + '/rest/v1/empreendimentos?id=eq.' + encodeURIComponent(empId), {
+        method: 'PATCH',
+        headers: Object.assign({}, headers, { Prefer: 'return=representation' }),
+        body: JSON.stringify({ data })
+      });
+      if (!rPatch.ok) throw new Error('gravacao_' + rPatch.status);
+      const gravados = await rPatch.json();
+      if (!gravados || !gravados.length) throw new Error('gravacao_sem_retorno');
+
+      // Confere a gravação relendo o status dos lotes marcados.
+      const conf = (gravados[0].data && gravados[0].data.lotesInfo) || {};
+      const naoConfirmados = marcados.filter((k) => !conf[k] || conf[k].status !== 'reservado');
+      if (naoConfirmados.length) throw new Error('gravacao_nao_confirmada');
+    }
+
+    // 4) Conflitos ficam registrados pro escritório (o cliente segue o fluxo).
+    if (conflitos.length > 0) {
+      const lista = conflitos.map((c) => 'Q' + c.lote.replace('-', ' L') + ' (' + c.motivo + ')').join('; ');
+      await registrarAviso(lead, 'CONFLITO na reserva pelo site: ' + lista);
+    }
+
+    return res.status(200).json({ ok: true, marcados, conflitos });
+  } catch (e) {
+    // Falha de gravação NÃO trava o cliente: registra e responde o erro.
+    await registrarAviso(lead, 'FALHA na ponte da reserva (' + String(e && e.message || 'erro') + ') — lotes pedidos: ' + pedidos.map((p) => p.chave).join(', '));
+    return res.status(502).json({ ok: false, erro: 'gravacao_falhou', detalhe: String(e && e.message || '') });
+  }
+};

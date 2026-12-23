@@ -3033,6 +3033,36 @@ VENDEDOR: RAFAEL TAVARES`;
   return msg;
 }
 
+// ── PONTE DA RESERVA (23/12/2026) ─────────────────────────────
+// Ao enviar, os lotes escolhidos que estão disponíveis ficam amarelos
+// (reservado) no mapa automaticamente, via /api/reservar-lote.
+// É fogo-e-esquece: se falhar, o WhatsApp abre igual e a falha é
+// registrada no servidor pro escritório. Nunca trava o cliente.
+function marcarReservaNoMapa(){
+  try{
+    const empSel=document.getElementById('emp-lote');
+    const empId=empSel?empSel.value:'';
+    if(!empId) return;
+    const empNome=(empSel.selectedIndex>0)?empSel.options[empSel.selectedIndex].text:'';
+    const lotes=obterLotesDaReserva().filter(function(l){
+      return l.quadra && l.lote && l.quadra!=='—' && l.lote!=='—';
+    });
+    if(!lotes.length) return;
+    fetch('/api/reservar-lote',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        empreendimento_id:empId,
+        empreendimento_nome:empNome,
+        nome:document.getElementById('nome')?document.getElementById('nome').value.trim():'',
+        telefone:document.getElementById('contato1')?document.getElementById('contato1').value.trim():'',
+        lotes:lotes
+      }),
+      keepalive:true
+    }).catch(function(){});
+  }catch(e){}
+}
+
 function enviar(){
   if(!validarFormulario())return;
   const msg=montarMensagemCadastro();
@@ -3068,6 +3098,7 @@ function enviar(){
     }
   } catch(e) {}
 
+  marcarReservaNoMapa();
   confirmarDocumentoPaes(function(){window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank', 'noopener');});
 }
 
@@ -3186,6 +3217,7 @@ function fecharPopupConclusao(){
 
 function popupEnviarWhatsapp(){
   const msg=montarMensagemCadastro();
+  marcarReservaNoMapa();
   confirmarDocumentoPaes(function(){window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank', 'noopener');});
 }
 
