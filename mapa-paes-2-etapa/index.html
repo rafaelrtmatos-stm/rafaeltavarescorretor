@@ -17,6 +17,8 @@
 <meta name="twitter:description" content="Veja em tempo real os lotes disponíveis, reservados e vendidos do Paes de Carvalho 2ª Etapa, em Alenquer/PA, com os preços por faixa.">
 <meta name="twitter:image" content="https://www.rafaeltavarescorretor.com.br/imagens/og/og-paes-2-etapa-mapa-folha.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://uftxcwcryqpkfdfxzlno.supabase.co">
+<link rel="preconnect" href="https://unpkg.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -57,6 +59,16 @@
   .mapa-fs-fechar{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:1001;width:46px;height:46px;border-radius:50%;background:#000;border:1.5px solid rgba(255,255,255,.65);color:#fff;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,0.6)}
   .mapa-fs-dica{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1001;background:rgba(0,0,0,0.8);color:rgba(255,255,255,.85);font-size:12px;padding:8px 14px;border-radius:100px;white-space:nowrap;pointer-events:none;transition:opacity .6s}
   .mapa-fs .leaflet-control-attribution{display:none}
+  /* CARREGANDO — o mapa só aceita toque quando os dados chegaram e as
+     bolinhas foram desenhadas; até lá o aviso cobre o mapa e segura o
+     toque, pra ninguém tocar num mapa ainda vazio (correção 23/12/2026). */
+  .mapa-loading{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.9);color:var(--texto2);font-size:14.5px;font-weight:700;text-align:center;padding:20px;cursor:wait}
+  .mapa-loading.oculto{display:none}
+  .mapa-loading .spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--borda);border-top-color:var(--verde-folha);animation:girar .8s linear infinite}
+  @keyframes girar{to{transform:rotate(360deg)}}
+  .mapa-fs-loading{position:absolute;inset:0;z-index:1003;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(10,15,10,.72);color:#fff;font-size:15px;font-weight:700;text-align:center;padding:20px}
+  .mapa-fs-loading.oculto{display:none}
+  .mapa-fs-loading .spin{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;animation:girar .8s linear infinite}
   body.fs-aberto{overflow:hidden}
 
   /* PREÇOS */
@@ -155,6 +167,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       <span class="mapa-abrir-in" id="mapa-mini"><img id="mapa-mini-img" alt="Mapa de lotes do Empreendimento Paes de Carvalho 2ª Etapa" loading="lazy"></span>
       <span class="mapa-abrir-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Toque para abrir em tela cheia</span>
     </button>
+    <div class="mapa-loading" id="mapa-loading" role="status"><div class="spin"></div><div id="mapa-loading-txt">Carregando o mapa…</div></div>
   </div>
   <div class="mapa-legenda">
     <div class="mapa-leg-item"><div class="mapa-leg-dot"></div>Disponível</div>
@@ -193,6 +206,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   <div id="mapa-fs-leaflet"></div>
   <button type="button" class="mapa-fs-fechar" id="btn-mapa-fechar" aria-label="Fechar mapa">&times;</button>
   <div class="mapa-fs-dica" id="mapa-fs-dica">Use dois dedos para dar zoom</div>
+  <div class="mapa-fs-loading" id="mapa-fs-loading" role="status"><div class="spin"></div><div>Carregando o mapa…</div></div>
   <div class="fs-carrinho" id="fs-carrinho">
     <div class="info"><span id="fs-carrinho-txt"></span><small>Toque num lote escolhido para tirar</small></div>
     <button type="button" id="btn-fs-confirmar">Confirmar</button>
@@ -255,6 +269,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   // ponte /api/reservar-lote nunca sobrescreve reservado/vendido.
   var sel={}, pontosMap={};
   var hitBox=null, hitBtns={}, hitUltimoToque=0;
+  var pronto=false; // vira true na primeira renderização com dados
   try{ (JSON.parse(sessionStorage.getItem('paes2Sel')||'[]')).forEach(function(k){ sel[k]=1; }); }catch(e){}
   function salvarSel(){ try{ sessionStorage.setItem('paes2Sel', JSON.stringify(Object.keys(sel))); }catch(e){} }
   function pontoPorChave(k){ return pontosMap[k]||null; }
@@ -624,8 +639,14 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     aplicarImg(d.img);
   }
   var CAMPOS='pontos:data->mapaPontos,info:data->lotesInfo,precos:data->precosRegras,cal:data->mapaMarkerSizePercent,ref:data->mapaMarkerReferenceWidth,img:data->mapaImagemUrl,wn:data->mapaImagemNaturalWidth,hn:data->mapaImagemNaturalHeight,enq:data->mapaEnquadramento,nome:data->nome';
-  function carregarTudo(){
-    carregar(CAMPOS).then(function(d){
+  function setCarregando(on, erro){
+    var a=document.getElementById('mapa-loading'), b=document.getElementById('mapa-fs-loading');
+    if(a){ a.classList.toggle('oculto',!on); a.style.cursor=erro?'pointer':'wait';
+      var t=document.getElementById('mapa-loading-txt');
+      if(t) t.textContent=erro?'Não foi possível carregar o mapa. Toque para tentar de novo.':'Carregando o mapa…'; }
+    if(b) b.classList.toggle('oculto',!on);
+  }
+  function aplicarRegistro(d){
       if(!d)return;
       if(d.enq && isFinite(parseFloat(d.enq.xMin)) && isFinite(parseFloat(d.enq.xMax)) && isFinite(parseFloat(d.enq.yMin)) && isFinite(parseFloat(d.enq.yMax))){
         var e={xMin:num(d.enq.xMin),xMax:num(d.enq.xMax),yMin:num(d.enq.yMin),yMax:num(d.enq.yMax)};
@@ -655,12 +676,39 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       desenhar();
       desenharCartoes();
       renderCarrinho();
-    }).catch(function(e){console.warn('Folha do mapa Paes 2ª Etapa:',e);});
+      if(!pronto){ pronto=true; setCarregando(false); }
   }
+  // ── Abertura rápida (correção 23/12/2026) ──────────────────────
+  // Antes, a página só tinha bolinhas DEPOIS da busca ao vivo
+  // (183 KB de dados + a imagem de 1,3 MB na rede do celular): quem
+  // tocava nos primeiros segundos tocava num mapa vazio, sem nenhum
+  // aviso — parecia que "não funcionava". Agora: (1) o aviso
+  // "Carregando o mapa…" cobre o mapa e segura o toque até a
+  // primeira renderização; (2) a última cópia do cadastro fica
+  // guardada no aparelho (localStorage) e o mapa já abre PRONTO com
+  // ela, enquanto a busca ao vivo atualiza por cima.
+  var CACHE_KEY='paes2MapaCacheV1';
+  function salvarCache(d){ try{ localStorage.setItem(CACHE_KEY,JSON.stringify(d)); }catch(e){} }
+  function lerCache(){ try{ var c=localStorage.getItem(CACHE_KEY); return c?JSON.parse(c):null; }catch(e){ return null; } }
+  function carregarTudo(){
+    carregar(CAMPOS).then(function(d){
+      if(!d){ if(!pronto) setCarregando(true,true); return; }
+      salvarCache(d);
+      aplicarRegistro(d);
+    }).catch(function(e){ console.warn('Folha do mapa Paes 2ª Etapa:',e); if(!pronto) setCarregando(true,true); });
+  }
+  var cacheIni=lerCache();
+  if(cacheIni && cacheIni.pontos && cacheIni.pontos.length){ try{ aplicarRegistro(cacheIni); }catch(e){} }
   carregarTudo();
   setInterval(carregarTudo,15000); window.addEventListener('focus',carregarTudo);
-  function abrir(){
-    if(typeof L==='undefined') return;
+  function abrir(tent){
+    if(typeof L==='undefined'){
+      // Leaflet ainda vindo do CDN: espera um pouco e tenta de novo,
+      // em vez de ignorar o toque em silêncio (correção 23/12/2026).
+      if(!tent) tent=0;
+      if(tent<25) setTimeout(function(){ abrir(tent+1); },200);
+      return;
+    }
     fs.classList.add('aberto'); document.body.classList.add('fs-aberto');
     var dica=document.getElementById('mapa-fs-dica'); dica.style.opacity='1';
     if(!('ontouchstart' in window)) dica.textContent='Role o mouse para dar zoom e arraste para mover';
@@ -683,6 +731,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     desenhar();
   }
   function fechar(){fs.classList.remove('aberto'); document.body.classList.remove('fs-aberto');}
+  document.getElementById('mapa-loading').addEventListener('click',function(){ if(!pronto){ setCarregando(true); carregarTudo(); } });
   document.getElementById('btn-mapa-abrir').addEventListener('click',abrir);
   document.getElementById('btn-mapa-fechar').addEventListener('click',fechar);
   // Toque numa bolinha da vista embutida escolhe/tira o lote SEM abrir
