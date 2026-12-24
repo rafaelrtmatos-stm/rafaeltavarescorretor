@@ -440,7 +440,7 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
   var fs=document.getElementById('mapa-fs'), mini=document.getElementById('mapa-mini');
   var mapa=null, limites=null, camada=null, pontos=[], info={};
   function cor(s){ if(s==='disponivel')return'#3b82f6'; if(s==='reservado'||s==='pre-reserva')return'#eab308'; return'#ef4444'; }
-  function status(p){ var i=info[p.quadra+'-'+p.lote]||{}; return i.status||p.status||'disponivel'; }
+  function status(p){ return p.status||'disponivel'; }
   function raio(){ // raio TOTAL da bolinha em unidades do mapa (constante: independe do zoom)
     if(DIAM_FRAC==null) calcularDiamFrac();
     return DIAM_FRAC*W/Math.pow(2, ZN+1);
@@ -484,7 +484,7 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
     pontos=(d.pontos||[]).map(function(p){return {quadra:p.quadra,lote:p.lote,status:p.status,x:convX(num(p.xPercent)),y:convY(num(p.yPercent))};});
     info=d.info||{}; desenhar();
   }).catch(function(e){console.warn('Mapa Paes:',e);});
-  function atualizar(){ carregar('info:data->lotesInfo').then(function(d){ if(d&&d.info){ info=d.info; desenhar(); } }).catch(function(){}); }
+  function atualizar(){ carregar('pontos:data->mapaPontos').then(function(d){ if(d&&d.pontos){ pontos=(d.pontos||[]).map(function(p){return {quadra:p.quadra,lote:p.lote,status:p.status,x:convX(num(p.xPercent)),y:convY(num(p.yPercent))};}); desenhar(); } }).catch(function(){}); }
   setInterval(atualizar,15000); window.addEventListener('focus',atualizar);
   function abrir(){
     if(typeof L==='undefined') return;

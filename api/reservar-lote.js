@@ -5,8 +5,10 @@
  *
  * Quando o cliente envia o formulário de reserva (/reserva/), os lotes
  * escolhidos que hoje estão DISPONÍVEIS ficam AMARELOS (status "reservado")
- * automaticamente no cadastro-mãe (Supabase, tabela empreendimentos,
- * data.lotesInfo, chave "QUADRA-LOTE").
+ * automaticamente no cadastro-mãe (Supabase, tabela empreendimentos).
+ * A situação é gravada nos DOIS lugares: na bolinha (data.mapaPontos —
+ * a fonte que as telas leem, decisão do Rafael de 23/12/2026) e no
+ * data.lotesInfo (chave "QUADRA-LOTE"), pra nunca divergirem.
  *
  * Regras (não mudar sem o Rafael):
  * - VERMELHO nunca é automático: lote já "reservado", "vendido",
@@ -14,8 +16,10 @@
  *   conflito registrado em site_leads (painel) e o envio do cliente
  *   segue normal (lead + WhatsApp).
  * - SEM prazo de expiração: o amarelo fica até o escritório mudar no Rumo.
- * - Só o status dos lotes do envio muda dentro de lotesInfo; todo o resto
- *   do JSON (mapaPontos, precosRegras, demais campos) é preservado.
+ * - Só o status dos lotes do envio muda — na bolinha e no lotesInfo;
+ *   todo o resto do JSON (precosRegras, demais campos, demais lotes)
+ *   é preservado. A DISPONIBILIDADE também é lida da bolinha primeiro:
+ *   sem bolinha pro lote, vale o status do lotesInfo.
  * - FAIXA DE PREÇO (página-loja do mapa, 23/12/2026): se o empreendimento
  *   usa precosRegras com "script" (ex.: Paes 2ª Etapa), lote DISPONÍVEL
  *   que não está em nenhuma faixa NÃO é marcado — vira conflito
@@ -143,28 +147,29 @@ module.exports = async (req, res) => {
     const usaFaixas = faixaSet.size > 0;
 
     // 2) Decide lote a lote: só amarela o que hoje está disponível.
+    // A disponibilidade é lida da BOLINHA (mapaPontos) primeiro — é ela
+    // que as telas mostram; sem bolinha pro lote, vale o lotesInfo.
     const marcados = [];
+    const marcadosPontos = []; // chaves das bolinhas marcadas (conferência)
     const conflitos = [];
+    const chaveDoPonto = (pt) => (pt && pt.key) || ((pt && pt.quadra) + '-' + (pt && pt.lote));
     for (const p of pedidos) {
       // Acha a chave real no cadastro (normalizada ou crua).
       let chave = null;
       if (Object.prototype.hasOwnProperty.call(lotesInfo, p.chave)) chave = p.chave;
       else if (p.chaveCrua !== p.chave && Object.prototype.hasOwnProperty.call(lotesInfo, p.chaveCrua)) chave = p.chaveCrua;
 
+      const ponto = pontos.find((pt) => {
+        const k = chaveDoPonto(pt);
+        return k === p.chave || k === p.chaveCrua;
+      });
+
       let statusAtual = null;
-      if (chave) {
+      if (ponto) {
+        statusAtual = ponto.status || 'disponivel';
+        if (!chave) chave = p.chave;
+      } else if (chave) {
         statusAtual = (lotesInfo[chave] && lotesInfo[chave].status) || null;
-      }
-      if (statusAtual == null) {
-        // Sem status no lotesInfo: vale o status da bolinha no mapa.
-        const ponto = pontos.find((pt) => {
-          const k = (pt && pt.key) || ((pt && pt.quadra) + '-' + (pt && pt.lote));
-          return k === p.chave || k === p.chaveCrua;
-        });
-        if (ponto) {
-          statusAtual = ponto.status || 'disponivel';
-          if (!chave) chave = p.chave;
-        }
       }
       if (statusAtual == null) {
         conflitos.push({ lote: p.chave, motivo: 'lote_nao_encontrado' });
@@ -180,7 +185,9 @@ module.exports = async (req, res) => {
         conflitos.push({ lote: p.chave, motivo: 'sem_preco_definido' });
         continue;
       }
-      // Marca preservando os demais campos do lote (frente, fundo, área...).
+      // Marca nos DOIS lugares: na bolinha (fonte) e no lotesInfo
+      // (espelho), preservando os demais campos de cada um.
+      if (ponto) { ponto.status = 'reservado'; marcadosPontos.push(chaveDoPonto(ponto)); }
       const anterior = (chave && lotesInfo[chave]) ? lotesInfo[chave] : {};
       lotesInfo[chave] = Object.assign({}, anterior, { status: 'reservado' });
       marcados.push(chave);
@@ -198,10 +205,16 @@ module.exports = async (req, res) => {
       const gravados = await rPatch.json();
       if (!gravados || !gravados.length) throw new Error('gravacao_sem_retorno');
 
-      // Confere a gravação relendo o status dos lotes marcados.
+      // Confere a gravação relendo o status dos lotes marcados —
+      // no lotesInfo E nas bolinhas.
       const conf = (gravados[0].data && gravados[0].data.lotesInfo) || {};
+      const confPontos = (gravados[0].data && Array.isArray(gravados[0].data.mapaPontos)) ? gravados[0].data.mapaPontos : [];
       const naoConfirmados = marcados.filter((k) => !conf[k] || conf[k].status !== 'reservado');
-      if (naoConfirmados.length) throw new Error('gravacao_nao_confirmada');
+      const pontosNaoConfirmados = marcadosPontos.filter((k) => {
+        const pt = confPontos.find((x) => chaveDoPonto(x) === k);
+        return !pt || pt.status !== 'reservado';
+      });
+      if (naoConfirmados.length || pontosNaoConfirmados.length) throw new Error('gravacao_nao_confirmada');
     }
 
     // 4) Conflitos ficam registrados pro escritório (o cliente segue o fluxo).

@@ -675,8 +675,8 @@ function renderMapaVisual(lotesInfo,pontos,imgUrl){
     return;
   }
   var disp=0,res=0,vend=0;
-  Object.values(lotesInfo).forEach(function(l){
-    var s=l.status||'disponivel';
+  pontos.forEach(function(p){
+    var s=p.status||'disponivel';
     if(s==='disponivel')disp++;
     else if(s==='reservado'||s==='pre-reserva')res++;
     else vend++;
@@ -695,9 +695,7 @@ function renderMapaVisual(lotesInfo,pontos,imgUrl){
   h+='<img src="'+safeUrl(imgUrl)+'" style="width:100%;display:block" alt="Mapa '+EMP_NOME+'">';
   h+='<div style="position:absolute;inset:0">';
   pontos.forEach(function(p){
-    var key=p.quadra+'-'+p.lote;
-    var info=lotesInfo[key]||{};
-    var cor=corLote(info.status||p.status||'disponivel');
+    var cor=corLote(p.status||'disponivel');
     h+='<div style="position:absolute;left:'+safeNum(p.xPercent)+'%;top:'+safeNum(p.yPercent)+'%;transform:translate(-50%,-50%);width:'+sz+'px;height:'+sz+'px;pointer-events:none">';
     h+='<div style="width:100%;height:100%;border-radius:50%;background:'+safeColor(cor)+';border:'+(sz*0.1).toFixed(1)+'px solid #ffffff;box-shadow:0 1px 4px rgba(0,0,0,0.4)"></div>';
     h+='</div>';

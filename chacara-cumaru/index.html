@@ -657,9 +657,7 @@ function aplicarDadosMararu(data){
 
   if(pontos.length>0){
     pontos.forEach(function(p){
-      var key=p.key||(p.quadra+'-'+p.lote);
-      var inf=lotesInfo[key]||{};
-      var st=inf.status||p.status||'disponivel';
+      var st=p.status||'disponivel';
       if(st==='disponivel') disp++;
       else if(st==='reservado'||st==='pre-reserva') res++;
     });
@@ -696,9 +694,7 @@ function aplicarDadosMararu(data){
   h+='<img src="'+safeUrl(imgUrl)+'" style="width:100%;display:block" alt="Mapa Chácara Cumaru">';
   h+='<div style="position:absolute;inset:0">';
   pontos.forEach(function(p){
-    var key=p.quadra+'-'+p.lote;
-    var info=lotesInfo[key]||{};
-    var cor=corLote(info.status||p.status||'disponivel');
+    var cor=corLote(p.status||'disponivel');
     h+='<div style="position:absolute;left:'+safeNum(p.xPercent)+'%;top:'+safeNum(p.yPercent)+'%;transform:translate(-50%,-50%);width:'+sz+'px;height:'+sz+'px;pointer-events:none">';
     h+='<div style="width:100%;height:100%;border-radius:50%;background:'+safeColor(cor)+';border:'+(sz*0.1).toFixed(1)+'px solid #ffffff;box-shadow:0 1px 4px rgba(0,0,0,0.4)"></div>';
     h+='</div>';

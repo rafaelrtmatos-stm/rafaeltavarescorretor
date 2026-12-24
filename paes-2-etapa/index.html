@@ -541,7 +541,7 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
   function num(v){ var n=parseFloat(v); return isFinite(n)?n:0; }
   function convX(v){ return v; }
   function convY(v){ return v; }
-  function status(p){ var i=info[p.quadra+'-'+p.lote]||{}; return i.status||p.status||'disponivel'; }
+  function status(p){ return p.status||'disponivel'; }
   function cor(s){ if(s==='disponivel')return'#3b82f6'; if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva')return'#eab308'; return'#ef4444'; }
   function aplicarImg(urlBruta){
     var url=safeUrl(urlBruta||'');
@@ -639,8 +639,8 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
     aplicarBase(d);
     desenhar();
   }).catch(function(e){console.warn('Mapa Paes 2ª Etapa:',e);});
-  function atualizar(){ carregar('info:data->lotesInfo,img:data->mapaImagemUrl,wn:data->mapaImagemNaturalWidth,hn:data->mapaImagemNaturalHeight').then(function(d){ if(!d) return;
-      if(d.info) info=d.info;
+  function atualizar(){ carregar('pontos:data->mapaPontos,img:data->mapaImagemUrl,wn:data->mapaImagemNaturalWidth,hn:data->mapaImagemNaturalHeight').then(function(d){ if(!d) return;
+      if(d.pontos) pontos=(d.pontos||[]).map(function(p){return {quadra:p.quadra,lote:p.lote,status:p.status,faixa:p.faixa,x:convX(num(p.xPercent)),y:convY(num(p.yPercent))};});
       aplicarBase(d);
       desenhar();
     }).catch(function(){}); }

@@ -280,8 +280,7 @@ function aplicarDadosSaoBraz(data){
   var total=pontos.length||(data.totalLotes!=null?data.totalLotes:103);
   var disp=0,res=0;
   pontos.forEach(function(p){
-    var inf=lotesInfo[p.key||(p.quadra+'-'+p.lote)]||{};
-    var st=inf.status||p.status||'disponivel';
+    var st=p.status||'disponivel';
     if(st==='disponivel')disp++;else if(st==='reservado'||st==='pre-reserva')res++;
   });
   var vend=Math.max(0,total-disp-res);
@@ -295,7 +294,7 @@ function aplicarDadosSaoBraz(data){
   if(!imgUrl||!pontos.length){wrap.innerHTML='<div style="padding:40px;color:#666;text-align:center;font-size:13px">Mapa em preparação</div>';return;}
   var imgW=wrap.offsetWidth||320;
   var sz=Math.max(6,Math.min(12,Math.round(imgW*0.006)));
-  function stDe(q,l,p){var info=lotesInfo[q+'-'+l]||{};return info.status||(p&&p.status)||'disponivel';}
+  function stDe(q,l,p){return (p&&p.status)||'disponivel';}
   var h='<div style="position:relative;width:100%"><img src="'+safeUrl(imgUrl)+'" style="width:100%;display:block" alt="Mapa de lotes São Braz por faixa de preço"><div style="position:absolute;inset:0">';
   pontos.forEach(function(p){
     var cor=corLote(stDe(p.quadra,p.lote,p));

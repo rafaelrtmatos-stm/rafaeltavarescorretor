@@ -680,7 +680,7 @@ function renderMapaClicavel(lotesInfo,pontos,imgUrl){
     pontos.forEach(function(p){
       var key=p.quadra+'-'+p.lote;
       var info=lotesInfo[key]||{};
-      var status=info.status||'disponivel';
+      var status=p.status||'disponivel';
       var cor=corLote(status);
       var isDisp=status==='disponivel';
       var sz=Math.max(12,Math.round((wrap.offsetWidth||300)*0.042));
@@ -1067,7 +1067,7 @@ function renderMapaClicavel(lotesInfo,pontos,imgUrl){
   pontos.forEach(function(p){
     var key=p.quadra+'-'+p.lote;
     var info=lotesInfo[key]||{};
-    var status=info.status||p.status||'disponivel';
+    var status=p.status||'disponivel';
     var disp=status==='disponivel';
     var cor=corLoteR(status);
     var oc=disp?('onclick="selecionarLoteReserva(\'' + key + '\')"'):'';
@@ -1105,7 +1105,7 @@ function selecionarLoteReserva(id){
   // Destacar bolinha
   pontos.forEach(function(p){
     var key=p.quadra+'-'+p.lote;
-    var s=lotesInfo[key]?lotesInfo[key].status||'disponivel':'disponivel';
+    var s=p.status||'disponivel';
     var pi=document.getElementById('rp-pi-'+key);
     var pt=document.getElementById('rp-pt-'+key);
     if(pi)pi.style.background=key===id?'var(--gold)':corLoteR(s);
