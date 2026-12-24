@@ -81,6 +81,11 @@
 
   /* ESCOLHA DE LOTES (modelo loja) */
   .mapa-abrir-in .dot{cursor:pointer}
+  /* CAMADA DE TOQUE (DOM) da tela cheia — botões invisíveis sobre o
+     mapa; o toque neles é tratado direto no DOM (ver renderHit). */
+  .pontos-hit{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:800}
+  .ponto-hit{position:absolute;padding:0;margin:0;border:none;background:transparent;border-radius:50%;pointer-events:auto;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transform:translate(-50%,-50%)}
+  .ponto-hit.sel{box-shadow:0 0 0 3px #0B5A34,inset 0 0 0 2px rgba(255,255,255,.9);background:rgba(11,90,52,.20)}
   .mapa-dica-escolha{text-align:center;font-size:13px;color:var(--texto2);font-weight:600;margin-top:8px}
   .mapa-dica-escolha b{color:var(--verde-folha)}
   .carrinho{display:none;margin-top:22px;background:var(--cartao);border:1px solid var(--borda);border-radius:12px;box-shadow:0 2px 10px rgba(11,90,52,.08);padding:18px}
@@ -249,6 +254,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   // preenchida. Quem concluir o envio primeiro fica com o lote — a
   // ponte /api/reservar-lote nunca sobrescreve reservado/vendido.
   var sel={}, pontosMap={};
+  var hitBox=null, hitBtns={}, hitUltimoToque=0;
   try{ (JSON.parse(sessionStorage.getItem('paes2Sel')||'[]')).forEach(function(k){ sel[k]=1; }); }catch(e){}
   function salvarSel(){ try{ sessionStorage.setItem('paes2Sel', JSON.stringify(Object.keys(sel))); }catch(e){} }
   function pontoPorChave(k){ return pontosMap[k]||null; }
@@ -433,14 +439,13 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
         }
         L.circle(ll,{radius:rr,color:anel,weight:0,fillColor:anel,fillOpacity:1,interactive:false}).addTo(camada);
         L.circle(ll,{radius:rr*0.8,color:centro,weight:0,fillColor:centro,fillOpacity:1,interactive:false}).addTo(camada);
-        // Só lote DISPONÍVEL aceita toque (área de toque maior que a
-        // bolinha, invisível). Reservado/vendido não seleciona.
-        if(status(p)==='disponivel'){
-          var toque=L.circle(ll,{radius:rr*1.7,color:'#ffffff',weight:0,fillColor:'#ffffff',fillOpacity:0,interactive:true}).addTo(camada);
-          toque.on('click',(function(k){ return function(){ alternarSelecao(k); }; })(chave));
-        }
+        // O toque NÃO é mais um círculo do Leaflet: quem recebe o
+        // toque é a camada DOM de botões .ponto-hit (ver renderHit).
+        // No celular, o 'click' simulado pelo Leaflet sobre o canvas
+        // não marcava a bolinha (correção 23/12/2026).
       });
       camada.addTo(mapa);
+      garantirHitBox(); renderHit();
       // Atualização de 15s MANTÉM o enquadramento na caixa das bolinhas:
       // renova limites/minZoom sem voltar pra base inteira.
       if(CAIXA){
@@ -450,6 +455,106 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
         mapa.setMinZoom(Math.floor(zf2*4)/4);
       }
     }
+  }
+  // ── CAMADA DE TOQUE (DOM) — reconstruída em 23/12/2026 ─────────
+  // Causa raiz do defeito: o alvo do toque era um L.circle invisível
+  // (fillOpacity 0) desenhado no CANVAS do Leaflet (preferCanvas), que
+  // só recebia o evento 'click' simulado pelo Leaflet a partir do
+  // toque. No desktop (mouse, clique preciso) funcionava; no celular
+  // o toque real — com o micro-arrasto natural do dedo e um alvo
+  // efetivo de ~19px, menor que a ponta do dedo e com as bolinhas a
+  // ~16px umas das outras — não virava clique na bolinha: nada
+  // marcava, e o segundo toque nem sempre desmarcava (o acerto no
+  // canvas dependia da ordem de desenho das áreas sobrepostas).
+  // A correção troca o alvo por BOTÕES DOM de verdade sobre o mapa:
+  // toque curto marca, outro toque no mesmo lote desmarca, e quem
+  // vale é o lote de centro mais próximo do toque. Os botões NÃO
+  // travam o gesto: os eventos continuam vazando pro Leaflet, então
+  // arrastar e dar pinça seguem funcionando; só o toque curto e quase
+  // parado (até 12px de desvio) vira escolha de lote.
+  function garantirHitBox(){
+    if(!mapa) return;
+    var cont=mapa.getContainer();
+    if(!hitBox){ hitBox=document.createElement('div'); hitBox.className='pontos-hit'; }
+    if(hitBox.parentNode!==cont){
+      cont.appendChild(hitBox);
+      mapa.on('move zoom resize moveend zoomend',posicionarHit);
+    }
+  }
+  function diametroBolinhaTela(){
+    if(!mapa) return 12;
+    var rImg=raio()*Math.pow(2,ZN);
+    var c=mapa.latLngToContainerPoint(mapa.unproject([W/2,H/2],ZN));
+    var e=mapa.latLngToContainerPoint(mapa.unproject([W/2+rImg,H/2],ZN));
+    return Math.max(2,Math.abs(e.x-c.x)*2);
+  }
+  function posicionarHit(){
+    if(!mapa||!hitBox) return;
+    var cont=mapa.getContainer(), cw=cont.clientWidth, ch=cont.clientHeight;
+    if(!cw||!ch) return;
+    // Alvo de toque generoso: o dobro da bolinha na tela, entre 36 e
+    // 48px, mesmo quando a bolinha visual é bem menor que isso.
+    var tam=Math.max(36,Math.min(48,diametroBolinhaTela()*2));
+    Object.keys(hitBtns).forEach(function(k){
+      var p=pontosMap[k], b=hitBtns[k]; if(!p||!b) return;
+      var pt=mapa.latLngToContainerPoint(mapa.unproject([p.x/100*W,p.y/100*H],ZN));
+      if(pt.x<-40||pt.y<-40||pt.x>cw+40||pt.y>ch+40){ b.style.display='none'; return; }
+      b.style.display='';
+      b.style.width=tam+'px'; b.style.height=tam+'px';
+      b.style.left=pt.x+'px'; b.style.top=pt.y+'px';
+    });
+  }
+  function alternarPorToque(ev){
+    if(!mapa) return;
+    var rect=mapa.getContainer().getBoundingClientRect();
+    var tx=ev.clientX-rect.left, ty=ev.clientY-rect.top;
+    var melhor=null, melhorD=Infinity;
+    pontos.forEach(function(p){
+      if(status(p)!=='disponivel') return;
+      var pt=mapa.latLngToContainerPoint(mapa.unproject([p.x/100*W,p.y/100*H],ZN));
+      var dx=pt.x-tx, dy=pt.y-ty, d=dx*dx+dy*dy;
+      if(d<melhorD){ melhorD=d; melhor=p; }
+    });
+    if(melhor&&melhorD<=34*34) alternarSelecao(melhor.qn+'-'+melhor.ln);
+  }
+  function ligarToqueHit(b){
+    var ini=null;
+    b.addEventListener('pointerdown',function(ev){ ini={x:ev.clientX,y:ev.clientY,t:Date.now()}; });
+    b.addEventListener('pointerup',function(ev){
+      if(!ini) return;
+      var dx=ev.clientX-ini.x, dy=ev.clientY-ini.y, dt=Date.now()-ini.t; ini=null;
+      if(dx*dx+dy*dy>144||dt>900) return; // mexeu ou segurou: foi gesto (arrasto/pinça), não toque
+      hitUltimoToque=Date.now();
+      ev.preventDefault();
+      alternarPorToque(ev);
+    });
+    b.addEventListener('pointercancel',function(){ ini=null; });
+    b.addEventListener('click',function(ev){
+      ev.stopPropagation();
+      if(Date.now()-hitUltimoToque<700) return; // o toque já foi tratado no pointerup
+      alternarSelecao(b.dataset.chave);
+    });
+  }
+  function renderHit(){
+    if(!mapa||!hitBox) return;
+    var vistos={};
+    pontos.forEach(function(p){
+      if(status(p)!=='disponivel') return;
+      var chave=p.qn+'-'+p.ln; vistos[chave]=1;
+      var b=hitBtns[chave];
+      if(!b){
+        b=document.createElement('button');
+        b.type='button'; b.className='ponto-hit'; b.dataset.chave=chave;
+        b.setAttribute('aria-label','Escolher lote '+p.ln+' da quadra '+p.qn);
+        ligarToqueHit(b);
+        hitBtns[chave]=b; hitBox.appendChild(b);
+      }
+      if(sel[chave]) b.classList.add('sel'); else b.classList.remove('sel');
+    });
+    Object.keys(hitBtns).forEach(function(k){
+      if(!vistos[k]){ hitBtns[k].remove(); delete hitBtns[k]; }
+    });
+    posicionarHit();
   }
   // ── Faixas de preço ──────────────────────────────────────────────
   // A faixa de cada lote NÃO vem gravada no ponto: ela é definida pelo
@@ -581,12 +686,42 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   document.getElementById('btn-mapa-abrir').addEventListener('click',abrir);
   document.getElementById('btn-mapa-fechar').addEventListener('click',fechar);
   // Toque numa bolinha da vista embutida escolhe/tira o lote SEM abrir
-  // a tela cheia (o clique na bolinha não propaga pro botão do mapa);
-  // toque fora da bolinha segue abrindo o mapa grande, como sempre.
-  if(mini) mini.addEventListener('click',function(ev){
-    var dot=ev.target&&ev.target.closest?ev.target.closest('.dot'):null;
-    if(dot&&dot.dataset&&dot.dataset.chave){ ev.stopPropagation(); alternarSelecao(dot.dataset.chave); }
-  });
+  // a tela cheia; toque longe de bolinha segue abrindo o mapa grande,
+  // como sempre. No celular a bolinha da mini tem poucos pixels, então
+  // o toque vale pelo centro de bolinha DISPONÍVEL mais próximo (até
+  // 26px) — mirar "em cima" da bolinha não é mais obrigatório mirar no
+  // pixel exato dela (correção 23/12/2026).
+  if(mini){
+    var miniIni=null, miniUltimoToque=0;
+    mini.addEventListener('pointerdown',function(ev){ miniIni={x:ev.clientX,y:ev.clientY}; });
+    mini.addEventListener('pointercancel',function(){ miniIni=null; });
+    mini.addEventListener('pointerup',function(ev){
+      if(!miniIni) return;
+      var dx=ev.clientX-miniIni.x, dy=ev.clientY-miniIni.y; miniIni=null;
+      if(dx*dx+dy*dy>100) return; // arrastou: não foi toque
+      var rect=mini.getBoundingClientRect();
+      if(!rect.width||!rect.height) return;
+      var tx=ev.clientX-rect.left, ty=ev.clientY-rect.top;
+      var melhor=null, melhorD=Infinity;
+      pontos.forEach(function(p){
+        if(status(p)!=='disponivel') return;
+        var px=CAIXA? (p.x-CAIXA.xMin)/(CAIXA.xMax-CAIXA.xMin)*rect.width : p.x/100*rect.width;
+        var py=CAIXA? (p.y-CAIXA.yMin)/(CAIXA.yMax-CAIXA.yMin)*rect.height : p.y/100*rect.height;
+        var ddx=px-tx, ddy=py-ty, d=ddx*ddx+ddy*ddy;
+        if(d<melhorD){ melhorD=d; melhor=p; }
+      });
+      if(melhor&&melhorD<=26*26){
+        miniUltimoToque=Date.now();
+        ev.preventDefault();
+        alternarSelecao(melhor.qn+'-'+melhor.ln);
+      }
+    });
+    mini.addEventListener('click',function(ev){
+      if(Date.now()-miniUltimoToque<700){ ev.stopPropagation(); return; } // toque já tratado no pointerup
+      var dot=ev.target&&ev.target.closest?ev.target.closest('.dot'):null;
+      if(dot&&dot.dataset&&dot.dataset.chave){ ev.stopPropagation(); alternarSelecao(dot.dataset.chave); }
+    });
+  }
   document.getElementById('carrinho-lista').addEventListener('click',function(ev){
     var b=ev.target&&ev.target.closest?ev.target.closest('[data-rem]'):null;
     if(b) alternarSelecao(b.getAttribute('data-rem'));
