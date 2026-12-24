@@ -248,12 +248,10 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   // cadastro-mãe, base = mapaImagemUrl do registro, bolinha = SÓ a
   // situação (azul disponível, amarelo reservado, vermelho vendido)
   // com anel branco de 10%; o preço é a cor da planta e os cartões
-  // abaixo. O enquadramento inicial era a CAIXA DAS BOLINHAS,
-  // calculada ao vivo dos mapaPontos: a página abria com zoom só na
-  // faixa que tem lotes — a área verde sem bolinhas e a pista ficam
-  // fora da vista inicial (regra do Rafael, 23/12/2026); desde o
-  // ajuste de 24/12/2026 logo abaixo, a vista inicial é a janela das
-  // quadras 7 a 12 e a caixa segue no zoom mínimo e no pan.
+  // abaixo. O enquadramento (vista embutida E tela cheia) é a CAIXA
+  // DAS BOLINHAS, calculada ao vivo dos mapaPontos: a página abre com
+  // zoom só na faixa que tem lotes — a área verde sem bolinhas e a
+  // pista ficam fora da vista inicial (regra do Rafael, 23/12/2026).
   // Correção 24/12/2026 (pedido do Rafael: "zoom muito longe, não dá
   // de ver nada"): a tela cheia usava fitBounds na caixa (modo
   // "cabe tudo") — no celular em pé a faixa (proporção ~2,85:1) era
@@ -263,13 +261,6 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   // faixa preenche a altura da tela, bolinha ~19px, número legível),
   // centrada na caixa; o zoom mínimo continua sendo o de ver a faixa
   // inteira, e o pan fica limitado a mapaEnquadramento ∪ caixa.
-  // Ajuste 24/12/2026 (pedido do Rafael): a VISTA INICIAL — a embutida
-  // ao abrir a página e a da abertura da tela cheia — passa a ser a
-  // JANELA DAS QUADRAS 7 A 12 (x 40–74% / y 16–50% da planta), a mesma
-  // aprovada na prévia da /paes-2-etapa/ (commit 812b5aa), onde
-  // concentram os disponíveis (67 dos 106, conferido no cadastro). A
-  // CAIXA segue valendo pro zoom mínimo (ver a faixa inteira) e pros
-  // limites de pan: afastar e ver o mapa todo continua como estava.
   // Diferença desta página: a atualização de 15s
   // relê o registro INTEIRO (pontos, preços e contagens da folha).
   var SB='https://uftxcwcryqpkfdfxzlno.supabase.co';
@@ -375,17 +366,6 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   function boundsDaCaixa(){
     return L.latLngBounds(mapa.unproject([CAIXA.xMin/100*W,CAIXA.yMax/100*H],ZN),mapa.unproject([CAIXA.xMax/100*W,CAIXA.yMin/100*H],ZN));
   }
-  // ── Vista inicial = JANELA DAS QUADRAS 7 A 12 (pedido do Rafael,
-  // 24/12/2026): x 40–74% / y 16–50% da planta, nas mesmas coordenadas
-  // xPercent/yPercent das bolinhas — a mesma janela aprovada na prévia
-  // da /paes-2-etapa/ (commit 812b5aa). Conferido no cadastro: a caixa
-  // real das quadras 7–12 (x 44,2–70,8 / y 18,0–47,7) cabe inteira
-  // nela. É SÓ o quadro de abertura: quem olha pode afastar até ver a
-  // faixa inteira (zoom mínimo da caixa) e arrastar pelo mapa todo.
-  var VISTA_INICIAL={xMin:40,xMax:74,yMin:16,yMax:50};
-  function boundsDaVistaInicial(){
-    return L.latLngBounds(mapa.unproject([VISTA_INICIAL.xMin/100*W,VISTA_INICIAL.yMax/100*H],ZN),mapa.unproject([VISTA_INICIAL.xMax/100*W,VISTA_INICIAL.yMin/100*H],ZN));
-  }
   function boundsDoEnq(){
     return L.latLngBounds(mapa.unproject([ENQ.xMin/100*W,ENQ.yMax/100*H],ZN),mapa.unproject([ENQ.xMax/100*W,ENQ.yMin/100*H],ZN));
   }
@@ -401,15 +381,12 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     if(ENQ){ var eb=boundsDoEnq(); if(b) b.extend(eb); else b=eb; }
     return b||limites;
   }
-  // Enquadramento inicial da TELA CHEIA na JANELA DAS QUADRAS 7 A 12
-  // (VISTA_INICIAL, pedido do Rafael 24/12/2026).
-  // Tela deitada/desktop: fitBounds na janela (preenche a largura).
-  // Tela em pé (celular): zoom de COBERTURA da janela — a faixa das
-  // quadras 7–12 preenche a altura da tela e os lotes ficam legíveis;
-  // o cliente arrasta pros lados pra percorrer as quadras e pode
-  // afastar até o zoom mínimo (= ver a faixa inteira da caixa das
-  // bolinhas) quando quiser. O zoom mínimo e os limites de pan
-  // continuam calculados da CAIXA, como antes.
+  // Enquadramento inicial da TELA CHEIA na caixa das bolinhas.
+  // Tela deitada/desktop: fitBounds na caixa (preenche a largura).
+  // Tela em pé (celular): zoom de COBERTURA da caixa — a faixa
+  // preenche a altura da tela e os lotes ficam legíveis; o cliente
+  // arrasta pros lados pra percorrer as quadras e pode afastar até
+  // o zoom mínimo (= ver a faixa inteira) quando quiser.
   function enquadrarFS(){
     if(!mapa||!CAIXA||typeof L==='undefined') return false;
     limitesVista=boundsDaCaixa();
@@ -419,42 +396,40 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     var zf=mapa.getBoundsZoom(limitesVista,false);
     var zMin=Math.floor(zf*4)/4;
     mapa.setMinZoom(zMin); mapa.setMaxZoom(ZN+0.5);
-    var vb=boundsDaVistaInicial();
     var sz=mapa.getSize();
     if(sz.y>sz.x){
       // getBoundsZoom(bounds, true) = zoom de COBERTURA (a vista cabe
-      // DENTRO da janela); o próprio Leaflet já arredonda pra cima no
+      // DENTRO da caixa); o próprio Leaflet já arredonda pra cima no
       // snap, garantindo a cobertura sem cortar bolinha.
-      var zc=mapa.getBoundsZoom(vb,true);
+      var zc=mapa.getBoundsZoom(limitesVista,true);
       if(zc<zMin) zc=zMin;
-      mapa.setView(vb.getCenter(),zc,{animate:false});
+      mapa.setView(limitesVista.getCenter(),zc,{animate:false});
     }else{
-      mapa.fitBounds(vb,{animate:false});
+      mapa.fitBounds(limitesVista,{animate:false});
     }
     pendenteEnquadrar=false;
     return true;
   }
-  // Vista embutida enquadrada na JANELA DAS QUADRAS 7 A 12
-  // (VISTA_INICIAL): o contêiner ganha a proporção da janela e a
-  // imagem é ampliada/deslocada pra mostrar só essa faixa; as
-  // bolinhas são posicionadas nas coordenadas DA JANELA (ver
-  // desenhar) e as de fora dela ficam recortadas pelo overflow
-  // hidden do contêiner — mesmo visual da prévia aprovada na
-  // /paes-2-etapa/ (commit 812b5aa). A janela é fixa (% da planta),
-  // então o enquadramento vale desde a primeira pintura.
+  // Vista embutida enquadrada na caixa: o contêiner ganha a proporção
+  // da caixa e a imagem é ampliada/deslocada pra mostrar só essa faixa;
+  // as bolinhas são posicionadas nas coordenadas DA CAIXA (ver desenhar).
   function enquadrarMini(){
     if(!mini) return;
     var im=mini.querySelector('img');
-    var F=VISTA_INICIAL;
-    var bw=F.xMax-F.xMin, bh=F.yMax-F.yMin;
+    if(!CAIXA){
+      mini.style.aspectRatio=W+'/'+H;
+      if(im){ im.style.position=''; im.style.width=''; im.style.height=''; im.style.left=''; im.style.top=''; im.style.maxWidth=''; }
+      return;
+    }
+    var bw=CAIXA.xMax-CAIXA.xMin, bh=CAIXA.yMax-CAIXA.yMin;
     mini.style.aspectRatio=(bw/100*W).toFixed(2)+'/'+(bh/100*H).toFixed(2);
     if(im){
       im.style.position='absolute';
       im.style.width=(10000/bw)+'%';
       im.style.height='auto';
       im.style.maxWidth='none';
-      im.style.left=(-F.xMin/bw*100)+'%';
-      im.style.top=(-F.yMin/bh*100)+'%';
+      im.style.left=(-CAIXA.xMin/bw*100)+'%';
+      im.style.top=(-CAIXA.yMin/bh*100)+'%';
     }
   }
   function aplicarImg(urlBruta){
@@ -501,11 +476,10 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       var ds=mw*DIAM_FRAC, dbw=ds*0.10; // mesmo % do mapa grande; anel sólido = 10% (border-box) — padrão 20/12/2026
       var f=document.createDocumentFragment();
       pontos.forEach(function(p){ var el=document.createElement('i'); el.className='dot';
-        // Posição nas coordenadas DA JANELA das quadras 7–12 (a
-        // vista embutida está enquadrada nela); bolinha de fora da
-        // janela cai fora do contêiner e fica recortada.
-        var px=(p.x-VISTA_INICIAL.xMin)/(VISTA_INICIAL.xMax-VISTA_INICIAL.xMin)*100;
-        var py=(p.y-VISTA_INICIAL.yMin)/(VISTA_INICIAL.yMax-VISTA_INICIAL.yMin)*100;
+        // Posição nas coordenadas DA CAIXA das bolinhas (a vista está
+        // enquadrada nela); sem caixa, cai pras coordenadas da imagem.
+        var px=CAIXA? (p.x-CAIXA.xMin)/(CAIXA.xMax-CAIXA.xMin)*100 : p.x;
+        var py=CAIXA? (p.y-CAIXA.yMin)/(CAIXA.yMax-CAIXA.yMin)*100 : p.y;
         el.style.left=px+'%'; el.style.top=py+'%';
         // Bolinha = só a situação (regra do Rafael, 23/12/2026): azul
         // disponível, amarelo reservado, vermelho vendido. O preço é a
@@ -807,13 +781,12 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       limites=L.latLngBounds(mapa.unproject([0,H],ZN),mapa.unproject([W,0],ZN));
       if(imgAtual) camadaImg=L.imageOverlay(imgAtual,limites).addTo(mapa);
     }
-    // Enquadramento inicial = JANELA DAS QUADRAS 7 A 12 (não o
-    // mapaEnquadramento nem a base inteira), pela função
-    // enquadrarFS(): em pé, zoom de cobertura da janela (legível);
-    // deitado, fitBounds na janela. Se os
+    // Enquadramento inicial = CAIXA DAS BOLINHAS (não o mapaEnquadramento
+    // nem a base inteira), pela função enquadrarFS(): em pé, zoom de
+    // cobertura da caixa (legível); deitado, fitBounds na caixa. Se os
     // dados ainda não chegaram (sem caixa), abre na base inteira por
-    // ora e marca pendenteEnquadrar — o refresh enquadra na janela
-    // assim que a caixa existir, uma única vez.
+    // ora e marca pendenteEnquadrar — o refresh enquadra na caixa
+    // assim que ela existir, uma única vez.
     if(!enquadrarFS()){
       pendenteEnquadrar=true;
       if(limites){ mapa.setMaxBounds(limites); mapa.invalidateSize(); mapa.fitBounds(limites,{animate:false}); }
@@ -844,8 +817,8 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       var melhor=null, melhorD=Infinity;
       pontos.forEach(function(p){
         if(status(p)!=='disponivel') return;
-        var px=(p.x-VISTA_INICIAL.xMin)/(VISTA_INICIAL.xMax-VISTA_INICIAL.xMin)*rect.width;
-        var py=(p.y-VISTA_INICIAL.yMin)/(VISTA_INICIAL.yMax-VISTA_INICIAL.yMin)*rect.height;
+        var px=CAIXA? (p.x-CAIXA.xMin)/(CAIXA.xMax-CAIXA.xMin)*rect.width : p.x/100*rect.width;
+        var py=CAIXA? (p.y-CAIXA.yMin)/(CAIXA.yMax-CAIXA.yMin)*rect.height : p.y/100*rect.height;
         var ddx=px-tx, ddy=py-ty, d=ddx*ddx+ddy*ddy;
         if(d<melhorD){ melhorD=d; melhor=p; }
       });
