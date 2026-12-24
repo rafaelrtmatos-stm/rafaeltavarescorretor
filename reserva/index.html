@@ -2967,17 +2967,18 @@ function gerarResumoRevisao(){
 }
 
 function avancarStep(stepAtualNum){
+  // Navegação LIVRE entre as etapas (regra do Rafael, 23/12/2026):
+  // avançar NÃO valida nada — dá pra ir até a última etapa com os campos
+  // vazios. Os campos continuam obrigatórios, mas a cobrança é só na
+  // conclusão (validarFormulario, chamado em todos os envios).
   if(stepAtualNum === 1){
-    if(!validarStep1()) return;
     atualizarIndicadorSteps(2);
     document.getElementById('steps-bar')?.scrollIntoView({behavior:'smooth',block:'start'});
   } else if(stepAtualNum === 2){
-    if(!validarStep2()) return;
     atualizarIndicadorSteps(3);
     document.getElementById('steps-bar')?.scrollIntoView({behavior:'smooth',block:'start'});
   } else if(stepAtualNum === 3){
-    if(!validarStep3()) return;
-    gerarResumoRevisao();
+    try{ gerarResumoRevisao(); }catch(e){}
     atualizarIndicadorSteps(4);
     document.getElementById('steps-bar')?.scrollIntoView({behavior:'smooth',block:'start'});
   }
@@ -2989,26 +2990,13 @@ function voltarParaStep(stepAlvo){
 }
 
 function irParaStep(stepAlvo){
+  // Navegação LIVRE também pelos indicadores das etapas (regra do Rafael,
+  // 23/12/2026): clicar em qualquer etapa abre a etapa, sem validar as
+  // anteriores. A validação completa acontece só na conclusão.
   if(stepAlvo === stepAtual) return;
-  if(stepAlvo === 1){
-    voltarParaStep(1);
-  } else if(stepAlvo === 2){
-    if(validarStep1()){
-      atualizarIndicadorSteps(2);
-      document.getElementById('steps-bar')?.scrollIntoView({behavior:'smooth',block:'start'});
-    }
-  } else if(stepAlvo === 3){
-    if(validarStep1() && validarStep2()){
-      atualizarIndicadorSteps(3);
-      document.getElementById('steps-bar')?.scrollIntoView({behavior:'smooth',block:'start'});
-    }
-  } else if(stepAlvo === 4){
-    if(validarStep1() && validarStep2() && validarStep3()){
-      gerarResumoRevisao();
-      atualizarIndicadorSteps(4);
-      document.getElementById('steps-bar')?.scrollIntoView({behavior:'smooth',block:'start'});
-    }
-  }
+  if(stepAlvo === 4){ try{ gerarResumoRevisao(); }catch(e){} }
+  atualizarIndicadorSteps(stepAlvo);
+  document.getElementById('steps-bar')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 // ── ENVIAR WHATSAPP (ESTRUTURA EXATA DO MODELO SOLICITADO) ──
