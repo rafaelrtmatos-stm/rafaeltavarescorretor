@@ -238,12 +238,22 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   // DAS BOLINHAS, calculada ao vivo dos mapaPontos: a página abre com
   // zoom só na faixa que tem lotes — a área verde sem bolinhas e a
   // pista ficam fora da vista inicial (regra do Rafael, 23/12/2026).
+  // Correção 24/12/2026 (pedido do Rafael: "zoom muito longe, não dá
+  // de ver nada"): a tela cheia usava fitBounds na caixa (modo
+  // "cabe tudo") — no celular em pé a faixa (proporção ~2,85:1) era
+  // fitted pela largura e sobrava uma faixa de ~137px de altura com
+  // bolinhas de ~3,5px e os números impressos ilegíveis. Agora, em
+  // tela em pé, a tela cheia abre no zoom de COBERTURA da caixa (a
+  // faixa preenche a altura da tela, bolinha ~19px, número legível),
+  // centrada na caixa; o zoom mínimo continua sendo o de ver a faixa
+  // inteira, e o pan fica limitado a mapaEnquadramento ∪ caixa.
   // Diferença desta página: a atualização de 15s
   // relê o registro INTEIRO (pontos, preços e contagens da folha).
   var SB='https://uftxcwcryqpkfdfxzlno.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmdHhjd2NyeXFwa2ZkZnh6bG5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NzU2NjcsImV4cCI6MjA5NDI1MTY2N30.Jrxm0Clp5P2KamDKsDSmwB5GLsuP2rbySeWuHEIuqyI';
   var fs=document.getElementById('mapa-fs'), mini=document.getElementById('mapa-mini');
-  var pontos=[], info={}, regras=[], faixaMap={}, mapa=null, camada=null, camadaImg=null, limites=null, limitesVista=null, ENQ=null, CAIXA=null;
+  var pontos=[], info={}, regras=[], faixaMap={}, mapa=null, camada=null, camadaImg=null, limites=null, limitesVista=null, limitesPan=null, ENQ=null, CAIXA=null;
+  var pendenteEnquadrar=false; // tela cheia aberta antes dos dados chegarem: enquadra na caixa assim que eles vierem
   var DIAM_FRAC=null, CAL_PCT=null, CAL_REF=null, CAL_DO_CADASTRO=false;
   var imgAtual=null;
   var empNome='';
@@ -337,6 +347,53 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     var mx=(xMax-xMin)*0.02, my=(yMax-yMin)*0.02;
     return { xMin:Math.max(0,xMin-mx), xMax:Math.min(100,xMax+mx),
              yMin:Math.max(0,yMin-my), yMax:Math.min(100,yMax+my) };
+  }
+  function boundsDaCaixa(){
+    return L.latLngBounds(mapa.unproject([CAIXA.xMin/100*W,CAIXA.yMax/100*H],ZN),mapa.unproject([CAIXA.xMax/100*W,CAIXA.yMin/100*H],ZN));
+  }
+  function boundsDoEnq(){
+    return L.latLngBounds(mapa.unproject([ENQ.xMin/100*W,ENQ.yMax/100*H],ZN),mapa.unproject([ENQ.xMax/100*W,ENQ.yMin/100*H],ZN));
+  }
+  // Limite de pan da tela cheia = mapaEnquadramento ∪ caixa das
+  // bolinhas, SEM folga extra (antes era caixa + 10% de pad, o que
+  // afrouxava além do mapaEnquadramento gravado). A caixa entra na
+  // união porque há bolinhas reais um pouco fora do enquadramento
+  // gravado (x mínimo das bolinhas 44,2% × xMin do enquadramento 47%).
+  function calcularLimitesPan(){
+    if(!mapa) return null;
+    var b=null;
+    if(CAIXA) b=boundsDaCaixa();
+    if(ENQ){ var eb=boundsDoEnq(); if(b) b.extend(eb); else b=eb; }
+    return b||limites;
+  }
+  // Enquadramento inicial da TELA CHEIA na caixa das bolinhas.
+  // Tela deitada/desktop: fitBounds na caixa (preenche a largura).
+  // Tela em pé (celular): zoom de COBERTURA da caixa — a faixa
+  // preenche a altura da tela e os lotes ficam legíveis; o cliente
+  // arrasta pros lados pra percorrer as quadras e pode afastar até
+  // o zoom mínimo (= ver a faixa inteira) quando quiser.
+  function enquadrarFS(){
+    if(!mapa||!CAIXA||typeof L==='undefined') return false;
+    limitesVista=boundsDaCaixa();
+    limitesPan=calcularLimitesPan();
+    if(limitesPan) mapa.setMaxBounds(limitesPan);
+    mapa.invalidateSize();
+    var zf=mapa.getBoundsZoom(limitesVista,false);
+    var zMin=Math.floor(zf*4)/4;
+    mapa.setMinZoom(zMin); mapa.setMaxZoom(ZN+0.5);
+    var sz=mapa.getSize();
+    if(sz.y>sz.x){
+      // getBoundsZoom(bounds, true) = zoom de COBERTURA (a vista cabe
+      // DENTRO da caixa); o próprio Leaflet já arredonda pra cima no
+      // snap, garantindo a cobertura sem cortar bolinha.
+      var zc=mapa.getBoundsZoom(limitesVista,true);
+      if(zc<zMin) zc=zMin;
+      mapa.setView(limitesVista.getCenter(),zc,{animate:false});
+    }else{
+      mapa.fitBounds(limitesVista,{animate:false});
+    }
+    pendenteEnquadrar=false;
+    return true;
   }
   // Vista embutida enquadrada na caixa: o contêiner ganha a proporção
   // da caixa e a imagem é ampliada/deslocada pra mostrar só essa faixa;
@@ -446,13 +503,19 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       });
       camada.addTo(mapa);
       garantirHitBox(); renderHit();
-      // Atualização de 15s MANTÉM o enquadramento na caixa das bolinhas:
-      // renova limites/minZoom sem voltar pra base inteira.
+      // Atualização de 15s NÃO mexe na vista de quem está olhando:
+      // renova só limites de pan e zoom mínimo — nada de fitBounds
+      // nem setView aqui, pra não roubar o zoom/posição do cliente.
       if(CAIXA){
-        limitesVista=L.latLngBounds(mapa.unproject([CAIXA.xMin/100*W,CAIXA.yMax/100*H],ZN),mapa.unproject([CAIXA.xMax/100*W,CAIXA.yMin/100*H],ZN));
-        mapa.setMaxBounds(limitesVista.pad(0.10));
+        limitesVista=boundsDaCaixa();
+        limitesPan=calcularLimitesPan();
+        if(limitesPan) mapa.setMaxBounds(limitesPan);
         var zf2=mapa.getBoundsZoom(limitesVista,false);
         mapa.setMinZoom(Math.floor(zf2*4)/4);
+        // Só enquadra no refresh se a tela cheia foi aberta ANTES dos
+        // dados chegarem (aí ela abriu na base inteira): enquadra uma
+        // única vez, assim que a caixa existe.
+        if(pendenteEnquadrar && fs.classList.contains('aberto')) enquadrarFS();
       }
     }
   }
@@ -671,15 +734,15 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       if(imgAtual) camadaImg=L.imageOverlay(imgAtual,limites).addTo(mapa);
     }
     // Enquadramento inicial = CAIXA DAS BOLINHAS (não o mapaEnquadramento
-    // nem a base inteira): maxBounds travado na caixa + ~10% de folga e
-    // minZoom = o zoom desse enquadramento, como na /paes-2-etapa/.
-    if(CAIXA) limitesVista=L.latLngBounds(mapa.unproject([CAIXA.xMin/100*W,CAIXA.yMax/100*H],ZN),mapa.unproject([CAIXA.xMax/100*W,CAIXA.yMin/100*H],ZN));
-    else limitesVista=limites;
-    mapa.setMaxBounds(limitesVista.pad(0.10));
-    mapa.invalidateSize();
-    var zf=mapa.getBoundsZoom(limitesVista||limites,false);
-    mapa.setMinZoom(Math.floor(zf*4)/4); mapa.setMaxZoom(ZN+0.5);
-    mapa.fitBounds(limitesVista||limites,{animate:false});
+    // nem a base inteira), pela função enquadrarFS(): em pé, zoom de
+    // cobertura da caixa (legível); deitado, fitBounds na caixa. Se os
+    // dados ainda não chegaram (sem caixa), abre na base inteira por
+    // ora e marca pendenteEnquadrar — o refresh enquadra na caixa
+    // assim que ela existir, uma única vez.
+    if(!enquadrarFS()){
+      pendenteEnquadrar=true;
+      if(limites){ mapa.setMaxBounds(limites); mapa.invalidateSize(); mapa.fitBounds(limites,{animate:false}); }
+    }
     desenhar();
   }
   function fechar(){fs.classList.remove('aberto'); document.body.classList.remove('fs-aberto');}
