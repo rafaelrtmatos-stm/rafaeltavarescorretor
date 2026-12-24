@@ -1796,6 +1796,9 @@ function atualizarIndicadorSteps(step){
       tab.classList.add('completed');
     }
   }
+  // Trocar de etapa também grava o rascunho (já com a etapa nova),
+  // pra reabrir a página exatamente onde o cliente parou.
+  try{ salvarRascunhoLocal(); }catch(e){}
 }
 
 // ── FORMATAÇÃO DE MOEDA (R$) ──────────────────────────
@@ -2260,7 +2263,13 @@ function temDadosPreenchidos(){
   const uf = document.getElementById('uf')?.value?.trim() || '';
   const cidadeLote = document.getElementById('cidade-lote')?.value?.trim() || '';
   const empLote = document.getElementById('emp-lote')?.value?.trim() || '';
-  return !!(nome || rg || cpf || dia || mes || ano || contato1 || contato2 || cep || endereco || numero || bairro || cidade || uf || cidadeLote || empLote);
+  // Lote escolhido ou plano selecionado TAMBÉM contam como dado: quem
+  // pula direto pra etapa do lote (a navegação é livre) e só escolhe
+  // lote/plano não pode ter o rascunho apagado. (24/12/2026)
+  let temLote = false;
+  try{ temLote = obterLotesDaReserva().length > 0; }catch(e){}
+  const temPlano = (typeof planoSelecionado !== 'undefined' && !!planoSelecionado) || pagamentoAvista || !!(document.getElementById('valor-avista')?.value?.trim());
+  return !!(nome || rg || cpf || dia || mes || ano || contato1 || contato2 || cep || endereco || numero || bairro || cidade || uf || cidadeLote || empLote || temLote || temPlano);
 }
 
 function atualizarVisibilidadeBarraRascunho(){
@@ -2279,10 +2288,7 @@ function atualizarVisibilidadeBarraRascunho(){
 const DRAFT_KEY = 'rt_reserva_draft_v2';
 let draftTimeout = null;
 
-function salvarRascunhoLocal(){
-  atualizarVisibilidadeBarraRascunho();
-  clearTimeout(draftTimeout);
-  draftTimeout = setTimeout(() => {
+function gravarRascunhoAgora(){
     const dados = {
       nome: document.getElementById('nome')?.value || '',
       rg: document.getElementById('rg')?.value || '',
@@ -2306,6 +2312,7 @@ function salvarRascunhoLocal(){
       plano: planoSelecionado || '',
       pagAvista: pagamentoAvista,
       valorAvista: document.getElementById('valor-avista')?.value || '',
+      etapa: stepAtual,
       lotes: obterLotesDaReserva()
     };
     
@@ -2322,8 +2329,22 @@ function salvarRascunhoLocal(){
         localStorage.removeItem(DRAFT_KEY);
       }
     }catch(e){}
-  }, 400);
 }
+
+function salvarRascunhoLocal(){
+  atualizarVisibilidadeBarraRascunho();
+  clearTimeout(draftTimeout);
+  draftTimeout = setTimeout(gravarRascunhoAgora, 400);
+}
+
+// Fechar a aba, trocar de aplicativo ou ficar sem internet NÃO pode
+// perder o que já foi digitado: quando a página vai ser escondida ou
+// fechada, grava o rascunho NA HORA, sem esperar o debounce de 400ms.
+// (Pedido do Rafael, 24/12/2026 — persistência completa da reserva)
+window.addEventListener('pagehide', gravarRascunhoAgora);
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'hidden') gravarRascunhoAgora();
+});
 
 function carregarRascunhoLocal(){
   try{
@@ -2387,6 +2408,19 @@ function carregarRascunhoLocal(){
       });
     }
 
+    // Plano restaurado: reflete a escolha nos cartões de plano
+    try{ atualizarPlano(); }catch(e){}
+
+    // Volta EXATAMENTE na etapa em que o cliente parou (pedido do
+    // Rafael, 24/12/2026): antes o rascunho restaurava os campos, mas
+    // a página sempre reabria na etapa 1. Vindo do mapa (mapaSel), a
+    // chegada é fresca e a etapa salva não se aplica.
+    let ehMapa = false;
+    try{ ehMapa = !!mapaSel; }catch(e){}
+    if(!ehMapa && dados.etapa && dados.etapa >= 2 && dados.etapa <= 4){
+      if(dados.etapa === 4){ try{ gerarResumoRevisao(); }catch(e){} }
+      atualizarIndicadorSteps(dados.etapa);
+    }
 
   }catch(e){
     console.error('Erro ao restaurar rascunho:', e);
@@ -2397,6 +2431,14 @@ function carregarRascunhoLocal(){
 // Ouvir todos os inputs para auto-save
 document.addEventListener('input', salvarRascunhoLocal);
 document.addEventListener('change', salvarRascunhoLocal);
+
+// Reserva ENVIADA (o WhatsApp abriu com o cadastro): o rascunho se
+// limpa sozinho, pra próxima reserva começar do zero — mesmo
+// comportamento do rascunho do Rumo. (Pedido do Rafael, 24/12/2026)
+// Copiar os dados NÃO limpa: copiar ainda não é enviar.
+function limparRascunhoAposEnvio(){
+  try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+}
 
 function confirmarLimpezaFormulario(){
   if(confirm('Deseja realmente limpar todos os dados preenchidos neste formulário?')){
@@ -3359,6 +3401,7 @@ function abrirWhatsMapa(){
   const msg=montarMensagemCadastro();
   confirmarDocumentoPaes(function(){
     try{ sessionStorage.removeItem('reservaMapa'); sessionStorage.removeItem('paes2Sel'); }catch(e){}
+    limparRascunhoAposEnvio();
     window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank','noopener');
   });
 }
@@ -3434,7 +3477,7 @@ function enviar(){
   } catch(e) {}
 
   marcarReservaNoMapa();
-  confirmarDocumentoPaes(function(){window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank', 'noopener');});
+  confirmarDocumentoPaes(function(){ limparRascunhoAposEnvio(); window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank', 'noopener');});
 }
 
 function copiarCadastro(){
@@ -3554,7 +3597,7 @@ function popupEnviarWhatsapp(){
   if(mapaSel){ enviarMapa(); return; }
   const msg=montarMensagemCadastro();
   marcarReservaNoMapa();
-  confirmarDocumentoPaes(function(){window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank', 'noopener');});
+  confirmarDocumentoPaes(function(){ limparRascunhoAposEnvio(); window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank', 'noopener');});
 }
 
 function popupCopiarDados(){
