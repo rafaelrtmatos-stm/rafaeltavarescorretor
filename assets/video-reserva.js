@@ -6,14 +6,14 @@
    (sem som) carrega por trás e entra por cima no mesmo ponto; se ela travar, volta para a leve. */
 (function(){
   'use strict';
-  var LEVE='/assets/video/reserva-leve.mp4', HD='/assets/video/reserva-hd.mp4', CAPA='/assets/video/reserva-capa.webp', CHAVE='rtVideoReservaVisto';
+  var LEVE='/assets/video/reserva-leve-v2.mp4', HD='/assets/video/reserva-hd-v2.mp4', CAPA='/assets/video/reserva-capa-v2.webp', CHAVE='rtVideoReservaVisto2';
   var wrap=document.querySelector('.form-wrap'); if(!wrap) return;
   var css=document.createElement('style');
   css.textContent=
   '.vr-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 16px;padding:12px;border:1px solid rgba(201,168,76,.55);border-radius:14px;background:#0e1c33;color:#fff;cursor:pointer;font-family:inherit}'+
   '.vr-card:focus-visible,.vr-ov button:focus-visible{outline:3px solid #e6c65c;outline-offset:2px}'+
   '.vr-thumb{position:relative;flex:0 0 64px;height:84px;border-radius:9px;overflow:hidden;background:#f6f3ea}'+
-  '.vr-thumb img{position:absolute;left:-18px;top:-24px;width:100px;height:auto;max-width:none;display:block}'+
+  '.vr-thumb img{position:absolute;left:-18px;top:-38px;width:100px;height:auto;max-width:none;display:block}'+
   '.vr-play{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(14,28,51,.88)}'+
   '.vr-play:after{content:"";position:absolute;left:13px;top:10px;border-left:11px solid #e6c65c;border-top:7px solid transparent;border-bottom:7px solid transparent}'+
   '.vr-t{font-size:16px;font-weight:700;line-height:1.3}.vr-s{font-size:13.5px;line-height:1.4;color:#d5dbe6;margin-top:3px}'+
@@ -34,7 +34,7 @@
   var card=document.createElement('button');
   card.type='button'; card.className='vr-card';
   card.innerHTML='<span class="vr-thumb"><img src="'+CAPA+'" alt="" width="540" height="960" decoding="async"><span class="vr-play"></span></span>'+
-    '<span><span class="vr-t" style="display:block">Como funciona a reserva</span><span class="vr-s" style="display:block">Veja em 54 segundos, antes de preencher</span></span>';
+    '<span><span class="vr-t" style="display:block">Como funciona a reserva</span><span class="vr-s" style="display:block">Veja em pouco mais de 1 minuto, antes de preencher</span></span>';
   wrap.insertBefore(card,wrap.firstChild);
   card.addEventListener('click',function(){abrir(false);});
 
@@ -88,7 +88,7 @@
     v.addEventListener('click',function(){ if(v.muted&&!v.paused){ comSom(); } else if(v.paused){ comSom(true); } else { v.pause(); hd.pause(); botao('▶ Continuar'); } });
     document.addEventListener('keydown',tecla); pular.addEventListener('click',fechar);
     function comSom(continua){ som.hidden=true; if(v.muted&&!continua){ hdSai(); v.currentTime=0; } v.muted=false; tocar(); }
-    function tocar(){ if(v.readyState<3) parou(); var p=v.play(); if(p&&p.catch) p.catch(function(e){ if(fim||(e&&e.name==='AbortError')||v.error) return; clearTimeout(espera); espera=null; botao('▶ Assistir (54 s)'); }); }
+    function tocar(){ if(v.readyState<3) parou(); var p=v.play(); if(p&&p.catch) p.catch(function(e){ if(fim||(e&&e.name==='AbortError')||v.error) return; clearTimeout(espera); espera=null; botao('▶ Assistir (1 min)'); }); }
     som.addEventListener('click',function(){ comSom(v.paused&&v.currentTime>0); });
     v.src=LEVE;
     if(doMapa){ v.muted=true; botao('Ouvir com som',true); }
