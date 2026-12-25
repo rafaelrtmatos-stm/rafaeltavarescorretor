@@ -258,6 +258,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 </script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
+<script src="/assets/mapa-reservas.js?v=1"></script>
 <script>
 (function(){
   var W=6621, H=1650, ZN=6, ID='1798049392345';
@@ -736,8 +737,9 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     box.innerHTML=html;
   }
   function carregar(campos){
-    return fetch(SB+'/rest/v1/empreendimentos?id=eq.'+ID+'&select='+campos,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
-      .then(function(r){return r.json();}).then(function(rows){return rows&&rows[0];});
+    // Com o Mapa de reservas ligado no Rumo, ele entra no lugar do oficial.
+    return MapaReservas.comReservas(fetch(SB+'/rest/v1/empreendimentos?id=eq.'+ID+'&select='+campos,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+      .then(function(r){return r.json();}).then(function(rows){return rows&&rows[0];}),ID,SB,KEY);
   }
   function aplicarBase(d){
     var wN=num(d.wn), hN=num(d.hn);
@@ -797,7 +799,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   // primeira renderização; (2) a última cópia do cadastro fica
   // guardada no aparelho (localStorage) e o mapa já abre PRONTO com
   // ela, enquanto a busca ao vivo atualiza por cima.
-  var CACHE_KEY='paes2MapaCacheV1';
+  var CACHE_KEY='paes2MapaCacheV2';
   function salvarCache(d){ try{ localStorage.setItem(CACHE_KEY,JSON.stringify(d)); }catch(e){} }
   function lerCache(){ try{ var c=localStorage.getItem(CACHE_KEY); return c?JSON.parse(c):null; }catch(e){ return null; } }
   function carregarTudo(){

@@ -28,12 +28,19 @@
  *   (comportamento legado). O preço NUNCA vem do cliente: é sempre o
  *   que está no cadastro.
  *
+ * - MAPA DE RESERVAS (25/12/2026): ligado no Rumo, quem manda no site é
+ *   ele. O lote precisa estar AZUL lá (e não vendido no oficial); aqui ele
+ *   passa a 'reservado' nesse mapa numa gravação condicionada à versão —
+ *   dois clientes ao mesmo tempo, só o primeiro leva. No oficial continua
+ *   como antes: disponível vira reservado; os outros status não mudam.
+ *
  * A tabela empreendimentos só tem SELECT público (RLS), então a escrita
  * é só aqui no servidor, com SUPABASE_SERVICE_ROLE_KEY (mesmo padrão de
  * api/admin-rpc.js e api/save-site-data.js). Se a gravação falhar, o
  * cliente NÃO é travado: a falha é registrada em site_leads e a página
  * abre o WhatsApp igual.
  */
+const MR = require('../assets/mapa-reservas.js');
 const SB = 'https://uftxcwcryqpkfdfxzlno.supabase.co';
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmdHhjd2NyeXFwa2ZkZnh6bG5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NzU2NjcsImV4cCI6MjA5NDI1MTY2N30.Jrxm0Clp5P2KamDKsDSmwB5GLsuP2rbySeWuHEIuqyI';
 
@@ -61,6 +68,32 @@ function chaveLote(quadra, lote) {
 }
 
 const parteOk = (v) => /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,11}$/.test(v);
+
+// Reserva os lotes no mapa de reservas. Devolve null se ele está desligado,
+// ou o Set das chaves que ficaram com este cliente.
+async function pegarNoMapaReservas(empId, chaves, headers) {
+  const url = SB + '/rest/v1/mapas_reserva?empreendimento_id=eq.' + encodeURIComponent(empId);
+  for (let tentativa = 0; tentativa < 5; tentativa++) {
+    const r = await fetch(url + '&select=ligado,lotes,versao', { headers });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error('mapa_reservas_' + r.status);
+    const m = (await r.json())[0];
+    if (!m || !m.ligado) return null;
+    const lotes = Object.assign({}, m.lotes);
+    const meus = chaves.filter((k) => lotes[k] === 'livre');
+    if (!meus.length) return new Set();
+    meus.forEach((k) => { lotes[k] = 'reservado'; });
+    const g = await fetch(url + '&versao=eq.' + m.versao, {
+      method: 'PATCH',
+      headers: Object.assign({}, headers, { Prefer: 'return=representation' }),
+      body: JSON.stringify({ lotes, versao: m.versao + 1, atualizado_em: new Date().toISOString(), atualizado_por: 'site' })
+    });
+    if (!g.ok) throw new Error('mapa_reservas_gravacao_' + g.status);
+    if ((await g.json()).length) return new Set(meus);
+    // Outra gravação passou na frente: lê de novo e confere.
+  }
+  throw new Error('mapa_reservas_ocupado');
+}
 
 async function registrarAviso(lead, texto) {
   try {
@@ -152,6 +185,15 @@ module.exports = async (req, res) => {
     const marcados = [];
     const marcadosPontos = []; // chaves das bolinhas marcadas (conferência)
     const conflitos = [];
+    const semPreco = (p) => usaFaixas && !faixaSet.has(p.chave) && !faixaSet.has(p.chaveCrua);
+    const oficialDe = (p) => {
+      const pt = pontos.find((x) => MR.chave(x && x.quadra, x && x.lote) === MR.chave(p.quadra, p.lote));
+      return pt ? (pt.status || 'disponivel') : ((lotesInfo[p.chave] || lotesInfo[p.chaveCrua] || {}).status || null);
+    };
+    // Só tenta no mapa de reservas o que não está vendido e tem preço.
+    const candidatos = pedidos.filter((p) => oficialDe(p) && !MR.vendido(oficialDe(p)) && !semPreco(p));
+    const doMapa = await pegarNoMapaReservas(empId, candidatos.map((p) => MR.chave(p.quadra, p.lote)), headers);
+    const soNoMapa = []; // já reservados no oficial: lá não muda nada
     const chaveDoPonto = (pt) => (pt && pt.key) || ((pt && pt.quadra) + '-' + (pt && pt.lote));
     for (const p of pedidos) {
       // Acha a chave real no cadastro (normalizada ou crua).
@@ -174,6 +216,17 @@ module.exports = async (req, res) => {
       if (statusAtual == null) {
         conflitos.push({ lote: p.chave, motivo: 'lote_nao_encontrado' });
         continue;
+      }
+      if (doMapa) {
+        if (semPreco(p) && !MR.vendido(statusAtual)) {
+          conflitos.push({ lote: p.chave, motivo: 'sem_preco_definido' });
+          continue;
+        }
+        if (!doMapa.has(MR.chave(p.quadra, p.lote))) {
+          conflitos.push({ lote: p.chave, motivo: 'fora_do_mapa_de_reservas' });
+          continue;
+        }
+        if (statusAtual !== 'disponivel') { soNoMapa.push(chave); continue; }
       }
       if (statusAtual !== 'disponivel') {
         conflitos.push({ lote: p.chave, motivo: 'ja_' + String(statusAtual).replace(/[^a-z-]/gi, '') });
@@ -223,7 +276,7 @@ module.exports = async (req, res) => {
       await registrarAviso(lead, 'CONFLITO na reserva pelo site: ' + lista);
     }
 
-    return res.status(200).json({ ok: true, marcados, conflitos });
+    return res.status(200).json({ ok: true, marcados: marcados.concat(soNoMapa), conflitos });
   } catch (e) {
     // Falha de gravação NÃO trava o cliente: registra e responde o erro.
     await registrarAviso(lead, 'FALHA na ponte da reserva (' + String(e && e.message || 'erro') + ') — lotes pedidos: ' + pedidos.map((p) => p.chave).join(', '));
