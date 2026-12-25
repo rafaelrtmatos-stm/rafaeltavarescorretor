@@ -6,7 +6,7 @@
    (sem som) carrega por trás e entra por cima no mesmo ponto; se ela travar, volta para a leve. */
 (function(){
   'use strict';
-  var LEVE='/assets/video/reserva-leve-v2.mp4', HD='/assets/video/reserva-hd-v2.mp4', CAPA='/assets/video/reserva-capa-v2.webp', CHAVE='rtVideoReservaVisto2';
+  var LEVE='/assets/video/reserva-leve-v3.mp4', HD='/assets/video/reserva-hd-v3.mp4', CAPA='/assets/video/reserva-capa-v3.webp', CHAVE='rtVideoReservaVisto3';
   var wrap=document.querySelector('.form-wrap'); if(!wrap) return;
   var css=document.createElement('style');
   css.textContent=
@@ -34,7 +34,7 @@
   var card=document.createElement('button');
   card.type='button'; card.className='vr-card';
   card.innerHTML='<span class="vr-thumb"><img src="'+CAPA+'" alt="" width="540" height="960" decoding="async"><span class="vr-play"></span></span>'+
-    '<span><span class="vr-t" style="display:block">Como funciona a reserva</span><span class="vr-s" style="display:block">Veja em pouco mais de 1 minuto, antes de preencher</span></span>';
+    '<span><span class="vr-t" style="display:block">Como funciona a reserva</span><span class="vr-s" style="display:block">Veja em menos de 1 minuto, antes de preencher</span></span>';
   wrap.insertBefore(card,wrap.firstChild);
   card.addEventListener('click',function(){abrir(false);});
 
@@ -56,7 +56,7 @@
     var ov=document.createElement('div');
     ov.className='vr-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','Como funciona a reserva');
     ov.innerHTML='<div class="vr-box"><video playsinline webkit-playsinline preload="auto" poster="'+CAPA+'"></video>'+
-      '<video class="vr-hd" playsinline webkit-playsinline muted preload="auto" tabindex="-1" aria-hidden="true"></video><div class="vr-passos" hidden><p></p><h2>Como funciona a reserva</h2><ol><li>Escolha o lote no mapa</li><li>Envie os seus dados</li><li>Faça o pagamento no CNPJ da imobiliária</li><li>Envie o comprovante</li></ol></div>'+
+      '<video class="vr-hd" playsinline webkit-playsinline muted preload="auto" tabindex="-1" aria-hidden="true"></video><div class="vr-passos" hidden><p></p><h2>Como funciona a reserva</h2><ol><li>Escolha o lote no mapa</li><li>Envie os seus dados e a foto do documento (CNH, ou identidade e CPF)</li><li>Faça o pagamento no CNPJ da imobiliária</li><li>Envie o comprovante</li></ol></div>'+
       '<button type="button" class="vr-som" hidden></button></div><div class="vr-pe"><button type="button" class="vr-pular">Pular e reservar</button></div>';
     document.body.appendChild(ov); var destravar=travarPagina();
     // Arrastar o dedo sobre o vídeo não mexe em nada; só o passo a passo rola.
