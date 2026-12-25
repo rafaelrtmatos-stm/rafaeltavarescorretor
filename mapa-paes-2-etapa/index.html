@@ -126,6 +126,12 @@
   @media(prefers-reduced-motion:reduce){.fs-carrinho.visivel{animation:none}}
   .fs-topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--texto);font-weight:800;font-size:16px}
   .fs-topo b{font-size:19px;color:var(--verde-folha);white-space:nowrap}
+  /* Só entrada e parcelas (pedido do Rafael, 25/12/2026): o valor total
+     do lote não aparece ao escolher as bolinhas. */
+  .cond-sel{display:flex;gap:8px;margin-top:10px}
+  .cond-sel div{flex:1;background:#EEF5F0;border-radius:12px;padding:10px 12px;color:var(--texto)}
+  .cond-sel small{display:block;font-size:12px;font-weight:600;color:#4d6156}
+  .cond-sel b{display:block;font-size:20px;font-weight:800;color:var(--verde-folha);white-space:nowrap}
   .fs-lotes{display:flex;gap:8px;overflow-x:auto;margin:10px 0 12px;-webkit-overflow-scrolling:touch}
   .fs-lotes button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:38px;background:#EEF5F0;border:1px solid var(--borda);border-radius:100px;padding:0 12px;font:700 13.5px "Inter",sans-serif;color:var(--texto);cursor:pointer}
   .fs-lotes button i{font-style:normal;color:#b3261e;font-size:18px;line-height:1}
@@ -189,7 +195,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   <section class="carrinho" id="carrinho" aria-label="Lotes escolhidos">
     <h2>Seus lotes</h2>
     <div class="carrinho-lista" id="carrinho-lista"></div>
-    <div class="carrinho-total"><span>Total</span><span id="carrinho-total">R$ 0,00</span></div>
+    <div class="cond-sel" id="carrinho-total"></div>
     <div class="carrinho-acoes">
       <button type="button" class="btn-limpar" id="btn-limpar-sel">Limpar</button>
       <button type="button" class="btn-confirmar" id="btn-confirmar-sel">Confirmar e reservar</button>
@@ -218,7 +224,8 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   <div class="mapa-fs-dica" id="mapa-fs-dica">Use dois dedos para dar zoom</div>
   <div class="mapa-fs-loading" id="mapa-fs-loading" role="status"><div class="spin"></div><div>Carregando o mapa…</div></div>
   <div class="fs-carrinho" id="fs-carrinho">
-    <div class="fs-topo"><span id="fs-carrinho-txt"></span><b id="fs-carrinho-total"></b></div>
+    <div class="fs-topo"><span id="fs-carrinho-txt"></span></div>
+    <div class="cond-sel" id="fs-carrinho-total"></div>
     <div class="fs-lotes" id="fs-lotes"></div>
     <button type="button" class="fs-confirmar" id="btn-fs-confirmar">Confirmar e reservar</button>
   </div>
@@ -313,12 +320,20 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     if(sel[chave]) delete sel[chave]; else sel[chave]=1;
     salvarSel(); desenhar(); renderCarrinho();
   }
+  function semCentavos(v){ return fmtBRL(v).replace(/,00$/,''); }
+  // Soma a entrada; parcelas somam só entre lotes com o mesmo número de vezes.
+  function htmlCondicoes(comPreco){
+    if(!comPreco.length) return '';
+    var ent=0, por={};
+    comPreco.forEach(function(i){ ent+=num(i.regra.entrada); var q=String(i.regra.parcelas||''); por[q]=(por[q]||0)+num(i.regra.parcela); });
+    return '<div><small>Entrada</small><b>'+esc(semCentavos(ent))+'</b></div>'
+      +'<div><small>Parcelas</small>'+Object.keys(por).map(function(q){ return '<b>'+esc(q)+'x de '+esc(semCentavos(por[q]))+'</b>'; }).join('')+'</div>';
+  }
   function renderCarrinho(){
     var itens=itensSelecao();
     var box=document.getElementById('carrinho'), lista=document.getElementById('carrinho-lista');
     var fsBar=document.getElementById('fs-carrinho'), fsTxt=document.getElementById('fs-carrinho-txt');
     var comPreco=itens.filter(function(i){ return !!i.regra; });
-    var total=comPreco.reduce(function(s,i){ return s+num(i.regra.valor); },0);
     if(!itens.length){ if(box)box.classList.remove('visivel'); if(fsBar)fsBar.classList.remove('visivel'); return; }
     if(lista){
       lista.innerHTML=itens.map(function(i){
@@ -326,7 +341,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
         if(i.regra){
           return '<div class="carrinho-item"><span class="fx" style="background:'+esc(safeColor(i.regra.cor)||'#999')+'"></span>'
             +'<span class="ql">Quadra '+i.p.qn+' · Lote '+i.p.ln+'</span>'
-            +'<span class="vl">'+esc(fmtBRL(i.regra.valor))+'</span>'
+            +'<span class="vl">'+esc(semCentavos(i.regra.entrada))+' + '+esc(i.regra.parcelas||'')+'x '+esc(semCentavos(i.regra.parcela))+'</span>'
             +'<button type="button" class="rm" data-rem="'+chave+'" aria-label="Tirar lote">&times;</button></div>';
         }
         return '<div class="carrinho-item sem-preco"><span class="fx" style="background:#c9a227"></span>'
@@ -335,11 +350,11 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
           +'<button type="button" class="rm" data-rem="'+chave+'" aria-label="Tirar lote">&times;</button></div>';
       }).join('');
     }
-    var tot=document.getElementById('carrinho-total'); if(tot) tot.textContent=fmtBRL(total);
+    var tot=document.getElementById('carrinho-total'); if(tot) tot.innerHTML=htmlCondicoes(comPreco);
     var btn=document.getElementById('btn-confirmar-sel'); if(btn) btn.disabled=!comPreco.length;
     if(box) box.classList.add('visivel');
     if(fsTxt) fsTxt.textContent=itens.length+(itens.length>1?' lotes escolhidos':' lote escolhido');
-    var fsTot=document.getElementById('fs-carrinho-total'); if(fsTot) fsTot.textContent=fmtBRL(total);
+    var fsTot=document.getElementById('fs-carrinho-total'); if(fsTot) fsTot.innerHTML=htmlCondicoes(comPreco);
     var fsLt=document.getElementById('fs-lotes');
     if(fsLt) fsLt.innerHTML=itens.map(function(i){
       return '<button type="button" data-rem="'+i.p.qn+'-'+i.p.ln+'" aria-label="Tirar lote '+i.p.ln+' da quadra '+i.p.qn+'">Q'+i.p.qn+' · Lote '+i.p.ln+' <i>&times;</i></button>';
