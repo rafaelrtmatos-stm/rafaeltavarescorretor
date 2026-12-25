@@ -149,6 +149,14 @@ module.exports = async (req, res) => {
   const headers = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
 
   try {
+    let marcados = [];
+    let conflitos = [];
+    let soNoMapa = [];
+    let doMapa; // o mapa de reservas é consultado uma vez só
+    // Trava de versão (igual ao Rumo): grava só se o cadastro ainda for o
+    // que foi lido. Se outra gravação passou na frente, lê e decide de novo.
+    for (let tentativa = 0; ; tentativa++) {
+    if (tentativa >= 5) throw new Error('cadastro_ocupado');
     // 1) Lê o registro atual (mesma fonte ao vivo da página de reserva).
     const rGet = await fetch(SB + '/rest/v1/empreendimentos?id=eq.' + encodeURIComponent(empId) + '&select=id,data', { headers });
     if (!rGet.ok) throw new Error('leitura_' + rGet.status);
@@ -182,9 +190,9 @@ module.exports = async (req, res) => {
     // 2) Decide lote a lote: só amarela o que hoje está disponível.
     // A disponibilidade é lida da BOLINHA (mapaPontos) primeiro — é ela
     // que as telas mostram; sem bolinha pro lote, vale o lotesInfo.
-    const marcados = [];
+    marcados = [];
     const marcadosPontos = []; // chaves das bolinhas marcadas (conferência)
-    const conflitos = [];
+    conflitos = [];
     const semPreco = (p) => usaFaixas && !faixaSet.has(p.chave) && !faixaSet.has(p.chaveCrua);
     const oficialDe = (p) => {
       const pt = pontos.find((x) => MR.chave(x && x.quadra, x && x.lote) === MR.chave(p.quadra, p.lote));
@@ -192,8 +200,8 @@ module.exports = async (req, res) => {
     };
     // Só tenta no mapa de reservas o que não está vendido e tem preço.
     const candidatos = pedidos.filter((p) => oficialDe(p) && !MR.vendido(oficialDe(p)) && !semPreco(p));
-    const doMapa = await pegarNoMapaReservas(empId, candidatos.map((p) => MR.chave(p.quadra, p.lote)), headers);
-    const soNoMapa = []; // já reservados no oficial: lá não muda nada
+    if (doMapa === undefined) doMapa = await pegarNoMapaReservas(empId, candidatos.map((p) => MR.chave(p.quadra, p.lote)), headers);
+    soNoMapa = []; // já reservados no oficial: lá não muda nada
     const chaveDoPonto = (pt) => (pt && pt.key) || ((pt && pt.quadra) + '-' + (pt && pt.lote));
     for (const p of pedidos) {
       // Acha a chave real no cadastro (normalizada ou crua).
@@ -249,14 +257,17 @@ module.exports = async (req, res) => {
     // 3) Grava só se algo mudou — preservando todo o resto do JSON.
     if (marcados.length > 0) {
       data.lotesInfo = lotesInfo;
-      const rPatch = await fetch(SB + '/rest/v1/empreendimentos?id=eq.' + encodeURIComponent(empId), {
+      const lida = data._versao;
+      data._versao = (Number.isInteger(lida) ? lida : 0) + 1;
+      const seForAMesma = '&data-%3E%3E_versao=' + (Number.isInteger(lida) ? 'eq.' + lida : 'is.null');
+      const rPatch = await fetch(SB + '/rest/v1/empreendimentos?id=eq.' + encodeURIComponent(empId) + seForAMesma, {
         method: 'PATCH',
         headers: Object.assign({}, headers, { Prefer: 'return=representation' }),
         body: JSON.stringify({ data })
       });
       if (!rPatch.ok) throw new Error('gravacao_' + rPatch.status);
       const gravados = await rPatch.json();
-      if (!gravados || !gravados.length) throw new Error('gravacao_sem_retorno');
+      if (!gravados || !gravados.length) continue; // outra gravação passou na frente
 
       // Confere a gravação relendo o status dos lotes marcados —
       // no lotesInfo E nas bolinhas.
@@ -268,6 +279,9 @@ module.exports = async (req, res) => {
         return !pt || pt.status !== 'reservado';
       });
       if (naoConfirmados.length || pontosNaoConfirmados.length) throw new Error('gravacao_nao_confirmada');
+    }
+
+    break;
     }
 
     // 4) Conflitos ficam registrados pro escritório (o cliente segue o fluxo).
