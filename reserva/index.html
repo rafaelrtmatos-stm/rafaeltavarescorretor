@@ -3131,6 +3131,13 @@ function montarMensagemCadastro(){
     ? `PAGAMENTO: À VISTA\nVALOR DO LOTE: ${valorAvistaFmt()}\n`
     : `${empUsaPlano()?`VALOR DA RESERVA: ${lotes.length>0?valorReservaFmt(lotes.length):'—'}\n`:''}${linhaPlano}${empEhPaes()?'ENTRADA: R$ 500,00\nPARCELAS: 100x de R$ 300,00\nVALOR TOTAL: R$ 30.500,00\n':''}DATA DE VENCIMENTO: ${vencFmt}\n`);
 
+  // Lotes do mapa em quadras diferentes: a quadra e o lote saem junto do
+  // valor de cada uma (mapaBlocoPagamento), pra ninguém trocar os lotes.
+  const linhaEmp=`EMPREENDIMENTO: ${empNome ? empNome.toUpperCase() : '—'}\n`;
+  const blocoLotes=(mapaSel&&mapaGruposPorQuadra().length>1)
+    ? linhaEmp
+    : `LOTE: ${listaLotes || '—'}\nQUADRA: ${listaQuadras || '—'}\n${linhaEmp}`;
+
   const msg = 
 `CADASTRO DO COMPRADOR
 
@@ -3144,10 +3151,7 @@ N°: ${document.getElementById('numero').value.trim()}
 BAIRRO: ${document.getElementById('bairro').value.trim().toUpperCase()}
 CEP: ${document.getElementById('cep').value.trim()}
 CONTATO: ${contatosString}
-LOTE: ${listaLotes || '—'}
-QUADRA: ${listaQuadras || '—'}
-EMPREENDIMENTO: ${empNome ? empNome.toUpperCase() : '—'}
-${blocoPagamento}
+${blocoLotes}${blocoPagamento}
 VENDEDOR: RAFAEL TAVARES`;
 
   return msg;
@@ -3318,18 +3322,42 @@ function mapaPrefillAvista(){
   formatarMoedaInput(el);
 }
 
+// Lotes escolhidos agrupados por quadra, em ordem.
+function mapaGruposPorQuadra(){
+  const por={}, ordem=[];
+  mapaTotais().itens.forEach(function(i){
+    const q=String(i.quadra);
+    if(!por[q]){ por[q]=[]; ordem.push(q); }
+    por[q].push(i);
+  });
+  return ordem.map(function(q){ return { quadra:q, itens:por[q] }; });
+}
+
+// Valor, entrada e parcelas somados, no modelo de cadastro da imobiliária.
+function mapaLinhasValores(itens){
+  const soma=function(c){ return itens.reduce(function(s,i){ return s+(parseFloat(i.regra[c])||0); },0); };
+  if(pagamentoAvista) return 'VALOR TOTAL: '+fmtBRLMapa(soma('valor'))+'\n';
+  const por={}, vezes=[];
+  itens.forEach(function(i){
+    const n=String(i.regra.parcelas);
+    if(!(n in por)){ por[n]=0; vezes.push(n); }
+    por[n]+=parseFloat(i.regra.parcela)||0;
+  });
+  return 'VALOR TOTAL: '+fmtBRLMapa(soma('valor'))
+    +'\nENTRADA: '+fmtBRLMapa(soma('entrada'))
+    +'\nQUANTIDADE DE PARCELAS: '+vezes.map(function(n){ return n+'x DE '+fmtBRLMapa(por[n]); }).join(' + ')+'\n';
+}
+
+// Modelo aprovado pelo Rafael em 25/12/2026: uma quadra = modelo simples;
+// quadras diferentes = um bloco por quadra, sem linhas em branco no meio.
 function mapaBlocoPagamento(vencFmt){
-  const t=mapaTotais();
-  if(pagamentoAvista){
-    return 'PAGAMENTO: À VISTA\nVALOR TOTAL: '+(t.itens.length?fmtBRLMapa(t.valor):valorAvistaFmt())+'\n';
-  }
-  if(!t.itens.length){
-    return 'DATA DE VENCIMENTO: '+vencFmt+'\n';
-  }
-  const linhas=t.itens.map(function(i){
-    return 'LOTE '+i.lote+' (QUADRA '+i.quadra+'): ENTRADA '+fmtBRLMapa(i.regra.entrada)+' + '+i.regra.parcelas+'x DE '+fmtBRLMapa(i.regra.parcela)+' — TOTAL '+fmtBRLMapa(i.regra.valor);
-  }).join('\n');
-  return linhas+'\nENTRADA TOTAL: '+fmtBRLMapa(t.entrada)+'\nVALOR TOTAL: '+fmtBRLMapa(t.valor)+'\nDATA DE VENCIMENTO: '+vencFmt+'\n';
+  const t=mapaTotais(), grupos=mapaGruposPorQuadra();
+  const fim=pagamentoAvista ? 'PAGAMENTO: À VISTA\n' : 'DATA DE VENCIMENTO: '+vencFmt+'\n';
+  if(!t.itens.length) return pagamentoAvista ? 'VALOR TOTAL: '+valorAvistaFmt()+'\n'+fim : fim;
+  if(grupos.length===1) return mapaLinhasValores(t.itens)+fim;
+  return grupos.map(function(g){
+    return 'QUADRA: '+g.quadra+'\nLOTE: '+g.itens.map(function(i){ return i.lote; }).join(', ')+'\n'+mapaLinhasValores(g.itens);
+  }).join('')+fim;
 }
 
 function mapaResumoPlanoHtml(){
