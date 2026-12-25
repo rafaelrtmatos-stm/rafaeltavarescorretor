@@ -23,7 +23,7 @@
   '.vr-box .vr-hd{position:absolute;inset:0;opacity:0;pointer-events:none}.vr-box .vr-hd.on{opacity:1}'+
   '.vr-som{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 24px;border:0;border-radius:999px;background:#c9a24b;color:#0e1c33;font:700 17px Inter,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer;white-space:nowrap}'+
   '.vr-som.baixo{top:auto;bottom:10px;transform:translateX(-50%);padding:11px 22px;font-size:15px}'+
-  '.vr-passos{position:absolute;inset:0;overflow:auto;background:#0e1c33;padding:28px 24px;display:flex;flex-direction:column;justify-content:center}'+
+  '.vr-passos{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;background:#0e1c33;padding:28px 24px;display:flex;flex-direction:column;justify-content:center}'+
   '.vr-passos p{margin:0 0 14px;font-size:15px;color:#e6c65c}.vr-passos h2{margin:0 0 14px;font-size:22px;line-height:1.3;color:#fff}'+
   '.vr-passos ol{margin:0;padding-left:26px}.vr-passos li{font-size:17px;line-height:1.45;margin-bottom:12px}'+
   '.vr-pe{flex:0 0 auto;width:100%;max-width:480px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}'+
@@ -38,16 +38,29 @@
   wrap.insertBefore(card,wrap.firstChild);
   card.addEventListener('click',function(){abrir(false);});
 
+  // Trava a página de trás. No iPhone, overflow:hidden no body não segura
+  // a rolagem: o body é fixado no ponto em que está e volta pra ele ao fechar.
+  function travarPagina(){
+    var y=window.pageYOffset||0, h=document.documentElement, b=document.body, c=['position','top','left','right','width','overflow'], antes={}, hOv=h.style.overflow, hSb=h.style.scrollBehavior;
+    c.forEach(function(k){ antes[k]=b.style[k]; });
+    h.style.overflow='hidden'; b.style.overflow='hidden'; b.style.position='fixed'; b.style.top=-y+'px'; b.style.left='0'; b.style.right='0'; b.style.width='100%';
+    return function(){
+      c.forEach(function(k){ b.style[k]=antes[k]; }); h.style.overflow=hOv;
+      h.style.scrollBehavior='auto'; window.scrollTo(0,y); h.style.scrollBehavior=hSb;
+    };
+  }
   var aberto=false;
   function abrir(doMapa){
     if(aberto) return; aberto=true;
-    var antes=document.activeElement, overflow=document.body.style.overflow;
+    var antes=document.activeElement;
     var ov=document.createElement('div');
     ov.className='vr-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','Como funciona a reserva');
     ov.innerHTML='<div class="vr-box"><video playsinline webkit-playsinline preload="auto" poster="'+CAPA+'"></video>'+
       '<video class="vr-hd" playsinline webkit-playsinline muted preload="auto" tabindex="-1" aria-hidden="true"></video><div class="vr-passos" hidden><p></p><h2>Como funciona a reserva</h2><ol><li>Escolha o lote no mapa</li><li>Envie os seus dados</li><li>Faça o pagamento no CNPJ da imobiliária</li><li>Envie o comprovante</li></ol></div>'+
       '<button type="button" class="vr-som" hidden></button></div><div class="vr-pe"><button type="button" class="vr-pular">Pular e reservar</button></div>';
-    document.body.appendChild(ov); document.body.style.overflow='hidden';
+    document.body.appendChild(ov); var destravar=travarPagina();
+    // Arrastar o dedo sobre o vídeo não mexe em nada; só o passo a passo rola.
+    ov.addEventListener('touchmove',function(e){ if(e.touches.length<2&&!(e.target.closest&&e.target.closest('.vr-passos'))&&e.cancelable) e.preventDefault(); },{passive:false});
     var v=ov.querySelector('video'), som=ov.querySelector('.vr-som'), passos=ov.querySelector('.vr-passos'), aviso=passos.querySelector('p'), pular=ov.querySelector('.vr-pular');
     var espera=null, fim=false, hd=ov.querySelector('.vr-hd'), rel=null, hdErro=0, naTela=false;
     function hdSai(){ naTela=false; hd.classList.remove('on'); }
@@ -78,7 +91,7 @@
     function tocou(){ clearTimeout(espera); espera=null; passos.hidden=true; som.style.visibility=''; }
     function falhou(){ if(fim) return; clearTimeout(espera); espera=null; aviso.textContent='Não deu para carregar o vídeo, mas o passo a passo é este:'; passos.hidden=false; som.hidden=true; pular.textContent='Continuar minha reserva'; }
     function fechar(){ if(fim) return; fim=true; clearInterval(rel); clearTimeout(espera); hd.pause(); hd.removeAttribute('src'); hd.load(); try{localStorage.setItem(CHAVE,'1');}catch(e){}
-      v.pause(); v.removeAttribute('src'); v.load(); document.removeEventListener('keydown',tecla); ov.remove(); document.body.style.overflow=overflow; aberto=false;
+      v.pause(); v.removeAttribute('src'); v.load(); document.removeEventListener('keydown',tecla); ov.remove(); destravar(); aberto=false;
       try{(antes&&antes.focus?antes:card).focus({preventScroll:true});}catch(e){} }
     function tecla(e){ if(e.key==='Escape') fechar(); if(e.key==='Tab'){ var b=[].filter.call(ov.querySelectorAll('button'),function(x){return !x.hidden;}); var i=b.indexOf(document.activeElement); e.preventDefault(); b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus(); } }
     function botao(t,baixo){ som.textContent=t; som.classList.toggle('baixo',!!baixo); som.hidden=false; }
