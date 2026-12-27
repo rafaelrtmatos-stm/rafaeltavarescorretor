@@ -95,6 +95,25 @@ async function pegarNoMapaReservas(empId, chaves, headers) {
   throw new Error('mapa_reservas_ocupado');
 }
 
+// Guarda o cadastro da reserva (26/12/2026) para o Rafael continuar a
+// venda no Rumo pelo link da mensagem. A tabela só abre com a chave do
+// servidor. O código nasce na página do cliente. Nunca trava o envio.
+async function guardarReserva(b, empId, lotes) {
+  const codigo = String(b.codigo || '');
+  const mensagem = txt(b.cadastro, 3000);
+  if (!/^[a-z0-9]{24}$/.test(codigo) || !mensagem) return;
+  const h = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+  const url = SB + '/rest/v1/reservas_site';
+  const nome = txt(b.nome, 160).replace(/[<>]/g, '').trim() || 'Cliente do site';
+  try {
+    const p = { method: 'PATCH', headers: Object.assign({}, h, { Prefer: 'return=representation' }), body: JSON.stringify(Object.assign({ nome, mensagem }, lotes && lotes.length ? { lotes } : {})) };
+    const u = await fetch(url + '?codigo=eq.' + codigo + '&empreendimento_id=eq.' + encodeURIComponent(empId) + '&situacao=eq.aberta&select=codigo', p);
+    if (u.ok && (await u.json()).length) return;
+    const g = await fetch(url, { method: 'POST', headers: Object.assign({}, h, { Prefer: 'return=minimal' }), body: JSON.stringify({ codigo, empreendimento_id: empId, lotes: lotes || [], nome, mensagem }) });
+    if (!g.ok) console.error('[reserva] cadastro nao guardado: ' + g.status);
+  } catch (e) { console.error('[reserva] cadastro nao guardado'); }
+}
+
 async function registrarAviso(lead, texto) {
   try {
     await fetch(SB + '/rest/v1/site_leads', {
@@ -147,6 +166,13 @@ module.exports = async (req, res) => {
   }
 
   const headers = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+
+  // O cliente tirou os lotes que já estavam reservados e seguiu: os outros
+  // já estão marcados, só o cadastro muda.
+  if (b.so_cadastro === true) {
+    await guardarReserva(b, empId, null);
+    return res.status(200).json({ ok: true });
+  }
 
   try {
     let marcados = [];
@@ -284,6 +310,8 @@ module.exports = async (req, res) => {
     break;
     }
 
+    await guardarReserva(b, empId, marcados.concat(soNoMapa).map((k) => { const i = k.indexOf('-'); return chaveLote(k.slice(0, i), k.slice(i + 1)); }));
+
     // 4) Conflitos ficam registrados pro escritório (o cliente segue o fluxo).
     if (conflitos.length > 0) {
       const lista = conflitos.map((c) => 'Q' + c.lote.replace('-', ' L') + ' (' + c.motivo + ')').join('; ');
@@ -293,6 +321,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: true, marcados: marcados.concat(soNoMapa), conflitos });
   } catch (e) {
     // Falha de gravação NÃO trava o cliente: registra e responde o erro.
+    await guardarReserva(b, empId, null);
     await registrarAviso(lead, 'FALHA na ponte da reserva (' + String(e && e.message || 'erro') + ') — lotes pedidos: ' + pedidos.map((p) => p.chave).join(', '));
     return res.status(502).json({ ok: false, erro: 'gravacao_falhou', detalhe: String(e && e.message || '') });
   }

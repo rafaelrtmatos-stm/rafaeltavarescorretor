@@ -3423,6 +3423,7 @@ function conflitoContinuarSem(){
   conflitoFechar();
   // Os lotes restantes JÁ foram marcados pela ponte nesta mesma
   // chamada — não chama a ponte de novo, só abre o WhatsApp.
+  atualizarCadastroGuardado();
   abrirWhatsMapa();
 }
 function abrirWhatsMapa(){
@@ -3430,7 +3431,7 @@ function abrirWhatsMapa(){
   confirmarDocumentoPaes(function(){
     try{ sessionStorage.removeItem('reservaMapa'); sessionStorage.removeItem('paes2Sel'); }catch(e){}
     limparRascunhoAposEnvio();
-    window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank','noopener');
+    window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg+linhaContinuar()),'_blank','noopener');
   });
 }
 
@@ -3442,6 +3443,30 @@ function abrirWhatsMapa(){
 // cliente. Retorna uma Promise com a resposta da ponte (ou null) —
 // quem vem do MAPA aguarda a resposta pra avisar de conflito na hora
 // (ver enviarMapa); os demais chamadores ignoram o retorno.
+// Link para o Rafael continuar a venda no Rumo (26/12/2026). Leva só um
+// código sorteado aqui; os dados ficam no servidor e só abrem com o login dele.
+const CODIGO_RESERVA=(function(){
+  try{
+    const a='abcdefghijklmnopqrstuvwxyz0123456789',b=new Uint8Array(96);let s='';
+    crypto.getRandomValues(b);
+    for(let i=0;i<b.length&&s.length<24;i++) if(b[i]<252) s+=a[b[i]%36];
+    return s.length===24?s:'';
+  }catch(e){ return ''; }
+})();
+let reservaGuardada=false;
+function linhaContinuar(){
+  return reservaGuardada?'\n\nCONTINUAR A VENDA (corretor): https://www.rumoaomilhao.imb.br/?continuar='+CODIGO_RESERVA:'';
+}
+function atualizarCadastroGuardado(){
+  try{
+    const empSel=document.getElementById('emp-lote');
+    if(!reservaGuardada||!empSel||!empSel.value) return;
+    fetch('/api/reservar-lote',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
+      body:JSON.stringify({so_cadastro:true,codigo:CODIGO_RESERVA,cadastro:montarMensagemCadastro(),empreendimento_id:empSel.value,
+        nome:document.getElementById('nome')?document.getElementById('nome').value.trim():'',lotes:obterLotesDaReserva()})
+    }).catch(function(){});
+  }catch(e){}
+}
 function marcarReservaNoMapa(){
   try{
     const empSel=document.getElementById('emp-lote');
@@ -3452,6 +3477,7 @@ function marcarReservaNoMapa(){
       return l.quadra && l.lote && l.quadra!=='—' && l.lote!=='—';
     });
     if(!lotes.length) return Promise.resolve(null);
+    reservaGuardada=!!CODIGO_RESERVA;
     return fetch('/api/reservar-lote',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
@@ -3460,7 +3486,9 @@ function marcarReservaNoMapa(){
         empreendimento_nome:empNome,
         nome:document.getElementById('nome')?document.getElementById('nome').value.trim():'',
         telefone:document.getElementById('contato1')?document.getElementById('contato1').value.trim():'',
-        lotes:lotes
+        lotes:lotes,
+        codigo:CODIGO_RESERVA,
+        cadastro:montarMensagemCadastro()
       }),
       keepalive:true
     }).then(function(r){ return r.json().catch(function(){ return null; }); })
@@ -3505,7 +3533,7 @@ function enviar(){
   } catch(e) {}
 
   marcarReservaNoMapa();
-  confirmarDocumentoPaes(function(){ limparRascunhoAposEnvio(); window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank', 'noopener');});
+  confirmarDocumentoPaes(function(){ limparRascunhoAposEnvio(); window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg+linhaContinuar()),'_blank', 'noopener');});
 }
 
 function copiarCadastro(){
@@ -3625,7 +3653,7 @@ function popupEnviarWhatsapp(){
   if(mapaSel){ enviarMapa(); return; }
   const msg=montarMensagemCadastro();
   marcarReservaNoMapa();
-  confirmarDocumentoPaes(function(){ limparRascunhoAposEnvio(); window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg),'_blank', 'noopener');});
+  confirmarDocumentoPaes(function(){ limparRascunhoAposEnvio(); window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg+linhaContinuar()),'_blank', 'noopener');});
 }
 
 function popupCopiarDados(){
