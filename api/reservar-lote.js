@@ -128,7 +128,7 @@ async function dispararAutomatico(dados) {
       if (!seg || String(seg).length < 16) return;
       segredoAutoCache = { valor: String(seg), ate: Date.now() + 10 * 60 * 1000 };
     }
-    fetch('https://www.rumoaomilhao.imb.br/api/reservas-site/automatico', {
+    fetch('https://www.rumoaomilhao.imb.br/api/reserva-automatica', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-reserva-automatica-segredo': segredoAutoCache.valor },
       body: JSON.stringify(dados)
