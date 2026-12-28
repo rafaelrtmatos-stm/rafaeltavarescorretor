@@ -338,6 +338,17 @@ select.input option{background:#FFFFFF;color:#1A1710}
 .doc-paes-ok{width:100%;background:var(--gold);color:#fff;border:0;padding:14px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}
 .doc-paes-ok:disabled{opacity:.45;cursor:not-allowed}
 .doc-paes-voltar{margin-top:10px;font-size:12px;color:var(--text3);background:none;border:0;cursor:pointer}
+/* ── POP-UP DE CAMPOS FALTANDO (item 5 do pacote, 27/12/2026) ── */
+.faltam-box{text-align:left}
+.faltam-ic{width:48px;height:48px;border-radius:50%;background:#FDF3E3;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;margin:2px auto 10px;font-size:26px;font-weight:800;color:var(--gold);font-family:'Inter',sans-serif;line-height:1}
+.faltam-box .faltam-titulo{font-family:'Inter',sans-serif;font-size:17px;font-weight:800;color:var(--text);text-align:center;margin-bottom:10px}
+.faltam-box .faltam-sub{font-size:12.5px;color:var(--text2);margin-bottom:4px}
+.faltam-lista{list-style:none;margin:0 0 10px;padding:0}
+.faltam-lista li{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;color:var(--text);padding:3.5px 0}
+.faltam-lista li::before{content:'';width:8px;height:8px;border-radius:50%;background:#d9463f;flex:none}
+.faltam-box .faltam-nota{font-size:11.5px;color:var(--text3);margin-bottom:16px}
+.faltam-ok{width:100%;background:#16130D;color:#fff;border:0;padding:13px;border-radius:12px;font-weight:700;font-size:14.5px;cursor:pointer;font-family:'Inter',sans-serif}
+.faltam-ok:active{transform:scale(.99)}
 .popup-overlay.aberto{display:flex;animation:popupFundoFade .35s ease-out both}
 @keyframes popupFundoFade{from{opacity:0}to{opacity:1}}
 .popup-confete{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:600}
@@ -3045,18 +3056,92 @@ function irParaStep(stepAlvo){
   document.getElementById('steps-bar')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
+// ── POP-UP DE CAMPOS FALTANDO (item 5 do pacote, 27/12/2026) ──
+// Quando a validação da conclusão barra o envio, em vez de só pintar os
+// campos de vermelho, abre um pop-up listando o que falta; no OK, a
+// página rola e foca direto no primeiro campo que falta.
+// Campos de cada etapa, na ordem em que aparecem na tela, com o nome
+// exibido no pop-up. "foco" = campo visível que recebe o foco quando o
+// campo validado é oculto (nascimento); "tambem" = elementos ligados ao
+// mesmo campo que também podem carregar a classe de erro.
+const CAMPOS_ETAPA_FALTAM = {
+  1: [
+    {id:'nome', rotulo:'Nome completo'},
+    {id:'rg', rotulo:'RG'},
+    {id:'cpf', rotulo:'CPF'},
+    {id:'nascimento', rotulo:'Data de nascimento', foco:'nasc-dia', tambem:['nasc-dia','nasc-mes','nasc-ano']},
+    {id:'genero', rotulo:'Gênero'},
+    {id:'estado-civil', rotulo:'Estado civil'},
+    {id:'contato1', rotulo:'Contato / WhatsApp'},
+    {id:'contato2', rotulo:'Contato 2'}
+  ],
+  2: [
+    {id:'cep', rotulo:'CEP'},
+    {id:'endereco', rotulo:'Endereço (Rua / Avenida)'},
+    {id:'numero', rotulo:'Número'},
+    {id:'bairro', rotulo:'Bairro'},
+    {id:'cidade', rotulo:'Cidade'},
+    {id:'uf', rotulo:'UF'}
+  ],
+  3: [
+    {id:'vencimento', rotulo:'Data de vencimento da 1ª parcela'}
+  ]
+};
+let __faltamAlvo = null;
+function coletarFaltantes(step){
+  const lista = [];
+  (CAMPOS_ETAPA_FALTAM[step]||[]).forEach(function(c){
+    const ids = [c.id].concat(c.tambem||[]);
+    const comErro = ids.some(function(id){
+      const el = document.getElementById(id);
+      return !!el && el.classList.contains('erro');
+    });
+    if(comErro) lista.push(c);
+  });
+  return lista;
+}
+function mostrarPopupFaltantes(step){
+  const lista = coletarFaltantes(step);
+  if(!lista.length) return false;
+  const ul = document.getElementById('faltam-lista');
+  if(!ul) return false;
+  ul.innerHTML = lista.map(function(c){
+    return '<li>' + c.rotulo.replace(/</g,'&lt;') + '</li>';
+  }).join('');
+  const primeiro = lista[0];
+  __faltamAlvo = document.getElementById(primeiro.foco || primeiro.id);
+  document.getElementById('faltam-overlay').classList.add('aberto');
+  return true;
+}
+function faltamOk(){
+  document.getElementById('faltam-overlay').classList.remove('aberto');
+  const alvo = __faltamAlvo;
+  __faltamAlvo = null;
+  if(alvo){
+    setTimeout(function(){
+      try{ alvo.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
+      setTimeout(function(){
+        try{ alvo.focus({preventScroll:true}); }catch(e){ try{ alvo.focus(); }catch(e2){} }
+      }, 350);
+    }, 60);
+  }
+}
+
 // ── ENVIAR WHATSAPP (ESTRUTURA EXATA DO MODELO SOLICITADO) ──
 function validarFormulario(){
   if(!validarStep1()){
     atualizarIndicadorSteps(1);
+    mostrarPopupFaltantes(1);
     return false;
   }
   if(!validarStep2()){
     atualizarIndicadorSteps(2);
+    mostrarPopupFaltantes(2);
     return false;
   }
   if(!validarStep3()){
     atualizarIndicadorSteps(3);
+    mostrarPopupFaltantes(3);
     return false;
   }
   return true;
@@ -3858,6 +3943,16 @@ async function compartilharCartaoPix(){
 }
 </script>
 <script src="/assets/lead-modal.js" defer></script>
+<div id="faltam-overlay" class="doc-paes-overlay">
+  <div class="doc-paes-box faltam-box">
+    <div class="faltam-ic">!</div>
+    <h3 class="faltam-titulo">Falta preencher</h3>
+    <p class="faltam-sub">Está faltando:</p>
+    <ul class="faltam-lista" id="faltam-lista"></ul>
+    <p class="faltam-nota">Complete esses campos pra concluir a reserva.</p>
+    <button type="button" class="faltam-ok" onclick="faltamOk()">OK</button>
+  </div>
+</div>
 <div id="conflito-overlay" class="doc-paes-overlay">
   <div class="doc-paes-box">
     <div class="doc-paes-ic">⚠️</div>
