@@ -95,6 +95,47 @@ async function pegarNoMapaReservas(empId, chaves, headers) {
   throw new Error('mapa_reservas_ocupado');
 }
 
+// Linha do mapa de reservas com a configuração (pacote automático,
+// 27/12/2026): a ponte lê UMA vez e decide o caminho — Automático
+// ligado muda a elegibilidade; Reservar automático dispara o aviso
+// pro Rumo no fim. Falha aqui nunca trava o cliente: sem a linha,
+// vale o comportamento de sempre.
+async function lerLinhaMapaReservas(empId, headers) {
+  const url = SB + '/rest/v1/mapas_reserva?empreendimento_id=eq.' + encodeURIComponent(empId) + '&select=ligado,lotes,config';
+  const r = await fetch(url, { headers });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('mapa_reservas_' + r.status);
+  const m = (await r.json())[0];
+  if (!m) return null;
+  return { ligado: !!m.ligado, lotes: m.lotes || {}, config: MR.configDe(m) };
+}
+
+// RESERVAR AUTOMÁTICO (27/12/2026): avisa o Rumo (fogo-e-esquece) que
+// uma reserva foi concluída, pra ele postar a marcação no grupo e
+// mandar o cartão Pix pro cliente — SÓ se a opção estiver ligada lá
+// (o Rumo confere de novo antes de fazer qualquer coisa). O segredo
+// fica guardado na configuração compartilhada e só é lido aqui no
+// servidor. Nada disto trava nem atrasa a resposta ao cliente.
+let segredoAutoCache = { valor: '', ate: 0 };
+async function dispararAutomatico(dados) {
+  try {
+    if (!segredoAutoCache.valor || segredoAutoCache.ate < Date.now()) {
+      const h = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+      const r = await fetch(SB + '/rest/v1/app_config?user_id=eq.shared&select=data', { headers: h });
+      if (!r.ok) return;
+      const rows = await r.json();
+      const seg = rows && rows[0] && rows[0].data && rows[0].data.reservaAutomaticaSegredo;
+      if (!seg || String(seg).length < 16) return;
+      segredoAutoCache = { valor: String(seg), ate: Date.now() + 10 * 60 * 1000 };
+    }
+    fetch('https://www.rumoaomilhao.imb.br/api/reservas-site/automatico', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-reserva-automatica-segredo': segredoAutoCache.valor },
+      body: JSON.stringify(dados)
+    }).catch(() => {});
+  } catch (e) { /* automático nunca quebra a reserva */ }
+}
+
 // Guarda o cadastro da reserva (26/12/2026) para o Rafael continuar a
 // venda no Rumo pelo link da mensagem. A tabela só abre com a chave do
 // servidor. O código nasce na página do cliente. Nunca trava o envio.
@@ -179,6 +220,15 @@ module.exports = async (req, res) => {
     let conflitos = [];
     let soNoMapa = [];
     let doMapa; // o mapa de reservas é consultado uma vez só
+    // Pacote automático (27/12/2026): a linha do mapa de reservas diz
+    // o caminho. Automático ligado (com o mapa ligado) troca a
+    // elegibilidade pela classificação do oficial; desligado, TUDO
+    // segue exatamente como sempre foi.
+    const cfgMapa = await lerLinhaMapaReservas(empId, headers).catch(() => null);
+    const autoOn = !!(cfgMapa && cfgMapa.ligado && cfgMapa.config.automatico);
+    if (autoOn) doMapa = null; // no Automático não há tomada na lista manual
+    const classes = new Map(); // chave do pedido → classe (livre/dele/outro/vendido) antes de marcar
+    const entradaPorFaixa = new Map(); // chave → entrada da faixa (preenchido na tentativa que grava)
     // Trava de versão (igual ao Rumo): grava só se o cadastro ainda for o
     // que foi lido. Se outra gravação passou na frente, lê e decide de novo.
     for (let tentativa = 0; ; tentativa++) {
@@ -199,6 +249,7 @@ module.exports = async (req, res) => {
     // folha do mapa (/mapa-paes-2-etapa/): "Q8:1.2.3. Q9:..." vira o
     // conjunto de chaves "8-1", "8-2"... Sem script, sem checagem.
     const faixaSet = new Set();
+    const faixaEntrada = new Map(); // chave → valor da entrada da faixa
     const regras = Array.isArray(data.precosRegras) ? data.precosRegras : [];
     for (const r of regras) {
       const script = String((r && r.script) || '');
@@ -207,7 +258,12 @@ module.exports = async (req, res) => {
       while ((mf = reFaixa.exec(script)) !== null) {
         const qf = String(parseInt(mf[1], 10));
         for (const lf of mf[2].split('.')) {
-          if (lf) faixaSet.add(qf + '-' + String(parseInt(lf, 10)));
+          if (lf) {
+            const fk = qf + '-' + String(parseInt(lf, 10));
+            faixaSet.add(fk);
+            const ent = Number(r && r.entrada);
+            if (Number.isFinite(ent) && ent > 0 && !faixaEntrada.has(fk)) { faixaEntrada.set(fk, ent); entradaPorFaixa.set(fk, ent); }
+          }
         }
       }
     }
@@ -251,6 +307,34 @@ module.exports = async (req, res) => {
         conflitos.push({ lote: p.chave, motivo: 'lote_nao_encontrado' });
         continue;
       }
+      // Classe do lote ANTES de qualquer marcação (o Rumo usa pra
+      // separar o que era livre do que era reserva dele).
+      const classePedido = MR.classificar(ponto || (chave ? lotesInfo[chave] : null) || {}, Date.now());
+      classes.set(p.chave, classePedido);
+      if (autoOn) {
+        // AUTOMÁTICO: quem manda é a classificação do oficial.
+        if (classePedido === 'vendido') {
+          conflitos.push({ lote: p.chave, motivo: 'ja_' + String(statusAtual).replace(/[^a-z-]/gi, '') });
+          continue;
+        }
+        if (classePedido === 'outro') {
+          conflitos.push({ lote: p.chave, motivo: 'ja_reservado' });
+          continue;
+        }
+        if (classePedido === 'dele') {
+          // Reserva ativa dele: só passa com "Vender meus reservados"
+          // — e mesmo assim sem mexer no oficial (já está reservado).
+          if (cfgMapa.config.venderMeusReservados) soNoMapa.push(chave);
+          else conflitos.push({ lote: p.chave, motivo: 'reservado_corretor' });
+          continue;
+        }
+        if (semPreco(p)) {
+          conflitos.push({ lote: p.chave, motivo: 'sem_preco_definido' });
+          continue;
+        }
+        // livre: cai pra marcação normal logo abaixo (doMapa é null
+        // no Automático e o status é 'disponivel').
+      }
       if (doMapa) {
         if (semPreco(p) && !MR.vendido(statusAtual)) {
           conflitos.push({ lote: p.chave, motivo: 'sem_preco_definido' });
@@ -262,7 +346,11 @@ module.exports = async (req, res) => {
         }
         if (statusAtual !== 'disponivel') { soNoMapa.push(chave); continue; }
       }
-      if (statusAtual !== 'disponivel') {
+      // No Automático, lote livre com reserva VENCIDA ainda está
+      // 'reservado' no papel — a classificação manda e ele é marcado
+      // de novo pro cliente (a reserva velha já era).
+      const autoLivre = autoOn && classePedido === 'livre';
+      if (statusAtual !== 'disponivel' && !autoLivre) {
         conflitos.push({ lote: p.chave, motivo: 'ja_' + String(statusAtual).replace(/[^a-z-]/gi, '') });
         continue;
       }
@@ -311,6 +399,29 @@ module.exports = async (req, res) => {
     }
 
     await guardarReserva(b, empId, marcados.concat(soNoMapa).map((k) => { const i = k.indexOf('-'); return chaveLote(k.slice(0, i), k.slice(i + 1)); }));
+
+    // RESERVAR AUTOMÁTICO (27/12/2026): avisa o Rumo dos lotes que
+    // este cliente levou — livres (marcados agora) separados das
+    // reservas dele (soNoMapa com classe 'dele'). O Rumo confere a
+    // opção de novo antes de postar no grupo ou mandar o Pix.
+    if (cfgMapa && cfgMapa.config.reservarAutomatico && /^[a-z0-9]{24}$/.test(String(b.codigo || ''))) {
+      const normK = (k) => { const i = k.indexOf('-'); return chaveLote(k.slice(0, i), k.slice(i + 1)); };
+      const dele = soNoMapa.map(normK).filter((k) => classes.get(k) === 'dele');
+      const livres = marcados.map(normK);
+      if (livres.length || dele.length) {
+        let entrada = 0;
+        for (const k of livres.concat(dele)) entrada += entradaPorFaixa.get(k) || 0;
+        dispararAutomatico({
+          codigo: String(b.codigo),
+          empreendimento_id: empId,
+          telefone: lead.telefone,
+          nome: lead.nome,
+          livres,
+          dele,
+          entrada: entrada > 0 ? entrada : null
+        });
+      }
+    }
 
     // 4) Conflitos ficam registrados pro escritório (o cliente segue o fluxo).
     if (conflitos.length > 0) {

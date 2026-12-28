@@ -509,7 +509,7 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
 </script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
-<script src="/assets/mapa-reservas.js?v=1"></script>
+<script src="/assets/mapa-reservas.js?v=2"></script>
 <script>
 (function(){
   var W=4681, H=3312, ZN=6, ID='1798049392345';
@@ -543,7 +543,7 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
   function convX(v){ return v; }
   function convY(v){ return v; }
   function status(p){ return p.status||'disponivel'; }
-  function cor(s){ if(s==='disponivel')return'#3b82f6'; if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva')return'#eab308'; return'#ef4444'; }
+  function cor(s){ if(s==='disponivel')return'#3b82f6'; if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva')return'#eab308'; if(s==='dele')return'#111827'; return'#ef4444'; }
   function aplicarImg(urlBruta){
     var url=safeUrl(urlBruta||'');
     if(url===imgAtual) return;
@@ -577,7 +577,7 @@ document.querySelectorAll('.faq-q').forEach(function(btn){
   }
   function desenhar(){
     var d=0,r=0,v=0;
-    pontos.forEach(function(p){ var s=status(p); if(s==='disponivel')d++; else if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva')r++; else v++; });
+    pontos.forEach(function(p){ var s=status(p); if(s==='disponivel')d++; else if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva'||s==='dele')r++; else v++; });
     var e; if(e=document.getElementById('stat-disp'))e.textContent=d; if(e=document.getElementById('stat-res'))e.textContent=r; if(e=document.getElementById('stat-vend'))e.textContent=v;
     if(e=document.getElementById('total-lotes'))e.textContent=pontos.length;
     if(mini){ mini.querySelectorAll('.dot').forEach(function(x){x.remove();});

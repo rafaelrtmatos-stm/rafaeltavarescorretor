@@ -258,7 +258,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 </script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
-<script src="/assets/mapa-reservas.js?v=1"></script>
+<script src="/assets/mapa-reservas.js?v=2"></script>
 <script>
 (function(){
   var W=6621, H=1650, ZN=6, ID='1798049392345';
@@ -394,7 +394,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   }
   function num(v){ var n=parseFloat(v); return isFinite(n)?n:0; }
   function status(p){ return p.status||'disponivel'; }
-  function cor(s){ if(s==='disponivel')return'#3b82f6'; if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva')return'#eab308'; return'#ef4444'; }
+  function cor(s){ if(s==='disponivel')return'#3b82f6'; if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva')return'#eab308'; if(s==='dele')return'#111827'; return'#ef4444'; }
   // ── Enquadramento = CAIXA DAS BOLINHAS (regra do Rafael, 23/12/2026) ──
   // Caixa = min/max de xPercent/yPercent dos mapaPontos, com margem de
   // ~2% do tamanho da caixa em cada lado (limitada à imagem). É ela que
@@ -513,7 +513,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   }
   function desenhar(){
     var d=0,r=0,v=0;
-    pontos.forEach(function(p){ var s=status(p); if(s==='disponivel')d++; else if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva')r++; else v++; });
+    pontos.forEach(function(p){ var s=status(p); if(s==='disponivel')d++; else if(s==='reservado'||s==='pre-reserva'||s==='pre_reserva'||s==='dele')r++; else v++; });
     var e; if(e=document.getElementById('n-disp'))e.textContent=d; if(e=document.getElementById('n-res'))e.textContent=r; if(e=document.getElementById('n-vend'))e.textContent=v;
     if(e=document.getElementById('n-total'))e.textContent=pontos.length;
     if(mini){ mini.querySelectorAll('.dot').forEach(function(x){x.remove();});
