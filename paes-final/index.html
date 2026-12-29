@@ -130,6 +130,15 @@ input.campo-erro { border-color: #dc2626; background: #2a0f0f; }
 /* MAPA EM TELA CHEIA */
 .mapa-fs { position: fixed; inset: 0; z-index: 1000; background: #000; display: none; }
 .mapa-fs.aberto { display: block; }
+/* GIRO DA TELA CHEIA (pedido do Rafael, 29/12/2026 — igual ao
+   Monitoramento do Rumo, PR #44): com a tela em pé, quem gira é a
+   PRÓPRIA camada da tela cheia (90° por CSS), já nas dimensões da
+   paisagem (largura = altura da tela, altura = largura da tela).
+   Um mecanismo só: a mesma classe .girar que gira a camada é a que
+   liga a conversão do toque no script — nada de trava nativa de
+   orientação nem de API de fullscreen brigando (e funciona no
+   navegador interno do WhatsApp, onde essas APIs nem existem). */
+.mapa-fs.girar { inset: auto; left: 50%; top: 50%; width: 100vh; height: 100vw; width: 100dvh; height: 100dvw; transform: translate(-50%,-50%) rotate(90deg); }
 #mapa-fs-leaflet { position: absolute; inset: 0; background: #000; }
 .mapa-fs-fechar { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 1001; width: 46px; height: 46px; border-radius: 50%; background: #000; border: 1px solid rgba(212,175,55,.65); color: #ecd27f; font-size: 26px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.6); }
 .mapa-fs-dica { position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1001; background: rgba(0,0,0,0.85); border: 1px solid var(--linha-ouro); color: rgba(255,255,255,.9); font-size: 12px; padding: 8px 14px; border-radius: 100px; white-space: nowrap; pointer-events: none; transition: opacity .6s; }
@@ -163,6 +172,17 @@ body.fs-aberto { overflow: hidden; }
 .ponto-hit { position: absolute; padding: 0; margin: 0; border: none; background: transparent; border-radius: 50%; pointer-events: auto; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; transform: translate(-50%,-50%); }
 .ponto-hit.sel { box-shadow: 0 0 0 3px var(--dourado), inset 0 0 0 2px rgba(255,255,255,.9); background: rgba(212,175,55,.22); }
 .ponto-hit.indisp { cursor: pointer; }
+/* TOQUE NO INDISPONÍVEL (regra do Rafael, 29/12/2026 16:16): a
+   bolinha TREME e PISCA — e nada mais acontece: não seleciona, não
+   abre cartão, não avança o funil. Na tela cheia quem anima é o
+   botão de toque sobre a bolinha (anel vermelho tremendo/piscando
+   bem em cima dela); na vista embutida, a própria bolinha. */
+.ponto-hit.nao-pode { animation: tremerHit .45s ease-in-out, piscarHit .45s ease-in-out; }
+@keyframes tremerHit { 0%,100%{ transform: translate(-50%,-50%); } 20%{ transform: translate(calc(-50% - 5px),-50%); } 40%{ transform: translate(calc(-50% + 5px),-50%); } 60%{ transform: translate(calc(-50% - 4px),-50%); } 80%{ transform: translate(calc(-50% + 4px),-50%); } }
+@keyframes piscarHit { 0%,100%{ box-shadow: 0 0 0 0 rgba(239,68,68,0); background: rgba(239,68,68,0); } 25%{ box-shadow: 0 0 0 3px rgba(239,68,68,.95), inset 0 0 0 2px rgba(255,255,255,.9); background: rgba(239,68,68,.28); } 50%{ box-shadow: 0 0 0 0 rgba(239,68,68,0); background: rgba(239,68,68,0); } 75%{ box-shadow: 0 0 0 3px rgba(239,68,68,.95), inset 0 0 0 2px rgba(255,255,255,.9); background: rgba(239,68,68,.28); } }
+.mapa-abrir-in .dot.nao-pode { animation: tremerMini .45s ease-in-out, piscarMini .45s ease-in-out; }
+@keyframes tremerMini { 0%,100%{ transform: translateX(0); } 20%{ transform: translateX(-4px); } 40%{ transform: translateX(4px); } 60%{ transform: translateX(-3px); } 80%{ transform: translateX(3px); } }
+@keyframes piscarMini { 0%,100%{ filter: none; } 25%{ filter: brightness(1.9) saturate(1.4); } 50%{ filter: none; } 75%{ filter: brightness(1.9) saturate(1.4); } }
 .mapa-dica-escolha { text-align: center; font-size: 13px; color: var(--texto2); font-weight: 500; margin-top: 8px; line-height: 1.55; }
 .mapa-dica-escolha b { color: var(--dourado-claro); font-weight: 600; }
 /* ESCOLHA DE LOTES (modelo loja) */
@@ -229,7 +249,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     <div class="kicker"><span class="kicker-linha"></span><span>Paes de Carvalho, Final · Alenquer/PA</span></div>
     <h1 class="titulo-escolha">Escolha o seu <em>lote</em></h1>
     <p class="sub-escolha">Toque no lote <span class="azul">azul (disponível)</span> para escolher.</p>
-    <p class="mapa-dica-escolha" style="text-align:left;margin:10px 0 2px;">Pode escolher <b>mais de um lote</b>. Lote <b>amarelo ou vermelho</b> está indisponível: toque nele para <b>entrar na reserva</b> dele. Depois é só confirmar e seguir a reserva.</p>
+    <p class="mapa-dica-escolha" style="text-align:left;margin:10px 0 2px;">Pode escolher <b>mais de um lote</b>. Lote <b>amarelo ou vermelho</b> está <b>indisponível</b> e não dá pra escolher. Depois é só confirmar e seguir a reserva.</p>
     <div class="mapa-wrap">
       <button type="button" class="mapa-abrir" id="btn-mapa-abrir" aria-label="Abrir mapa dos lotes em tela cheia">
         <span class="mapa-abrir-in" id="mapa-mini"><img id="mapa-mini-img" alt="Mapa de lotes do Paes de Carvalho, Final" loading="lazy"></span>
@@ -448,11 +468,15 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   // de ver nada"): a tela cheia usava fitBounds na caixa (modo
   // "cabe tudo") — no celular em pé a faixa (proporção ~2,85:1) era
   // fitted pela largura e sobrava uma faixa de ~137px de altura com
-  // bolinhas de ~3,5px e os números impressos ilegíveis. Agora, em
-  // tela em pé, a tela cheia abre no zoom de COBERTURA da caixa (a
-  // faixa preenche a altura da tela, bolinha ~19px, número legível),
-  // centrada na caixa; o zoom mínimo continua sendo o de ver a faixa
-  // inteira, e o pan fica limitado a mapaEnquadramento ∪ caixa.
+  // bolinhas de ~3,5px e os números impressos ilegíveis. Na época a
+  // tela cheia abria no zoom de COBERTURA da caixa em tela em pé.
+  // Giro 29/12/2026 (pedido do Rafael: "tela cheia girando pra
+  // paisagem, igual ao Monitoramento"): a camada da tela cheia gira
+  // 90° por CSS com a tela em pé (ver .mapa-fs.girar e aplicarGiroFs)
+  // e a camada aberta é sempre paisagem — o enquadramento voltou a
+  // ser o fitBounds na caixa (o mapa abre INTEIRO), o zoom mínimo
+  // continua sendo o de ver a faixa inteira, e o pan fica limitado
+  // a mapaEnquadramento ∪ caixa.
   // Diferença desta página: a atualização de 15s
   // relê o registro INTEIRO (pontos, preços e contagens da folha).
   var SB='https://uftxcwcryqpkfdfxzlno.supabase.co';
@@ -599,11 +623,11 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     return b||limites;
   }
   // Enquadramento inicial da TELA CHEIA na caixa das bolinhas.
-  // Tela deitada/desktop: fitBounds na caixa (preenche a largura).
-  // Tela em pé (celular): zoom de COBERTURA da caixa — a faixa
-  // preenche a altura da tela e os lotes ficam legíveis; o cliente
-  // arrasta pros lados pra percorrer as quadras e pode afastar até
-  // o zoom mínimo (= ver a faixa inteira) quando quiser.
+  // Desde o giro da tela cheia (29/12/2026), a camada aberta é
+  // SEMPRE paisagem (real ou girada por CSS), então o enquadramento
+  // é o fitBounds na caixa: o mapa abre INTEIRO, com todas as
+  // bolinhas à vista. O ramo de cobertura abaixo ficou só pra
+  // segurança, caso algum aparelho entregue a camada em pé.
   function enquadrarFS(){
     if(!mapa||!CAIXA||typeof L==='undefined') return false;
     limitesVista=boundsDaCaixa();
@@ -801,8 +825,11 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   }
   function alternarPorToque(ev){
     if(!mapa) return;
-    var rect=mapa.getContainer().getBoundingClientRect();
-    var tx=ev.clientX-rect.left, ty=ev.clientY-rect.top;
+    // Com a camada girada, o toque chega em coordenadas da TELA:
+    // pontoNaCamada converte pra camada (a mesma conta do patch
+    // dos gestos do Leaflet — um mecanismo só, ver aplicarGiroFs).
+    var pt0=pontoNaCamada(ev);
+    var tx=pt0.x, ty=pt0.y;
     var melhor=null, melhorD=Infinity;
     pontos.forEach(function(p){
       if(status(p)!=='disponivel') return;
@@ -830,9 +857,20 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       alternarSelecao(b.dataset.chave);
     });
   }
-  // FUNIL: além dos disponíveis (comportamento oficial, intacto), os
-  // lotes indisponíveis ganham botão próprio — tocar num deles oferece
-  // entrar na reserva daquele lote (regra do Rafael).
+  // TOQUE NO INDISPONÍVEL (regra do Rafael, 29/12/2026 16:16 —
+  // revoga a entrada na fila pelo toque, de 28/12): os lotes
+  // indisponíveis têm botão próprio, mas tocar num deles só faz a
+  // bolinha TREMER e PISCAR — não seleciona, não abre cartão, não
+  // avança o funil. (O cartão da fila e suas funções seguem no
+  // código, mas sem nenhum caminho de entrada pelo mapa.)
+  function tremerIndisp(chave){
+    var b=hitBtns[chave];
+    if(b){ b.classList.remove('nao-pode'); void b.offsetWidth; b.classList.add('nao-pode'); }
+    if(mini){
+      var d=mini.querySelector('.dot[data-chave="'+chave+'"]');
+      if(d){ d.classList.remove('nao-pode'); void d.offsetWidth; d.classList.add('nao-pode'); }
+    }
+  }
   function ligarToqueIndisp(b){
     var ini=null;
     b.addEventListener('pointerdown',function(ev){ ini={x:ev.clientX,y:ev.clientY,t:Date.now()}; });
@@ -842,13 +880,13 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       if(dx*dx+dy*dy>144||dt>900) return;
       hitUltimoToque=Date.now();
       ev.preventDefault();
-      abrirAvisoIndisp(b.dataset.chave);
+      tremerIndisp(b.dataset.chave);
     });
     b.addEventListener('pointercancel',function(){ ini=null; });
     b.addEventListener('click',function(ev){
       ev.stopPropagation();
       if(Date.now()-hitUltimoToque<700) return;
-      abrirAvisoIndisp(b.dataset.chave);
+      tremerIndisp(b.dataset.chave);
     });
   }
   function renderHit(){
@@ -869,7 +907,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
           ligarToqueHit(b);
         }else{
           b.className='ponto-hit indisp';
-          b.setAttribute('aria-label','Lote '+p.ln+' da quadra '+p.qn+' indisponível — entrar na reserva');
+          b.setAttribute('aria-label','Lote '+p.ln+' da quadra '+p.qn+' indisponível');
           ligarToqueIndisp(b);
         }
         hitBtns[chave]=b; hitBox.appendChild(b);
@@ -992,6 +1030,116 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   if(cacheIni && cacheIni.pontos && cacheIni.pontos.length){ try{ aplicarRegistro(cacheIni); }catch(e){} }
   carregarTudo();
   setInterval(carregarTudo,15000); window.addEventListener('focus',carregarTudo);
+  // ── GIRO DA TELA CHEIA (29/12/2026 — igual ao Monitoramento do
+  // Rumo, PR #44) ─────────────────────────────────────────────────
+  // Um mecanismo só: o estado fsGirar manda na classe .girar da
+  // camada E na conversão do toque — impossível um divergir do
+  // outro (foi a mistura de dois mecanismos que quebrou a tela
+  // cheia do Monitoramento). Com a tela em pé, a camada gira 90°
+  // por CSS e fica em paisagem TRAVADA pelo próprio sistema, sem
+  // depender do giro automático do aparelho (estilo YouTube); se o
+  // aparelho virar pra paisagem, o giro sai e a vista acompanha,
+  // sem dupla rotação. Nada de API de fullscreen nem de trava
+  // nativa de orientação: a camada é a própria página — funciona
+  // também no navegador interno do WhatsApp.
+  // O Leaflet mede os gestos em coordenadas da CAMADA; com a camada
+  // girada, o toque chega em coordenadas da TELA. A conversão é uma
+  // só (pontoNaCamada) e vale pros dois caminhos de toque da página:
+  // o patch em mouseEventToContainerPoint (arrasto, pinça e roda do
+  // Leaflet passam todos por ele) e o alternarPorToque da camada
+  // DOM de bolinhas.
+  var fsGirar=false, fsPatchToque=null;
+  function fsDeveGirar(){ return window.innerHeight>window.innerWidth; }
+  function pontoNaCamada(ev){
+    var cont=mapa.getContainer(), rect=cont.getBoundingClientRect();
+    if(!fsGirar) return {x:ev.clientX-rect.left, y:ev.clientY-rect.top};
+    // Inverso do rotate(90deg): gira o ponto -90° em torno do
+    // centro da camada (o retângulo visual tem o mesmo centro).
+    var vx=ev.clientX-(rect.left+rect.width/2), vy=ev.clientY-(rect.top+rect.height/2);
+    return { x: cont.clientWidth/2+vy, y: cont.clientHeight/2-vx };
+  }
+  function instalarPatchToque(){
+    if(!mapa||fsPatchToque) return;
+    fsPatchToque=mapa.mouseEventToContainerPoint;
+    mapa.mouseEventToContainerPoint=function(e){
+      if(!fsGirar||!e||typeof e.clientX!=='number') return fsPatchToque.call(mapa,e);
+      var pt=pontoNaCamada(e);
+      return L.point(pt.x,pt.y);
+    };
+  }
+  function removerPatchToque(){
+    if(mapa&&fsPatchToque){ mapa.mouseEventToContainerPoint=fsPatchToque; fsPatchToque=null; }
+  }
+  // Arrasto no giro: o Draggable interno do Leaflet (quem move o
+  // mapa no arrasto) NÃO passa por mouseEventToContainerPoint — ele
+  // mede o gesto em coordenadas da TELA (clientX/Y) e move o painel
+  // sem girar o vetor: sob a camada girada, arrasta no eixo errado
+  // e com a escala trocada (medido: 120px de arrasto viravam 260px
+  // no eixo trocado). Por isso, com o giro ligado, o arrasto do
+  // Leaflet desliga e quem arrasta é esta camada: o gesto é medido
+  // por pontoNaCamada (a mesma conversão de tudo) e vira panBy —
+  // o conteúdo acompanha o dedo já no espaço girado, e o limite do
+  // maxBounds continua valendo (o panBy passa pelo mesmo limitador
+  // do Leaflet). A pinça segue no TouchZoom do Leaflet, que mede
+  // por mouseEventToContainerPoint — já corrigido pelo patch.
+  var arrastoGiro=null;
+  function ligarArrastoGiro(){
+    var cont=mapa.getContainer();
+    if(cont._giroArrasto) return;
+    cont._giroArrasto=true;
+    cont.addEventListener('pointerdown',function(e){
+      if(!fsGirar) return;
+      if(arrastoGiro&&arrastoGiro.id!==e.pointerId){ arrastoGiro=null; return; } // segundo dedo: é pinça, não arrasto
+      arrastoGiro={id:e.pointerId,ult:pontoNaCamada(e),acc:0,ativo:false};
+    });
+    cont.addEventListener('pointermove',function(e){
+      if(!fsGirar||!arrastoGiro||e.pointerId!==arrastoGiro.id) return;
+      var pt=pontoNaCamada(e), dx=pt.x-arrastoGiro.ult.x, dy=pt.y-arrastoGiro.ult.y;
+      arrastoGiro.ult=pt;
+      if(!arrastoGiro.ativo){
+        arrastoGiro.acc+=Math.abs(dx)+Math.abs(dy);
+        if(arrastoGiro.acc<3) return; // tolerância de clique, igual à do Leaflet
+        arrastoGiro.ativo=true;
+      }
+      // panBy anda o CENTRO: pra bolinha acompanhar o dedo, o centro
+      // anda o contrário do delta do dedo (mesma conta do Leaflet).
+      if(dx||dy) mapa.panBy([-dx,-dy],{animate:false});
+    });
+    function fimArrasto(e){ if(arrastoGiro&&e.pointerId===arrastoGiro.id) arrastoGiro=null; }
+    cont.addEventListener('pointerup',fimArrasto);
+    cont.addEventListener('pointercancel',fimArrasto);
+  }
+  // Aplica o estado fsGirar em tudo que depende dele no mapa:
+  // patch do toque, arrasto próprio × arrasto do Leaflet.
+  function sincronizarGiroMapa(){
+    if(!mapa) return;
+    var cont=mapa.getContainer();
+    if(fsGirar){
+      instalarPatchToque();
+      if(mapa.dragging) mapa.dragging.disable();
+      // Desligar o arrasto do Leaflet tira do contêiner a classe
+      // que segurava o touch-action:none — sem ele o navegador
+      // rouba o gesto (rola a página) e os pointermove param de
+      // chegar. A camada segura o touch-action enquanto gira.
+      cont.style.touchAction='none';
+      ligarArrastoGiro();
+    }else{
+      removerPatchToque();
+      cont.style.touchAction='';
+      if(mapa.dragging) mapa.dragging.enable();
+    }
+  }
+  // Liga/desliga o giro conforme a tela; devolve true se mudou
+  // (aí quem chamou reenquadra: a camada trocou de tamanho/forma).
+  function aplicarGiroFs(){
+    if(!fs.classList.contains('aberto')) return false;
+    var g=fsDeveGirar();
+    if(g===fsGirar) return false;
+    fsGirar=g;
+    fs.classList.toggle('girar',g);
+    if(mapa){ sincronizarGiroMapa(); mapa.invalidateSize(); }
+    return true;
+  }
   function abrir(tent){
     if(typeof L==='undefined'){
       // Leaflet ainda vindo do CDN: espera um pouco e tenta de novo,
@@ -1001,6 +1149,9 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       return;
     }
     fs.classList.add('aberto'); document.body.classList.add('fs-aberto');
+    // O giro entra ANTES de criar/medir o mapa: o Leaflet já nasce
+    // medindo a camada em paisagem.
+    aplicarGiroFs();
     var dica=document.getElementById('mapa-fs-dica'); dica.style.opacity='1';
     if(!('ontouchstart' in window)) dica.textContent='Role o mouse para dar zoom e arraste para mover';
     setTimeout(function(){dica.style.opacity='0';},3500);
@@ -1008,6 +1159,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       mapa=L.map('mapa-fs-leaflet',{crs:L.CRS.Simple,zoomControl:false,attributionControl:false,preferCanvas:true,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:90,maxBoundsViscosity:0.8,bounceAtZoomLimits:false});
       limites=L.latLngBounds(mapa.unproject([0,H],ZN),mapa.unproject([W,0],ZN));
       if(imgAtual) camadaImg=L.imageOverlay(imgAtual,limites).addTo(mapa);
+      sincronizarGiroMapa(); // o mapa já nasce no estado do giro (patch + arrasto)
     }
     // Enquadramento inicial = CAIXA DAS BOLINHAS (não o mapaEnquadramento
     // nem a base inteira), pela função enquadrarFS(): em pé, zoom de
@@ -1021,7 +1173,11 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     }
     desenhar(); subirConfirmar();
   }
-  function fechar(){fs.classList.remove('aberto'); document.body.classList.remove('fs-aberto');}
+  function fechar(){
+    fs.classList.remove('aberto'); document.body.classList.remove('fs-aberto');
+    // Saiu da tela cheia: desliga o giro e restaura toque/arrasto normais.
+    if(fsGirar){ fsGirar=false; fs.classList.remove('girar'); sincronizarGiroMapa(); }
+  }
   document.getElementById('mapa-loading').addEventListener('click',function(){ if(!pronto){ setCarregando(true); carregarTudo(); } });
   document.getElementById('btn-mapa-abrir').addEventListener('click',abrir);
   document.getElementById('btn-mapa-fechar').addEventListener('click',fechar);
@@ -1054,7 +1210,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
         ev.preventDefault();
         // FUNIL: disponível escolhe (oficial); indisponível oferece a reserva.
         if(status(melhor)==='disponivel') alternarSelecao(melhor.qn+'-'+melhor.ln);
-        else abrirAvisoIndisp(melhor.qn+'-'+melhor.ln);
+        else tremerIndisp(melhor.qn+'-'+melhor.ln);
       }
     });
     mini.addEventListener('click',function(ev){
@@ -1062,7 +1218,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       var dot=ev.target&&ev.target.closest?ev.target.closest('.dot'):null;
       if(dot&&dot.dataset&&dot.dataset.chave){ ev.stopPropagation();
         var pp=pontoPorChave(dot.dataset.chave);
-        if(pp&&status(pp)!=='disponivel') abrirAvisoIndisp(dot.dataset.chave);
+        if(pp&&status(pp)!=='disponivel') tremerIndisp(dot.dataset.chave);
         else alternarSelecao(dot.dataset.chave);
       }
     });
@@ -1081,7 +1237,20 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   document.getElementById('btn-confirmar-sel').addEventListener('click',confirmarSelecao);
   document.getElementById('btn-fs-confirmar').addEventListener('click',confirmarSelecao);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')fechar();});
-  window.addEventListener('resize',function(){if(mapa&&fs.classList.contains('aberto')){mapa.invalidateSize();var zf=mapa.getBoundsZoom(limitesVista||limites,false);mapa.setMinZoom(Math.floor(zf*4)/4);}});
+  function aoRedimensionarFs(){
+    if(!fs.classList.contains('aberto')) return;
+    // Virou o aparelho (ou mudou a janela): o giro acompanha — em
+    // paisagem o giro sai, em pé ele entra, sem dupla rotação. Se o
+    // giro mudou, a camada trocou de forma: reenquadra o mapa
+    // inteiro. Sem mapa ainda, o giro se resolve na abertura.
+    var mudou=aplicarGiroFs();
+    if(!mapa) return;
+    mapa.invalidateSize();
+    if(mudou){ enquadrarFS(); return; }
+    var zf=mapa.getBoundsZoom(limitesVista||limites,false);mapa.setMinZoom(Math.floor(zf*4)/4);
+  }
+  window.addEventListener('resize',aoRedimensionarFs);
+  window.addEventListener('orientationchange',function(){ setTimeout(aoRedimensionarFs,60); });
 
   /* ===== FUNIL — etapas depois do mapa =====
      A folha do mapa acima é a MESMA da página oficial
