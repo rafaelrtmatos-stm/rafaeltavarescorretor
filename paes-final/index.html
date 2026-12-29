@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Paes de Carvalho · Final — escolha seu lote | Rafael Tavares Corretor</title>
+<link rel="canonical" href="https://www.rafaeltavarescorretor.com.br/paes-final/">
+<meta name="description" content="Escolha seu lote no Paes de Carvalho, Final, em Alenquer/PA: mapa oficial ao vivo, detalhes de cada lote, agendamento de visita e reserva com o corretor Rafael Tavares.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Paes de Carvalho · Final — escolha seu lote">
+<meta property="og:description" content="Mapa oficial ao vivo: toque num lote disponível, veja os detalhes, agende a visita e garanta a sua reserva.">
+<meta property="og:url" content="https://www.rafaeltavarescorretor.com.br/paes-final/">
+<meta property="og:locale" content="pt_BR">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background: #e8e8e8; color: #1a1a1a; }
+  .phone { max-width: 420px; margin: 0 auto; background: #fff; min-height: 100vh; box-shadow: 0 0 24px rgba(0,0,0,.18); }
+  header { background: #14532d; color: #fff; padding: 14px 16px; }
+  header .nome { font-weight: 800; font-size: 17px; }
+  header .sub { font-size: 12px; opacity: .85; }
+  .screen { display: none; padding: 16px; }
+  .screen.ativa { display: block; }
+  h2 { font-size: 17px; margin-bottom: 6px; }
+  .muted { color: #666; font-size: 13px; }
+  /* mapa real */
+  .mapaView { position: relative; height: 470px; overflow: hidden; border-radius: 12px; background: #6b5d4f; touch-action: none; margin-top: 10px; }
+  .mapaInner { position: absolute; left: 0; top: 0; width: 1700px; transform-origin: 0 0; }
+  .mapaInner img { width: 1700px; display: block; -webkit-user-drag: none; user-select: none; }
+  .dot { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  .dot.d { background: #2f7de1; width: 30px; height: 30px; margin: -15px 0 0 -15px; cursor: pointer; z-index: 5; }
+  .dot.d::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 2.5px solid rgba(47,125,225,.75); animation: pulso 1.6s ease-out infinite; }
+  @keyframes pulso { 0% { transform: scale(.65); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+  .dot.r { background: #f4c542; cursor: pointer; }
+  .dot.v { background: #e23b3b; cursor: pointer; }
+  .mapaCarga { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(255,255,255,.92); color: #444; font-size: 14.5px; font-weight: 700; text-align: center; padding: 20px; }
+  .mapaCarga.oculto { display: none; }
+  .mapaCarga .spin { width: 34px; height: 34px; border-radius: 50%; border: 4px solid #d8e2d2; border-top-color: #14532d; animation: girar .8s linear infinite; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  .avisoFundo { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; z-index: 60; padding: 20px; }
+  .avisoFundo.aberto { display: flex; }
+  .avisoCaixa { background: #fff; border-radius: 14px; padding: 22px 18px; max-width: 340px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .avisoCaixa .av-icone { font-size: 40px; }
+  .avisoCaixa h3 { margin: 8px 0 6px; font-size: 19px; }
+  .avisoCaixa p { font-size: 15px; color: #444; line-height: 1.45; }
+  .avisoBtns { display: flex; gap: 10px; margin-top: 16px; }
+  .avisoBtns button { flex: 1; padding: 13px; border-radius: 10px; border: 0; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .avisoBtns .av-sim { background: #16a34a; color: #fff; }
+  .avisoBtns .av-nao { background: #e5e7eb; color: #374151; }
+  .seloReserva { display: none; background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e; border-radius: 10px; padding: 10px 12px; font-size: 14.5px; font-weight: 700; margin-bottom: 12px; line-height: 1.45; }
+  .mapaBtns { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 8; }
+  .mapaBtns button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid #d4d4d4; background: #fff; font-size: 20px; font-weight: 700; color: #14532d; box-shadow: 0 2px 6px rgba(0,0,0,.25); cursor: pointer; }
+  .mapaReset { position: absolute; right: 10px; bottom: 10px; z-index: 8; padding: 8px 12px; border-radius: 9px; border: 1px solid #d4d4d4; background: #fff; font-size: 12.5px; font-weight: 700; color: #14532d; box-shadow: 0 2px 6px rgba(0,0,0,.25); cursor: pointer; }
+  .mapaDica { position: absolute; left: 10px; bottom: 10px; z-index: 8; background: rgba(0,0,0,.55); color: #fff; font-size: 11.5px; padding: 5px 9px; border-radius: 7px; pointer-events: none; }
+  .legenda { display: flex; gap: 14px; font-size: 12px; margin-top: 8px; flex-wrap: wrap; }
+  .legenda i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .dadosReais { font-size: 11.5px; color: #888; margin-top: 6px; line-height: 1.45; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .chip { padding: 9px 12px; border-radius: 999px; border: 1.5px solid #2f7de1; color: #1d4ed8; background: #eff6ff; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  /* cartão do lote */
+  .obs { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin: 10px 0; line-height: 1.5; }
+  .como { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin: 10px 0; line-height: 1.5; }
+  .pros { color: #15803d; font-size: 13px; line-height: 1.55; }
+  .contras { color: #b45309; font-size: 13px; line-height: 1.55; }
+  .preco { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 14px; }
+  /* formulários */
+  label { display: block; font-size: 12px; color: #555; margin: 12px 0 4px; }
+  input, select { width: 100%; padding: 11px; border: 1.5px solid #d4d4d4; border-radius: 9px; font-size: 15px; background: #fff; }
+  input[readonly] { background: #f4f4f5; color: #333; }
+  input.campo-erro { border-color: #dc2626; background: #fef2f2; }
+  .erroTxt { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin-top: 14px; line-height: 1.5; }
+  .seg { display: flex; gap: 8px; }
+  .seg button { flex: 1; padding: 11px; border-radius: 9px; border: 1.5px solid #d4d4d4; background: #fff; font-size: 14px; cursor: pointer; }
+  .seg button.on { background: #14532d; color: #fff; border-color: #14532d; font-weight: 700; }
+  .btn { display: block; width: 100%; padding: 14px; background: #14532d; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 18px; text-align: center; text-decoration: none; }
+  .btn.sec { background: #fff; color: #14532d; border: 1.5px solid #14532d; }
+  /* Botão final IGUAL ao da página de reserva atual do site (Rafael Tavares Corretor) */
+  .btn-enviar { width: 100%; display: flex; align-items: center; gap: 14px; background: #25d366; color: #000; padding: 14px 18px; border-radius: 14px; cursor: pointer; border: none; transition: all .2s; margin-top: 18px; text-align: left; text-decoration: none; box-sizing: border-box; }
+  .btn-enviar .be-circ { width: 38px; height: 38px; border-radius: 50%; background: rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 19px; font-weight: 800; }
+  .btn-enviar .be-txt { display: flex; flex-direction: column; gap: 1px; text-align: left; }
+  .btn-enviar .be-tit { font-size: 14.5px; font-weight: 700; letter-spacing: .2px; }
+  .btn-enviar .be-sub { font-size: 10.5px; color: rgba(0,0,0,0.6); font-weight: 500; }
+  .btn-enviar .be-seta { margin-left: auto; flex-shrink: 0; font-size: 22px; font-weight: 700; }
+  /* horários */
+  .grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .hora { padding: 12px; border: 1.5px solid #d4d4d4; border-radius: 9px; text-align: center; font-size: 15px; cursor: pointer; background: #fff; }
+  .hora.on { background: #14532d; color: #fff; border-color: #14532d; font-weight: 700; }
+  /* pix */
+  .pixbox { border: 2px dashed #14532d; border-radius: 12px; padding: 16px; text-align: center; margin-top: 12px; }
+  .pixbox .benef { font-weight: 700; color: #14532d; font-size: 14px; }
+  .pixbox .chave { font-size: 12.5px; color: #555; margin-top: 2px; }
+  .qr { width: 200px; height: 200px; margin: 10px auto; display: block; }
+  .copia { background: #f4f4f5; border-radius: 8px; padding: 9px; font-size: 12px; word-break: break-all; margin-top: 8px; text-align: left; }
+  .btn-copiar { display: block; width: 100%; padding: 11px; margin-top: 10px; background: #fff; color: #14532d; border: 1.5px solid #14532d; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  /* pagamento dividido */
+  .soma { border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin-top: 14px; line-height: 1.5; }
+  .soma.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
+  .soma.erro { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+  .avisopag { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.55; margin-top: 12px; }
+  /* seleção do modo de pagamento: o campo de valor só aparece no modo marcado */
+  .modo { border: 1.5px solid #d4d4d4; border-radius: 10px; padding: 2px 12px 12px; margin-top: 10px; }
+  .modo.on { border-color: #14532d; background: #f0fdf4; }
+  .modo-cab { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; color: #1a1a1a; margin: 10px 0 2px; cursor: pointer; }
+  .modo-cab input { width: 20px; height: 20px; padding: 0; border: none; accent-color: #14532d; flex-shrink: 0; }
+  /* confirmação */
+  .check { font-size: 52px; text-align: center; margin: 14px 0 4px; }
+  .resumo { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.7; margin-top: 12px; }
+  .passos { display: flex; gap: 4px; margin-bottom: 14px; }
+  .passos span { flex: 1; height: 5px; border-radius: 3px; background: #e4e4e7; }
+  .passos span.feito { background: #14532d; }
+  .voltar { font-size: 13px; color: #14532d; cursor: pointer; margin-bottom: 10px; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="nome">Rafael Tavares Corretor</div>
+    <div class="sub">Paes de Carvalho, Final — Alenquer/PA · CRECI 13919</div>
+  </header>
+
+  <!-- TELA 1: MAPA REAL -->
+  <section class="screen ativa" id="t-mapa">
+    <div class="passos"><span class="feito"></span><span></span><span></span><span></span></div>
+    <h2>Escolha o seu lote</h2>
+    <p class="muted">Toque num lote <b>azul</b> pra ver os detalhes dele. Se tocar num lote <b>amarelo ou vermelho</b>, ele está indisponível — mas você pode <b>entrar na reserva</b> dele. Arraste pra mover o mapa e use os botões +/− (ou dois dedos) pra aproximar.</p>
+    <div class="mapaView" id="mapaView">
+      <div class="mapaInner" id="mapaInner">
+        <img id="mapaImg" alt="Mapa oficial do Paes de Carvalho, Final">
+      </div>
+      <div class="mapaBtns">
+        <button id="btnMais" aria-label="Aproximar">+</button>
+        <button id="btnMenos" aria-label="Afastar">−</button>
+      </div>
+      <button class="mapaReset" id="btnReset">Ver o mapa todo</button>
+      <div class="mapaDica">Arraste · dois dedos aproximam</div>
+      <div class="mapaCarga" id="mapaCarga"><div class="spin"></div><div id="mapaCargaTxt">Carregando o mapa…</div></div>
+    </div>
+    <div class="legenda">
+      <span><i style="background:#2f7de1"></i>Disponível</span>
+      <span><i style="background:#f4c542"></i>Reservado</span>
+      <span><i style="background:#e23b3b"></i>Vendido</span>
+    </div>
+    <p class="dadosReais" id="dadosReais">Carregando o mapa oficial…</p>
+    <p class="muted" style="margin-top:12px;"><b>Lotes disponíveis agora</b> — pode tocar aqui também:</p>
+    <div class="chips" id="chipsDisp"></div>
+  </section>
+
+  <!-- TELA 2: DETALHE DO LOTE -->
+  <section class="screen" id="t-lote">
+    <span class="voltar" onclick="ir('t-mapa')">‹ Voltar ao mapa</span>
+    <div class="passos"><span class="feito"></span><span class="feito"></span><span></span><span></span></div>
+    <h2 id="lote-titulo">Quadra 37 · Lote 11</h2>
+    <p class="muted" id="lote-sub">Lote 10x30</p>
+    <div class="obs" id="lote-sol"></div>
+    <div class="como" id="lote-como"></div>
+    <p class="pros" id="lote-pros"></p>
+    <p class="contras" id="lote-contras" style="margin-top:6px;"></p>
+    <div class="preco" id="lote-preco"></div>
+    <button class="btn" onclick="ir('t-pre')">Quero este lote</button>
+  </section>
+
+  <!-- TELA 3: PRÉ-CADASTRO -->
+  <section class="screen" id="t-pre">
+    <span class="voltar" id="pre-voltar" onclick="ir('t-lote')">‹ Voltar</span>
+    <div class="passos"><span class="feito"></span><span class="feito"></span><span class="feito"></span><span></span></div>
+    <div class="seloReserva" id="pre-selo">📌 <span id="pre-selo-txt">Reserva — lote indisponível</span><br><span style="font-weight:400;">Este lote já tem dono/reserva. Preencha o pré-cadastro pra entrar na reserva dele: se ele liberar, você é chamado.</span></div>
+    <h2>Pré-cadastro</h2>
+    <p class="muted">Rapidinho — só pra garantir o seu lote.</p>
+    <label>Nome</label>
+    <input id="f-nome" placeholder="Seu nome" autocomplete="name">
+    <label>Telefone (WhatsApp)</label>
+    <input id="f-tel" placeholder="(93) 9 9999-9999" inputmode="tel" autocomplete="tel">
+    <label>Como você quer comprar?</label>
+    <div class="seg" id="seg-forma">
+      <button onclick="seg(this,'seg-forma');setForma('avista')">À vista</button>
+      <button class="on" onclick="seg(this,'seg-forma');setForma('parcelado')">Parcelado</button>
+    </div>
+    <label>Você consegue pagar a entrada agora?</label>
+    <div class="seg" id="seg-entrada">
+      <button class="on" onclick="seg(this,'seg-entrada');setEntrada(true)">Sim, consigo</button>
+      <button onclick="seg(this,'seg-entrada');setEntrada(false)">Não, quero olhar primeiro</button>
+    </div>
+    <div class="erroTxt" id="pre-erro"></div>
+    <button class="btn" onclick="continuarPre()">Continuar</button>
+  </section>
+
+  <!-- TELA 4: HORÁRIO -->
+  <section class="screen" id="t-hora">
+    <span class="voltar" onclick="ir('t-pre')">‹ Voltar</span>
+    <div class="passos"><span class="feito"></span><span class="feito"></span><span class="feito"></span><span class="feito"></span></div>
+    <h2>Escolha o horário da visita</h2>
+    <p class="muted" id="hora-data">Amanhã</p>
+    <div class="grade" id="grade"></div>
+    <p class="muted" style="margin-top:10px;">Escolha o horário que fica melhor pra você. A confirmação final é com o Rafael no WhatsApp.</p>
+    <button class="btn" onclick="depoisHora()">Continuar</button>
+  </section>
+
+  <!-- TELA 5: PAGAMENTO DA ENTRADA (SIM) -->
+  <section class="screen" id="t-pagamento">
+    <span class="voltar" onclick="ir('t-hora')">‹ Voltar</span>
+    <h2>Pagamento da entrada</h2>
+    <p class="muted">Sua entrada é de <b id="pg-total">R$ 700,00</b> (<span id="pg-lote">Quadra 37 · Lote 11</span>). Primeiro <b>selecione o modo de pagamento</b>: pode marcar um só ou mais de um, pra dividir a entrada. Depois preencha o valor de cada modo marcado — os valores têm que somar a entrada.</p>
+    <p style="font-size:14.5px;font-weight:700;margin-top:14px;">Selecione o modo de pagamento</p>
+    <div class="modo on" id="modo-pix">
+      <label class="modo-cab"><input type="checkbox" id="chk-pix" checked onchange="alternarModo('pix')"> Pix</label>
+      <div id="campo-pix">
+        <label>Quanto no Pix?</label>
+        <input id="pg-pix" inputmode="decimal" placeholder="Ex.: 700" oninput="atualizarPagamento()">
+      </div>
+    </div>
+    <div class="modo" id="modo-din">
+      <label class="modo-cab"><input type="checkbox" id="chk-din" onchange="alternarModo('din')"> Dinheiro</label>
+      <div id="campo-din" style="display:none;">
+        <label>Quanto em dinheiro?</label>
+        <input id="pg-din" inputmode="decimal" placeholder="Ex.: 0" oninput="atualizarPagamento()">
+      </div>
+    </div>
+    <div class="modo" id="modo-car">
+      <label class="modo-cab"><input type="checkbox" id="chk-car" onchange="alternarModo('car')"> Cartão de crédito</label>
+      <div id="campo-car" style="display:none;">
+        <label>Quanto no cartão de crédito?</label>
+        <input id="pg-car" inputmode="decimal" placeholder="Ex.: 0" oninput="atualizarPagamento()">
+      </div>
+    </div>
+    <div id="pg-soma"></div>
+    <div id="pg-pixwrap">
+    <div class="pixbox">
+      <div class="benef" id="pix-nome-cartao">IMOBILIÁRIA GEO FLORESTAL</div>
+      <div class="chave">Chave Pix (CNPJ): <span id="pix-chave">carregando…</span></div>
+      <div style="font-weight:700; margin-top:10px;" id="pix-titulo">Entrada · Quadra 37 Lote 11</div>
+      <div style="font-size:22px;font-weight:800;margin-top:2px;" id="pix-valor">R$ 700,00</div>
+      <div class="qr" id="pix-qr"></div>
+      <div class="muted">Aponte a câmera do seu banco</div>
+      <div class="copia" id="pix-copia">carregando…</div>
+      <button type="button" class="btn-copiar" onclick="copiarPix()">Copiar código Pix</button>
+      <div class="muted" id="pix-nome" style="margin-top:8px;"></div>
+    </div>
+    </div>
+    <div class="avisopag" id="pg-dinbox" style="display:none;">💵 <b>Dinheiro: <span id="pg-dinval"></span></b><br>Ok! Guardamos o seu pagamento para a hora da visita.</div>
+    <div class="avisopag" id="pg-carbox" style="display:none;">💳 <b>Cartão de crédito: <span id="pg-carval"></span></b><br>Ok! Esse valor você paga no cartão na visita/escritório, direto com o Rafael.</div>
+    <button class="btn" id="pg-btn" onclick="ir('t-cadastro')">Já paguei</button>
+  </section>
+
+  <!-- TELA 6: CADASTRO OFICIAL (envio pro formulário original do site) -->
+  <section class="screen" id="t-cadastro">
+    <span class="voltar" onclick="ir('t-pagamento')">‹ Voltar</span>
+    <div class="check">📋</div>
+    <h2 style="text-align:center;">Falta só o cadastro oficial</h2>
+    <p class="muted" style="text-align:center;">Pra fechar a sua reserva, você preenche o <b>cadastro oficial do site</b> — o mesmo formulário de sempre. O seu lote, o seu nome e o seu telefone já vão preenchidos.</p>
+    <div class="resumo">
+      <b>Lote:</b> <span class="rv-lote"></span><br>
+      <b>Visita:</b> <span class="rv-data"></span> às <span class="rv-hora">10h</span><br>
+      <b>Ponto de encontro:</b> posto de gasolina da entrada da cidade<br>
+      <b>Quem te recebe:</b> Rafael Tavares<br>
+      <b>Pagamento da entrada:</b> <span id="cd-pag"></span>
+    </div>
+    <button class="btn" onclick="irParaCadastroOficial()">Continuar para o cadastro</button>
+    <p class="muted" style="margin-top:10px;">No fim do cadastro, o botão <b>“Enviar pelo WhatsApp”</b> manda tudo direto pro Rafael e o seu lote fica reservado no seu nome.</p>
+  </section>
+
+  <!-- TELA 7: CONFIRMAÇÃO VISITA (NÃO) -->
+  <section class="screen" id="t-ok-visita">
+    <div class="check">✅</div>
+    <h2 style="text-align:center;">Agendamento confirmado!</h2>
+    <p class="muted" style="text-align:center;">Você entrou na lista e a sua visita ficou marcada:</p>
+    <div class="resumo">
+      <b>Visita:</b> <span class="rv-data"></span> às <span class="rv-hora">10h</span><br>
+      <b>Lote de interesse:</b> <span class="rv-lote"></span><br>
+      <b>Ponto de encontro:</b> posto de gasolina da entrada da cidade<br>
+      <b>Quem te recebe:</b> Rafael Tavares
+    </div>
+    <p class="muted" style="margin-top:10px;">Qualquer dúvida, é só chamar o Rafael no WhatsApp. Chegando lá, é só procurar por ele.</p>
+    <a class="btn-enviar" href="https://wa.me/5593992332012" target="_blank" rel="noopener">
+      <span class="be-circ">✓</span>
+      <span class="be-txt"><span class="be-tit">Falar com o Rafael</span><span class="be-sub">Tirar dúvidas sobre a visita</span></span>
+      <span class="be-seta">›</span>
+    </a>
+  </section>
+
+  <!-- TELA 8: CONFIRMAÇÃO RESERVA DE LOTE INDISPONÍVEL -->
+  <section class="screen" id="t-ok-reserva">
+    <div class="check">📌</div>
+    <h2 style="text-align:center;">Você entrou na reserva!</h2>
+    <p class="muted" style="text-align:center;">Pronto — o seu nome entrou na <b>reserva deste lote</b>:</p>
+    <div class="resumo">
+      <b>Lote:</b> <span class="rv-lote"></span> (<span id="okres-status">indisponível</span>)<br>
+      <b>Sua visita:</b> <span class="rv-data"></span> às <span class="rv-hora">10h</span><br>
+      <b>Ponto de encontro:</b> posto de gasolina da entrada da cidade<br>
+      <b>Quem te recebe:</b> Rafael Tavares
+    </div>
+    <p class="muted" style="margin-top:10px;">Se esse lote <b>liberar</b>, você é chamado no seu WhatsApp — a reserva é por ordem de chegada. E na visita o Rafael te mostra esse lote e outras opções parecidas.</p>
+    <button class="btn" onclick="ir('t-mapa')" style="margin-top:12px;">Voltar ao mapa</button>
+  </section>
+</div>
+
+<!-- AVISO: LOTE INDISPONÍVEL -->
+<div class="avisoFundo" id="aviso-indisp">
+  <div class="avisoCaixa">
+    <div class="av-icone">🔒</div>
+    <h3 id="aviso-titulo">Este lote está indisponível</h3>
+    <p>Este lote está indisponível. Você quer colocar na reserva?</p>
+    <p class="muted" id="aviso-lote" style="margin-top:6px;"></p>
+    <div class="avisoBtns">
+      <button class="av-nao" onclick="fecharAvisoIndisp()">Não</button>
+      <button class="av-sim" onclick="confirmarReservaIndisp()">Sim</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/mapa-reservas.js?v=2"></script>
+<script src="/assets/qrcode-generator.js"></script>
+<script>
+  var EMP_ID = '1798049392345';
+  var EMP_NOME_CADASTRO = 'PAES DE CARVALHO 2ª ETAPA';
+  var SB = 'https://uftxcwcryqpkfdfxzlno.supabase.co';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmdHhjd2NyeXFwa2ZkZnh6bG5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NzU2NjcsImV4cCI6MjA5NDI1MTY2N30.Jrxm0Clp5P2KamDKsDSmwB5GLsuP2rbySeWuHEIuqyI';
+  var CAMPOS = 'pontos:data->mapaPontos,info:data->lotesInfo,precos:data->precosRegras,img:data->mapaImagemUrl,wn:data->mapaImagemNaturalWidth,hn:data->mapaImagemNaturalHeight,enq:data->mapaEnquadramento,nome:data->nome';
+
+  var entradaAgora = true, horaSel = '10h', formaPag = 'parcelado';
+  var loteSel = { q: '37', l: '11' };
+  var pontos = [], pontosMap = {}, regras = [], faixaMap = {}, ENQ = null;
+  var W = 6621, H = 1650, pronto = false;
+
+  function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function esc(v){ return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function fmtBRL(v){ return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmtMilhar(v){ return 'R$ ' + String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function statusClasse(p){
+    var s = p.status || 'disponivel';
+    if (s === 'disponivel') return 'd';
+    if (s === 'reservado' || s === 'pre-reserva' || s === 'pre_reserva' || s === 'dele') return 'r';
+    return 'v';
+  }
+  function nomeFaixa(r){
+    if (!r) return '';
+    var v = num(r.valor);
+    if (v === 30500) return 'Faixa laranja';
+    if (v === 35700) return 'Faixa azul';
+    if (v === 41000) return 'Faixa verde';
+    return 'Faixa de ' + fmtMilhar(v);
+  }
+  function avistaDaFaixa(r){
+    if (!r) return 0;
+    // Azul à vista = R$ 20.000 (preço definido pelo Rafael); pras demais
+    // faixas vale o total da faixa, igual ao formulário oficial no modo mapa.
+    if (num(r.valor) === 35700) return 20000;
+    return num(r.valor);
+  }
+  function faixaDoPonto(p){
+    if (p.faixa != null && p.faixa !== ''){
+      var f = String(p.faixa).toLowerCase();
+      for (var i = 0; i < regras.length; i++){
+        if (String(regras[i].cor || '').toLowerCase() === f || String(regras[i].id) === f) return regras[i];
+      }
+    }
+    return faixaMap[p.qn + '-' + p.ln] || null;
+  }
+  function montarFaixas(){
+    faixaMap = {};
+    regras.forEach(function(r){
+      var script = String(r.script || '');
+      var re = /Q\s*(\d+)\s*:\s*([0-9][0-9.]*)/g, m;
+      while ((m = re.exec(script)) !== null){
+        var q = String(parseInt(m[1], 10));
+        m[2].split('.').forEach(function(l){ if (l) faixaMap[q + '-' + String(parseInt(l, 10))] = r; });
+      }
+    });
+  }
+
+  /* ===== observação de cada lote disponível (texto por posição, da prévia aprovada) ===== */
+  var OBS = {
+    '7-13':  { pos: 'Começo do empreendimento, perto da rua principal',
+      sol: '☀️ <b>Sol:</b> sol da manhã na frente do lote e sombra à tarde — a casa pega o fresco do fim do dia.',
+      como: '📐 <b>O lote:</b> 10x30, plano, na parte alta da quadra 7, a poucos metros da Rua Francisco Aquino de Santana.',
+      pros: ['Parte alta da quadra, não alaga', 'Perto da entrada do empreendimento', 'Rua principal do loteamento na esquina da quadra'],
+      contras: ['Fica a uns 600 m da PA-427 (não é na beira)', 'Rua interna ainda sem asfalto'] },
+    '10-14': { pos: 'Parte alta do empreendimento, em frente à área do Posto Médico',
+      sol: '☀️ <b>Sol:</b> sol da tarde na frente do lote — de manhã, a frente fica na sombra e a casa acorda fresca.',
+      como: '📐 <b>O lote:</b> 10x30, plano, na fileira de cima da quadra 10.',
+      pros: ['Em frente à área institucional (Posto Médico e Igreja)', 'Parte alta da quadra, não alaga', 'Quadra quase toda vendida — vizinhança formada'],
+      contras: ['Fica no meio do empreendimento, mais longe da entrada', 'Rua interna ainda sem asfalto'] },
+    '10-15': { pos: 'Parte alta do empreendimento, em frente à área do Posto Médico',
+      sol: '☀️ <b>Sol:</b> sol da tarde na frente do lote — de manhã, a frente fica na sombra e a casa acorda fresca.',
+      como: '📐 <b>O lote:</b> 10x30, plano, na fileira de cima da quadra 10, colado no lote 14.',
+      pros: ['Em frente à área institucional (Posto Médico e Igreja)', 'Parte alta da quadra, não alaga', 'Dá pra ficar com o 14 e o 15 juntos, um do lado do outro'],
+      contras: ['Fica no meio do empreendimento, mais longe da entrada', 'Rua interna ainda sem asfalto'] },
+    '36-14': { pos: 'Fundo do empreendimento, em frente à área da Escola',
+      sol: '☀️ <b>Sol:</b> sol da manhã na frente do lote e sombra à tarde — a casa pega o fresco do fim do dia.',
+      como: '📐 <b>O lote:</b> 10x30, plano, na quadra 36, de frente pra área da Escola.',
+      pros: ['Em frente à área da Escola', 'Quadra com poucos lotes restantes', 'Rua larga, boa pra manobrar'],
+      contras: ['Fica no fundo do loteamento, mais longe da entrada', 'Rua interna ainda sem asfalto'] },
+    '37-9':  { pos: 'Fundo do empreendimento, pertinho da Escola',
+      sol: '☀️ <b>Sol:</b> sol da manhã na frente do lote e sombra à tarde — a casa pega o fresco do fim do dia.',
+      como: '📐 <b>O lote:</b> 10x30, plano, no meio da quadra 37.',
+      pros: ['Perto da área da Escola', 'Quadra quase toda vendida — vizinhança garantida', 'Parte firme da quadra, não alaga'],
+      contras: ['Fica no fundo do loteamento, mais longe da entrada', 'Rua interna ainda sem asfalto'] },
+    '37-12': { pos: 'Fundo do empreendimento, pertinho da Escola',
+      sol: '☀️ <b>Sol:</b> sol da tarde na frente do lote — de manhã, a frente fica na sombra e a casa acorda fresca.',
+      como: '📐 <b>O lote:</b> 10x30, plano, no meio da quadra 37.',
+      pros: ['Perto da área da Escola', 'Quadra quase toda vendida — vizinhança garantida', 'Parte firme da quadra, não alaga'],
+      contras: ['Fica no fundo do loteamento, mais longe da entrada', 'Rua interna ainda sem asfalto'] },
+    '37-18': { pos: 'Fundo do empreendimento, pertinho da Escola',
+      sol: '☀️ <b>Sol:</b> sol da manhã na frente do lote e sombra à tarde — a casa pega o fresco do fim do dia.',
+      como: '📐 <b>O lote:</b> 10x30, plano, na quadra 37, na fileira de baixo.',
+      pros: ['Perto da área da Escola', 'Quadra quase toda vendida — vizinhança garantida', 'Parte firme da quadra, não alaga'],
+      contras: ['Fica no fundo do loteamento, mais longe da entrada', 'Rua interna ainda sem asfalto'] }
+  };
+  var OBS_PADRAO = { pos: 'Paes de Carvalho, Final',
+    sol: '☀️ <b>Sol:</b> sol da manhã na frente do lote e sombra à tarde.',
+    como: '📐 <b>O lote:</b> 10x30, plano.',
+    pros: ['Parte firme da quadra, não alaga'], contras: ['Rua interna ainda sem asfalto'] };
+</script>
+<script>
+  /* ===== mapa: bolinhas reais + arrastar/aproximar ===== */
+  var inner = document.getElementById('mapaInner');
+  var view = document.getElementById('mapaView');
+  var MW = 1700, MH = 1700 * 1650 / 6621;
+  var S = 0.45, TX = 0, TY = 0, vistaPronta = false;
+
+  function caixaBolinhas(){
+    if (!pontos.length) return null;
+    var xMin = 100, xMax = 0, yMin = 100, yMax = 0, i, p;
+    for (i = 0; i < pontos.length; i++){ p = pontos[i];
+      if (p.x < xMin) xMin = p.x; if (p.x > xMax) xMax = p.x;
+      if (p.y < yMin) yMin = p.y; if (p.y > yMax) yMax = p.y; }
+    if (xMax <= xMin || yMax <= yMin) return null;
+    var mx = (xMax - xMin) * 0.02, my = (yMax - yMin) * 0.02;
+    return { xMin: Math.max(0, xMin - mx), xMax: Math.min(100, xMax + mx),
+             yMin: Math.max(0, yMin - my), yMax: Math.min(100, yMax + my) };
+  }
+  function vistaInicial(){
+    var vw = view.clientWidth || 388;
+    var caixa = (ENQ && ENQ.xMax > ENQ.xMin) ? ENQ : caixaBolinhas();
+    if (caixa){
+      var fw = (caixa.xMax - caixa.xMin) / 100;
+      S = vw / (fw * MW);
+      TX = -(caixa.xMin / 100 * MW) * S;
+      TY = -(caixa.yMin / 100 * MH) * S + 14;
+    } else {
+      S = vw / MW; TX = 0; TY = 14;
+    }
+    vistaPronta = true;
+    aplicar();
+  }
+  function aplicar(){
+    var vw = view.clientWidth, vh = view.clientHeight;
+    S = Math.max(0.2, Math.min(3.2, S));
+    var loX = Math.min(vw - MW * S, 0) - 60, hiX = Math.max(vw - MW * S, 0) + 60;
+    var loY = Math.min(vh - MH * S, 0) - 60, hiY = Math.max(vh - MH * S, 0) + 60;
+    TX = Math.min(hiX, Math.max(loX, TX));
+    TY = Math.min(hiY, Math.max(loY, TY));
+    inner.style.transform = 'translate(' + TX + 'px,' + TY + 'px) scale(' + S + ')';
+  }
+  var ponteiros = {}, arrasto = null, pinca = null;
+  view.addEventListener('pointerdown', function(e){
+    if (e.target.closest && e.target.closest('button')) return;
+    view.setPointerCapture(e.pointerId);
+    ponteiros[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var n = Object.keys(ponteiros).length;
+    if (n === 1) arrasto = { x: e.clientX, y: e.clientY, tx: TX, ty: TY, moveu: 0, alvo: e.target, t: Date.now() };
+    if (n === 2) {
+      var ps = Object.values(ponteiros);
+      pinca = { d: Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y), s: S,
+        cx: (ps[0].x + ps[1].x) / 2, cy: (ps[0].y + ps[1].y) / 2, tx: TX, ty: TY };
+      arrasto = null;
+    }
+    e.preventDefault();
+  });
+  view.addEventListener('pointermove', function(e){
+    if (!ponteiros[e.pointerId]) return;
+    ponteiros[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (pinca && Object.keys(ponteiros).length === 2) {
+      var ps = Object.values(ponteiros);
+      var d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
+      var r = view.getBoundingClientRect();
+      var mx = pinca.cx - r.left, my = pinca.cy - r.top;
+      var ns = pinca.s * d / pinca.d;
+      TX = mx - (mx - pinca.tx) * (ns / pinca.s);
+      TY = my - (my - pinca.ty) * (ns / pinca.s);
+      S = ns; aplicar();
+    } else if (arrasto) {
+      var dx = e.clientX - arrasto.x, dy = e.clientY - arrasto.y;
+      arrasto.moveu = Math.max(arrasto.moveu, Math.hypot(dx, dy));
+      TX = arrasto.tx + dx; TY = arrasto.ty + dy; aplicar();
+    }
+  });
+  function fimPonteiro(e){
+    var eraArrasto = arrasto;
+    delete ponteiros[e.pointerId];
+    if (Object.keys(ponteiros).length < 2) pinca = null;
+    if (eraArrasto && Object.keys(ponteiros).length === 0) {
+      if (eraArrasto.moveu < 8 && Date.now() - eraArrasto.t < 600) {
+        var dot = eraArrasto.alvo && eraArrasto.alvo.closest ? eraArrasto.alvo.closest('.dot') : null;
+        if (dot && dot.dataset.st === 'd') selecionarLote(dot.dataset.q, dot.dataset.l);
+        else if (dot) abrirAvisoIndisp(dot.dataset.q, dot.dataset.l, dot.dataset.st);
+      }
+      arrasto = null;
+    }
+  }
+  view.addEventListener('pointerup', fimPonteiro);
+  view.addEventListener('pointercancel', fimPonteiro);
+  view.addEventListener('wheel', function(e){
+    e.preventDefault();
+    var r = view.getBoundingClientRect();
+    var mx = e.clientX - r.left, my = e.clientY - r.top;
+    var ns = S * (e.deltaY < 0 ? 1.12 : 0.89);
+    TX = mx - (mx - TX) * (ns / S); TY = my - (my - TY) * (ns / S); S = ns; aplicar();
+  }, { passive: false });
+  function zoomCentro(f){
+    var vw = view.clientWidth, vh = view.clientHeight;
+    var ns = S * f;
+    TX = vw / 2 - (vw / 2 - TX) * (ns / S); TY = vh / 2 - (vh / 2 - TY) * (ns / S); S = ns; aplicar();
+  }
+  document.getElementById('btnMais').addEventListener('click', function(){ zoomCentro(1.4); });
+  document.getElementById('btnMenos').addEventListener('click', function(){ zoomCentro(0.72); });
+  document.getElementById('btnReset').addEventListener('click', function(){
+    var vw = view.clientWidth, vh = view.clientHeight;
+    S = Math.min(vw / MW, vh / MH) * 0.99; TX = (vw - MW * S) / 2; TY = (vh - MH * S) / 2; aplicar();
+  });
+  window.addEventListener('resize', aplicar);
+
+  /* ===== dados ao vivo do mapa (mesma leitura da folha oficial) ===== */
+  function desenharPontos(){
+    inner.querySelectorAll('.dot').forEach(function(x){ x.remove(); });
+    var frag = document.createDocumentFragment();
+    var d = 0, r = 0, v = 0;
+    pontos.forEach(function(p){
+      var st = statusClasse(p);
+      if (st === 'd') d++; else if (st === 'r') r++; else v++;
+      var el = document.createElement('div');
+      el.className = 'dot ' + st;
+      el.style.left = p.x + '%';
+      el.style.top = p.y + '%';
+      el.dataset.q = p.qn; el.dataset.l = p.ln; el.dataset.st = st;
+      frag.appendChild(el);
+    });
+    inner.appendChild(frag);
+    document.getElementById('dadosReais').innerHTML =
+      'Mapa oficial do empreendimento, com a situação dos lotes ao vivo · ' + pontos.length + ' lotes no mapa: <b>' +
+      d + ' disponíveis · ' + r + ' reservados · ' + v + ' vendidos</b>.';
+    var chips = document.getElementById('chipsDisp');
+    chips.innerHTML = '';
+    pontos.filter(function(p){ return statusClasse(p) === 'd'; })
+      .sort(function(a, b){ return a.qn - b.qn || a.ln - b.ln; })
+      .forEach(function(p){
+        var c = document.createElement('button');
+        c.className = 'chip'; c.textContent = 'Q' + p.qn + ' · Lote ' + p.ln;
+        c.onclick = (function(q, l){ return function(){ selecionarLote(q, l); }; })(p.qn, p.ln);
+        chips.appendChild(c);
+      });
+  }
+  function aplicarRegistro(d){
+    if (!d) return;
+    if (d.enq && isFinite(parseFloat(d.enq.xMin)) && isFinite(parseFloat(d.enq.xMax)) && isFinite(parseFloat(d.enq.yMin)) && isFinite(parseFloat(d.enq.yMax))){
+      var e = { xMin: num(d.enq.xMin), xMax: num(d.enq.xMax), yMin: num(d.enq.yMin), yMax: num(d.enq.yMax) };
+      if (e.xMax > e.xMin && e.yMax > e.yMin) ENQ = e;
+    }
+    var wN = num(d.wn), hN = num(d.hn);
+    if (wN > 0 && hN > 0){ W = wN; H = hN; MH = MW * H / W; }
+    var img = document.getElementById('mapaImg');
+    if (d.img && img.getAttribute('src') !== d.img) img.src = d.img;
+    pontos = (d.pontos || []).map(function(p){
+      return { quadra: p.quadra, lote: p.lote, status: p.status, faixa: p.faixa,
+               qn: parseInt(p.quadra, 10), ln: parseInt(p.lote, 10), x: num(p.xPercent), y: num(p.yPercent) };
+    }).filter(function(p){ return isFinite(p.qn) && isFinite(p.ln); });
+    pontosMap = {}; pontos.forEach(function(p){ pontosMap[p.qn + '-' + p.ln] = p; });
+    regras = (d.precos || []).slice().sort(function(a, b){ return num(a.id) - num(b.id); });
+    montarFaixas();
+    desenharPontos();
+    if (!vistaPronta) vistaInicial();
+    if (!pronto){
+      pronto = true;
+      document.getElementById('mapaCarga').classList.add('oculto');
+    }
+  }
+  function carregarMapa(){
+    var url = SB + '/rest/v1/empreendimentos?id=eq.' + EMP_ID + '&select=' + CAMPOS;
+    var busca = fetch(url, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
+      .then(function(r){ return r.json(); })
+      .then(function(rows){ return rows && rows[0]; });
+    var final = (window.MapaReservas && MapaReservas.comReservas)
+      ? MapaReservas.comReservas(busca, EMP_ID, SB, KEY)
+      : busca;
+    return final.then(aplicarRegistro).catch(function(e){
+      console.warn('Funil Paes Final:', e);
+      if (!pronto){
+        var t = document.getElementById('mapaCargaTxt');
+        if (t) t.textContent = 'Não foi possível carregar o mapa. Toque aqui para tentar de novo.';
+        var c = document.getElementById('mapaCarga');
+        if (c){ c.style.cursor = 'pointer'; c.onclick = function(){ c.onclick = null; t.textContent = 'Carregando o mapa…'; carregarMapa(); }; }
+      }
+    });
+  }
+  carregarMapa();
+  setInterval(carregarMapa, 30000);
+  window.addEventListener('focus', carregarMapa);
+
+  /* ===== fluxo ===== */
+  var reservaIndisp = false, loteIndisp = null;
+  function abrirAvisoIndisp(q, l, st){
+    loteIndisp = { q: String(q), l: String(l), st: st };
+    document.getElementById('aviso-lote').textContent =
+      'Quadra ' + q + ' · Lote ' + l + ' — ' + (st === 'r' ? 'reservado no momento' : 'já vendido');
+    document.getElementById('aviso-indisp').classList.add('aberto');
+  }
+  function fecharAvisoIndisp(){
+    document.getElementById('aviso-indisp').classList.remove('aberto');
+    loteIndisp = null;
+  }
+  function confirmarReservaIndisp(){
+    if (!loteIndisp) return;
+    loteSel = { q: loteIndisp.q, l: loteIndisp.l };
+    reservaIndisp = true;
+    document.getElementById('okres-status').textContent =
+      loteIndisp.st === 'r' ? 'reservado no momento' : 'já vendido';
+    document.getElementById('aviso-indisp').classList.remove('aberto');
+    loteIndisp = null;
+    document.querySelectorAll('.rv-lote').forEach(function(e){ e.textContent = 'Quadra ' + loteSel.q + ' · Lote ' + loteSel.l; });
+    document.getElementById('pre-selo-txt').textContent =
+      'Reserva — lote indisponível · Quadra ' + loteSel.q + ' · Lote ' + loteSel.l;
+    document.getElementById('pre-selo').style.display = 'block';
+    var pv = document.getElementById('pre-voltar');
+    pv.textContent = '‹ Voltar ao mapa';
+    pv.setAttribute('onclick', "ir('t-mapa')");
+    ir('t-pre');
+  }
+  function selecionarLote(q, l){
+    reservaIndisp = false;
+    document.getElementById('pre-selo').style.display = 'none';
+    var pv = document.getElementById('pre-voltar');
+    pv.textContent = '‹ Voltar';
+    pv.setAttribute('onclick', "ir('t-lote')");
+    loteSel = { q: String(q), l: String(l) };
+    var p = pontosMap[loteSel.q + '-' + loteSel.l];
+    var regra = p ? faixaDoPonto(p) : null;
+    var o = OBS[loteSel.q + '-' + loteSel.l] || OBS_PADRAO;
+    document.getElementById('lote-titulo').textContent = 'Quadra ' + q + ' · Lote ' + l;
+    document.getElementById('lote-sub').textContent = 'Lote 10x30' + (regra ? ' · ' + nomeFaixa(regra) : '') + ' · ' + o.pos;
+    document.getElementById('lote-sol').innerHTML = o.sol;
+    document.getElementById('lote-como').innerHTML = o.como;
+    document.getElementById('lote-pros').innerHTML = o.pros.map(function(t){ return '✓ ' + t; }).join('<br>');
+    document.getElementById('lote-contras').innerHTML = o.contras.map(function(t){ return '• ' + t; }).join('<br>');
+    document.getElementById('lote-preco').innerHTML = regra
+      ? 'Parcelado: <b>' + fmtMilhar(num(regra.entrada)) + ' de entrada + ' + esc(regra.parcelas || '100') + 'x de ' + fmtMilhar(num(regra.parcela)) + '</b> (total ' + fmtMilhar(num(regra.valor)) + ')<br>À vista: <b>' + fmtMilhar(avistaDaFaixa(regra)) + '</b>'
+      : 'Preço deste lote: confirme com o corretor no cadastro.';
+    document.querySelectorAll('.rv-lote').forEach(function(e){ e.textContent = 'Quadra ' + q + ' · Lote ' + l; });
+    ir('t-lote');
+  }
+
+  /* amanhã no fuso de Santarém */
+  var AMANHA = (function(){
+    try {
+      var partes = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santarem', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      var y = 0, m = 0, d = 0;
+      partes.forEach(function(pt){ if (pt.type === 'year') y = +pt.value; if (pt.type === 'month') m = +pt.value; if (pt.type === 'day') d = +pt.value; });
+      var dt = new Date(Date.UTC(y, m - 1, d) + 86400000);
+      return {
+        rotulo: new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', weekday: 'long', day: '2-digit', month: '2-digit' }).format(dt),
+        curta: new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', day: '2-digit', month: '2-digit' }).format(dt)
+      };
+    } catch (e) {
+      var dt2 = new Date(Date.now() + 86400000);
+      return { rotulo: dt2.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' }), curta: dt2.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) };
+    }
+  })();
+  document.getElementById('hora-data').textContent = 'Amanhã · ' + AMANHA.rotulo;
+  document.querySelectorAll('.rv-data').forEach(function(e){ e.textContent = AMANHA.rotulo; });
+  /* grade completa de 1 em 1 hora, das 9h às 17h (sem fonte de horários
+     ocupados no sistema — a grade nasce inteira, como registrado) */
+  ['9h','10h','11h','12h','13h','14h','15h','16h','17h'].forEach(function(h){
+    var d = document.createElement('div');
+    d.className = 'hora' + (h === horaSel ? ' on' : '');
+    d.textContent = h;
+    d.onclick = function(){
+      document.querySelectorAll('.hora').forEach(function(x){ x.classList.remove('on'); });
+      d.classList.add('on'); horaSel = h;
+      document.querySelectorAll('.rv-hora').forEach(function(e){ e.textContent = h; });
+    };
+    document.getElementById('grade').appendChild(d);
+  });
+  function ir(id){
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('ativa'); });
+    document.getElementById(id).classList.add('ativa');
+    window.scrollTo(0, 0);
+  }
+  function seg(btn, grupo){
+    document.querySelectorAll('#' + grupo + ' button').forEach(function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+  }
+  function setEntrada(v){ entradaAgora = v; }
+  function setForma(f){ formaPag = f; }
+  function nomeCliente(){ return document.getElementById('f-nome').value.trim(); }
+  function telCliente(){ return document.getElementById('f-tel').value.trim(); }
+  function continuarPre(){
+    var faltas = [];
+    var nI = document.getElementById('f-nome'), tI = document.getElementById('f-tel');
+    nI.classList.remove('campo-erro'); tI.classList.remove('campo-erro');
+    if (nomeCliente().length < 3){ faltas.push('o seu nome'); nI.classList.add('campo-erro'); }
+    if (telCliente().replace(/\D/g, '').length < 10){ faltas.push('um telefone (WhatsApp) válido'); tI.classList.add('campo-erro'); }
+    var erro = document.getElementById('pre-erro');
+    if (faltas.length){
+      erro.style.display = 'block';
+      erro.innerHTML = 'Falta preencher: <b>' + faltas.join('</b> e <b>') + '</b>.';
+      window.scrollTo(0, document.body.scrollHeight);
+      return;
+    }
+    erro.style.display = 'none';
+    ir('t-hora');
+  }
+
+  /* ===== fila oficial: registro pela ponte que já existe =====
+     As anotações do funil (reserva de lote indisponível, agendamento e o
+     resumo da visita/pagamento) entram na MESMA fila reservas_site do
+     formulário oficial, pela chamada "so_cadastro" da ponte
+     /api/reservar-lote — sem formulário paralelo e sem fila nova. */
+  function novoCodigo(){
+    try {
+      var a = 'abcdefghijklmnopqrstuvwxyz0123456789', b = new Uint8Array(96), s = '';
+      crypto.getRandomValues(b);
+      for (var i = 0; i < b.length && s.length < 24; i++) if (b[i] < 252) s += a[b[i] % 36];
+      return s.length === 24 ? s : '';
+    } catch (e) { return ''; }
+  }
+  function registrarNaFila(mensagem){
+    try {
+      var codigo = novoCodigo();
+      if (!codigo) return;
+      fetch('/api/reservar-lote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ so_cadastro: true, codigo: codigo, cadastro: mensagem,
+          empreendimento_id: EMP_ID, empreendimento_nome: EMP_NOME_CADASTRO,
+          nome: nomeCliente(), telefone: telCliente(),
+          lotes: [{ quadra: loteSel.q, lote: loteSel.l }] })
+      }).catch(function(){});
+    } catch (e) {}
+  }
+  function linhasBase(){
+    return [
+      'NOME: ' + nomeCliente().toUpperCase(),
+      'CONTATO: ' + telCliente(),
+      'LOTE: ' + loteSel.l,
+      'QUADRA: ' + loteSel.q,
+      'EMPREENDIMENTO: Paes de Carvalho, Final',
+      'FORMA: ' + (formaPag === 'avista' ? 'À vista' : 'Parcelado'),
+      'VISITA: amanhã, ' + AMANHA.curta + ' às ' + horaSel,
+      'PONTO DE ENCONTRO: posto de gasolina da entrada da cidade'
+    ];
+  }
+  function depoisHora(){
+    if (reservaIndisp) {
+      var p = pontosMap[loteSel.q + '-' + loteSel.l];
+      var situacao = p ? (statusClasse(p) === 'r' ? 'reservado no momento' : 'já vendido') : 'indisponível';
+      registrarNaFila(['RESERVA DE LOTE INDISPONÍVEL — LISTA DE ESPERA (funil do site)']
+        .concat(linhasBase(), ['SITUAÇÃO DO LOTE: ' + situacao]).join('\n'));
+      ir('t-ok-reserva');
+    } else if (entradaAgora) {
+      prepararPagamento();
+      ir('t-pagamento');
+    } else {
+      registrarNaFila(['AGENDAMENTO DE VISITA (funil do site)']
+        .concat(linhasBase(), ['ENTRADA AGORA: não — quer conhecer primeiro']).join('\n'));
+      ir('t-ok-visita');
+    }
+  }
+
+  /* ===== pagamento da entrada: divide entre Pix, dinheiro e cartão ===== */
+  var PIX_CFG = null, pixTimer = null;
+  function pixCampo(id, valor){ return id + String(valor.length).padStart(2, '0') + valor; }
+  function pixCrc16(payload){
+    var crc = 0xFFFF;
+    for (var i = 0; i < payload.length; i++){
+      crc ^= payload.charCodeAt(i) << 8;
+      for (var j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+    }
+    return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+  }
+  function pixNomeExibicao(v, max){
+    var t = String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    return t.slice(0, max);
+  }
+  function montarPayloadPix(cfg, valor){
+    var gui = pixCampo('00', 'BR.GOV.BCB.PIX') + pixCampo('01', String(cfg.chavePayload || ''));
+    var p = pixCampo('00', '01') + pixCampo('26', gui) + pixCampo('52', '0000') + pixCampo('53', '986');
+    if (valor && valor > 0) p += pixCampo('54', valor.toFixed(2));
+    p += pixCampo('58', 'BR')
+      + pixCampo('59', pixNomeExibicao(cfg.nome, 25) || 'RECEBEDOR')
+      + pixCampo('60', pixNomeExibicao(cfg.cidade, 15) || 'BRASIL')
+      + pixCampo('62', pixCampo('05', '***')) + '6304';
+    return p + pixCrc16(p);
+  }
+  function desenharQrPix(texto){
+    var box = document.getElementById('pix-qr');
+    box.innerHTML = '';
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData(texto, 'Byte');
+      qr.make();
+      var n = qr.getModuleCount(), margem = 2, cel = Math.max(2, Math.floor(200 / (n + margem * 2)));
+      var canvas = document.createElement('canvas');
+      canvas.width = cel * (n + margem * 2); canvas.height = canvas.width;
+      canvas.style.cssText = 'display:block;width:200px;height:200px;margin:0 auto';
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000000';
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++)
+        if (qr.isDark(r, c)) ctx.fillRect((c + margem) * cel, (r + margem) * cel, cel, cel);
+      box.appendChild(canvas);
+    } catch (e) {
+      box.innerHTML = '<p class="muted" style="padding:16px">Não foi possível gerar o QR. Use o código copia e cola abaixo.</p>';
+    }
+  }
+  function carregarPixConfig(){
+    fetch('/api/pix-config', { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : Promise.reject(new Error('pix_' + r.status)); })
+      .then(function(cfg){
+        if (!cfg || !cfg.ok || !cfg.chavePayload) throw new Error('pix_vazio');
+        PIX_CFG = cfg;
+        document.getElementById('pix-chave').textContent = cfg.chaveExibicao || cfg.chavePayload;
+        if (cfg.nomeCartao) document.getElementById('pix-nome-cartao').textContent = cfg.nomeCartao;
+        document.getElementById('pix-nome').textContent = cfg.nome || '';
+        atualizarPagamento();
+      })
+      .catch(function(){
+        document.getElementById('pix-chave').textContent = 'indisponível no momento';
+        document.getElementById('pix-copia').textContent = 'PIX indisponível no momento. Fale com o corretor para receber a chave.';
+      });
+  }
+  function copiarPix(){
+    var txt = document.getElementById('pix-copia').textContent;
+    if (!PIX_CFG || !txt || txt.indexOf('000201') !== 0){ alert('PIX indisponível no momento. Fale com o corretor.'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ alert('Código Pix copiado!'); }).catch(function(){ alert('Não foi possível copiar. Selecione o código manualmente.'); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); alert('Código Pix copiado!'); } catch (e) { alert('Não foi possível copiar. Selecione o código manualmente.'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  var entradaTotalNum = 700;
+  function parseVal(s){
+    if (!s) return 0;
+    s = String(s).replace(/[^\d.,]/g, '');
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+    var v = parseFloat(s);
+    return isNaN(v) ? 0 : v;
+  }
+  function regraSel(){
+    var p = pontosMap[loteSel.q + '-' + loteSel.l];
+    return p ? faixaDoPonto(p) : null;
+  }
+  function prepararPagamento(){
+    var regra = regraSel();
+    var av = formaPag === 'avista';
+    entradaTotalNum = regra ? (av ? avistaDaFaixa(regra) : num(regra.entrada)) : 0;
+    document.getElementById('pg-total').textContent = fmtBRL(entradaTotalNum);
+    document.getElementById('pg-lote').textContent = 'Quadra ' + loteSel.q + ' · Lote ' + loteSel.l;
+    document.getElementById('pix-titulo').textContent =
+      (av ? 'Pagamento à vista' : 'Entrada') + ' · Quadra ' + loteSel.q + ' Lote ' + loteSel.l;
+    document.getElementById('chk-pix').checked = true;
+    document.getElementById('chk-din').checked = false;
+    document.getElementById('chk-car').checked = false;
+    document.getElementById('pg-pix').value = entradaTotalNum.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('pg-din').value = '';
+    document.getElementById('pg-car').value = '';
+    if (!PIX_CFG) carregarPixConfig();
+    sincronizarModos();
+    atualizarPagamento();
+  }
+  function sincronizarModos(){
+    ['pix','din','car'].forEach(function(m){
+      var on = document.getElementById('chk-' + m).checked;
+      document.getElementById('campo-' + m).style.display = on ? 'block' : 'none';
+      document.getElementById('modo-' + m).className = 'modo' + (on ? ' on' : '');
+    });
+  }
+  function alternarModo(m){
+    if (!document.getElementById('chk-' + m).checked) document.getElementById('pg-' + m).value = '';
+    sincronizarModos();
+    atualizarPagamento();
+  }
+  function atualizarPagamento(){
+    var pix = document.getElementById('chk-pix').checked ? parseVal(document.getElementById('pg-pix').value) : 0;
+    var din = document.getElementById('chk-din').checked ? parseVal(document.getElementById('pg-din').value) : 0;
+    var car = document.getElementById('chk-car').checked ? parseVal(document.getElementById('pg-car').value) : 0;
+    var soma = pix + din + car;
+    var fecha = entradaTotalNum > 0 && Math.abs(soma - entradaTotalNum) < 0.005;
+    var somaEl = document.getElementById('pg-soma');
+    var nenhumModo = !document.getElementById('chk-pix').checked && !document.getElementById('chk-din').checked && !document.getElementById('chk-car').checked;
+    if (nenhumModo) {
+      somaEl.className = 'soma erro';
+      somaEl.innerHTML = '👆 Selecione pelo menos um modo de pagamento pra continuar.';
+    } else if (fecha) {
+      somaEl.className = 'soma ok';
+      somaEl.innerHTML = '✅ Total dividido: <b>' + fmtBRL(soma) + '</b> — fechou com ' + (formaPag === 'avista' ? 'o valor à vista' : 'a entrada') + ' de ' + fmtBRL(entradaTotalNum) + '.';
+    } else {
+      somaEl.className = 'soma erro';
+      var dif = entradaTotalNum - soma;
+      somaEl.innerHTML = '⚠️ Total dividido: <b>' + fmtBRL(soma) + '</b> de ' + fmtBRL(entradaTotalNum) +
+        (dif > 0 ? ' — ainda faltam <b>' + fmtBRL(dif) + '</b>. Ajuste os valores pra fechar a entrada.'
+                 : ' — passou <b>' + fmtBRL(-dif) + '</b>. Ajuste os valores pra fechar a entrada.');
+    }
+    var btn = document.getElementById('pg-btn');
+    btn.disabled = !fecha;
+    btn.style.opacity = fecha ? '1' : '.45';
+    btn.textContent = pix > 0 ? 'Já paguei' : 'Confirmar';
+    document.getElementById('pg-pixwrap').style.display = pix > 0 ? 'block' : 'none';
+    if (pix > 0) {
+      document.getElementById('pix-valor').textContent = fmtBRL(pix);
+      if (PIX_CFG) {
+        clearTimeout(pixTimer);
+        pixTimer = setTimeout(function(){
+          var payload = montarPayloadPix(PIX_CFG, pix);
+          document.getElementById('pix-copia').textContent = payload;
+          desenharQrPix(payload);
+        }, 200);
+      }
+    }
+    document.getElementById('pg-dinbox').style.display = din > 0 ? 'block' : 'none';
+    if (din > 0) document.getElementById('pg-dinval').textContent = fmtBRL(din);
+    document.getElementById('pg-carbox').style.display = car > 0 ? 'block' : 'none';
+    if (car > 0) document.getElementById('pg-carval').textContent = fmtBRL(car);
+    // resumo do pagamento na tela do cadastro oficial
+    var partes = [];
+    if (pix > 0) partes.push('Pix ' + fmtBRL(pix));
+    if (din > 0) partes.push('Dinheiro ' + fmtBRL(din));
+    if (car > 0) partes.push('Cartão ' + fmtBRL(car));
+    document.getElementById('cd-pag').textContent = partes.join(' · ') || '—';
+  }
+
+  /* ===== envio pro cadastro ORIGINAL do site =====
+     O cadastro NÃO é refeito aqui: o cliente entra no formulário de
+     reserva que o site já tem (/reserva/), pela mesma porta que a folha
+     do mapa usa (sessionStorage "reservaMapa" + /reserva/?origem=mapa).
+     Lote, nome e telefone já vão preenchidos; o envio de lá marca o lote
+     pela ponte, guarda o cadastro na fila reservas_site e abre o
+     WhatsApp com o cadastro completo, como no fluxo atual. */
+  function irParaCadastroOficial(){
+    // 1) a visita e o pagamento declarado ficam registrados na mesma fila
+    var regra = regraSel();
+    var pix = document.getElementById('chk-pix').checked ? parseVal(document.getElementById('pg-pix').value) : 0;
+    var din = document.getElementById('chk-din').checked ? parseVal(document.getElementById('pg-din').value) : 0;
+    var car = document.getElementById('chk-car').checked ? parseVal(document.getElementById('pg-car').value) : 0;
+    var pag = [];
+    if (pix > 0) pag.push('PIX ' + fmtBRL(pix));
+    if (din > 0) pag.push('DINHEIRO ' + fmtBRL(din));
+    if (car > 0) pag.push('CARTÃO DE CRÉDITO ' + fmtBRL(car));
+    registrarNaFila(['FUNIL DO SITE — VISITA E PAGAMENTO DA ENTRADA',
+      '(o cadastro completo do cliente vem pelo formulário oficial, nesta mesma fila)']
+      .concat(linhasBase(), [
+        formaPag === 'avista'
+          ? 'VALOR À VISTA: ' + fmtBRL(entradaTotalNum)
+          : 'ENTRADA: ' + fmtBRL(entradaTotalNum) + (regra ? ' (total ' + fmtBRL(num(regra.valor)) + ')' : ''),
+        'PAGAMENTO DECLARADO: ' + (pag.join(' · ') || '—')
+      ]).join('\n'));
+    // 2) seleção do mapa, no formato que o formulário oficial já lê
+    try {
+      sessionStorage.setItem('reservaMapa', JSON.stringify({ v: 1, empId: EMP_ID, empNome: EMP_NOME_CADASTRO,
+        lotes: [{ quadra: loteSel.q, lote: loteSel.l }] }));
+    } catch (e) {}
+    // 3) nome e telefone no rascunho que o formulário oficial restaura
+    try {
+      var atual = {};
+      try { atual = JSON.parse(localStorage.getItem('rt_reserva_draft_v2') || '{}') || {}; } catch (e) {}
+      atual.nome = nomeCliente();
+      atual.contato1 = telCliente();
+      localStorage.setItem('rt_reserva_draft_v2', JSON.stringify(atual));
+    } catch (e) {}
+    // 4) entra no cadastro original
+    window.location.href = '/reserva/?origem=mapa';
+  }
+</script>
+</body>
+</html>
