@@ -200,9 +200,11 @@ select.input option{background:#FFFFFF;color:#1A1710}
 .btn-add-comprador:hover{background:rgba(169,130,47,0.12);border-color:rgba(169,130,47,0.55)}
 .venc-aviso-40{background:rgba(184,131,0,0.08);border:1px solid rgba(184,131,0,0.35);border-radius:10px;padding:12px 14px;font-size:12px;color:#8a5c00;margin-top:8px;line-height:1.6;display:none}
 .plano-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.avista-toggle{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg3);color:var(--text2);font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif}
-.avista-toggle input{width:20px;height:20px;accent-color:#b8912a;cursor:pointer;flex:0 0 auto}
-.avista-toggle small{display:block;font-size:11px;font-weight:500;opacity:.8}
+.pag-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pag-opt{padding:18px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg3);color:var(--text2);font-size:18px;font-weight:800;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;text-align:center}
+.pag-opt small{display:block;font-size:12px;font-weight:500;line-height:1.45;opacity:.85;margin-top:6px}
+.pag-opt:hover{border-color:var(--border2)}
+.pag-opt.ativo{border-color:var(--gold);background:rgba(169,130,47,0.12);color:var(--gold)}
 .plano-opt{padding:14px 6px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg3);color:var(--text2);font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
 .plano-opt small{display:block;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;opacity:.75;margin-top:2px}
 .plano-opt:hover{border-color:var(--border2)}
@@ -953,7 +955,11 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 
         <div class="field">
           <label class="label">Forma de Pagamento</label>
-          <label class="avista-toggle"><input type="checkbox" id="pag-avista" onchange="alternarAvista()"><span>Pagamento à vista<small>Sem parcelas: a data de vencimento some e entra o valor do lote</small></span></label>
+          <div class="pag-opts" id="pag-opts">
+            <button type="button" class="pag-opt ativo" id="pag-opt-parcelado" onclick="selecionarFormaPagamento(false)">Parcelado<small>Paga a entrada e o restante em parcelas mensais</small></button>
+            <button type="button" class="pag-opt" id="pag-opt-avista" onclick="selecionarFormaPagamento(true)">À vista<small>Paga o valor do lote de uma vez, sem parcelas</small></button>
+          </div>
+          <input type="checkbox" id="pag-avista" style="display:none" onchange="alternarAvista()">
         </div>
 
         <div class="field" id="venc-wrap">
@@ -1270,9 +1276,18 @@ function selecionarPlano(p){
 // Marcou à vista: some a data de vencimento (e o plano), entra o
 // valor do lote, e o cadastro sai com PAGAMENTO: À VISTA.
 let pagamentoAvista=false;
+function selecionarFormaPagamento(avista){
+  const chk=document.getElementById('pag-avista');
+  if(chk) chk.checked=!!avista;
+  alternarAvista();
+}
 function alternarAvista(){
   const chk=document.getElementById('pag-avista');
   pagamentoAvista=!!(chk&&chk.checked);
+  const cParc=document.getElementById('pag-opt-parcelado');
+  const cAv=document.getElementById('pag-opt-avista');
+  if(cParc) cParc.classList.toggle('ativo',!pagamentoAvista);
+  if(cAv) cAv.classList.toggle('ativo',pagamentoAvista);
   const vw=document.getElementById('venc-wrap');
   const aw=document.getElementById('avista-wrap');
   const pw=document.getElementById('plano-wrap');
