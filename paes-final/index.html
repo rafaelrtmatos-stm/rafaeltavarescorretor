@@ -371,7 +371,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       <b>Quem te recebe:</b> Rafael Tavares
     </div>
     <p class="muted" style="margin-top:10px;">Qualquer dúvida, é só chamar o Rafael no WhatsApp. Chegando lá, é só procurar por ele.</p>
-    <a class="btn-enviar" href="https://wa.me/5593992332012" target="_blank" rel="noopener">
+    <a class="btn-enviar" id="btn-falar-rafael" href="https://wa.me/5593992332012" target="_blank" rel="noopener">
       <span class="be-circ">✓</span>
       <span class="be-txt"><span class="be-tit">Falar com o Rafael</span><span class="be-sub">Tirar dúvidas sobre a visita</span></span>
       <span class="be-seta">›</span>
@@ -1328,6 +1328,30 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     linhas.push('PONTO DE ENCONTRO: posto de gasolina da entrada da cidade');
     return linhas;
   }
+  /* Botão "Falar com o Rafael" da tela do só-olhar: abre o WhatsApp do
+     Rafael com a mensagem pronta carregando TODAS as infos do agendamento
+     (visita, lote, ponto de encontro) + o link da página do funil, que é
+     por onde a pessoa fecha o cadastro daquele lote quando quiser.
+     (A seleção de lotes do site viaja por sessionStorage até /reserva/,
+     que não sobrevive a um link aberto depois pelo WhatsApp — por isso o
+     link da mensagem é a própria página do funil, sem parâmetro inventado,
+     e o lote vai identificado no texto da mensagem.) */
+  function atualizarBotaoFalarRafael(){
+    var btn = document.getElementById('btn-falar-rafael'); if (!btn) return;
+    var itens = lotesDoPedido();
+    var linhas = [
+      'Olá, Rafael! Agendei uma visita pelo site do Paes de Carvalho (Final). Por enquanto quero só conhecer o lote.',
+      '',
+      'Visita: amanhã, ' + AMANHA.rotulo + ' às ' + horaSel,
+      'Lote de interesse: ' + (itens.length ? rotuloLotes(itens) : ''),
+      'Ponto de encontro: posto de gasolina da entrada da cidade',
+      'Meu nome: ' + nomeCliente(),
+      '',
+      'Quando eu quiser fechar a reserva, é por aqui:',
+      'https://www.rafaeltavarescorretor.com.br/paes-final/'
+    ];
+    btn.href = 'https://wa.me/5593992332012?text=' + encodeURIComponent(linhas.join('\n'));
+  }
   function depoisHora(){
     if (reservaIndisp) {
       var lotesArr = [{ quadra: loteSel.q, lote: loteSel.l }];
@@ -1343,6 +1367,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       var lotesArr2 = lotesDoPedido().map(function(i){ return { quadra: String(i.p.qn), lote: String(i.p.ln) }; });
       registrarNaFila(['AGENDAMENTO DE VISITA (funil do site)']
         .concat(linhasBase(lotesArr2), ['ENTRADA AGORA: não — quer conhecer primeiro']).join('\n'), lotesArr2);
+      atualizarBotaoFalarRafael();
       ir('t-ok-visita');
     }
   }
