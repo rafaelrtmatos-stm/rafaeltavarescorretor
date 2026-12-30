@@ -3009,7 +3009,7 @@ function gerarResumoRevisao(){
       <span class="resumo-label">Valor da Reserva:</span>
       <span class="resumo-val" style="color:var(--gold)">${lotes.length>0?valorReservaFmt(lotes.length)+' ('+lotes.length+' lote'+(lotes.length>1?'s':'')+' x R$ 600,00)':'—'}</span>
     </div>`:''}
-    ${empEhPaes()&&!pagamentoAvista&&!mapaSel?`<div class="resumo-item">
+    ${empPlanoFixoPaes()&&!pagamentoAvista&&!mapaSel?`<div class="resumo-item">
       <span class="resumo-label">Plano:</span>
       <span class="resumo-val">Entrada de R$ 500,00 + 100x de R$ 300,00 (total R$ 30.500,00)</span>
     </div>`:''}
@@ -3163,6 +3163,12 @@ function validarFormulario(){
 }
 
 // ── Paes de Carvalho: plano único + aviso de documento ──
+// O plano fixo antigo (R$ 500 + 100x R$ 300) não vale para a 3ª Etapa.
+function empPlanoFixoPaes(){
+  if(!empEhPaes()) return false;
+  const sel=document.getElementById('emp-lote');
+  return !/3\D{0,2}\s*ETAPA/i.test(sel.options[sel.selectedIndex].textContent||'');
+}
 function empEhPaes(){
   const sel=document.getElementById('emp-lote');
   if(!sel||!sel.value) return false;
@@ -3231,7 +3237,7 @@ function montarMensagemCadastro(){
     ? mapaBlocoPagamento(vencFmt)
     : (pagamentoAvista
     ? `PAGAMENTO: À VISTA\nVALOR DO LOTE: ${valorAvistaFmt()}\n`
-    : `${empUsaPlano()?`VALOR DA RESERVA: ${lotes.length>0?valorReservaFmt(lotes.length):'—'}\n`:''}${linhaPlano}${empEhPaes()?'ENTRADA: R$ 500,00\nPARCELAS: 100x de R$ 300,00\nVALOR TOTAL: R$ 30.500,00\n':''}DATA DE VENCIMENTO: ${vencFmt}\n`);
+    : `${empUsaPlano()?`VALOR DA RESERVA: ${lotes.length>0?valorReservaFmt(lotes.length):'—'}\n`:''}${linhaPlano}${empPlanoFixoPaes()?'ENTRADA: R$ 500,00\nPARCELAS: 100x de R$ 300,00\nVALOR TOTAL: R$ 30.500,00\n':''}DATA DE VENCIMENTO: ${vencFmt}\n`);
 
   // Lotes do mapa em quadras diferentes: a quadra e o lote saem junto do
   // valor de cada uma (mapaBlocoPagamento), pra ninguém trocar os lotes.
@@ -3277,6 +3283,9 @@ const mapaSel=(function(){
     return p;
   }catch(e){ return null; }
 })();
+// Volta para o mapa de onde o cliente veio (3ª Etapa tem página própria).
+function urlVoltarMapa(){ return mapaSel&&String(mapaSel.empId)==='dev-1798582151105'?'/paes-3-etapa/reserva/':'/paes-final/'; }
+(function(){ const v=document.getElementById('conflito-voltar-mapa'); if(v) v.href=urlVoltarMapa(); else document.addEventListener('DOMContentLoaded',function(){ const w=document.getElementById('conflito-voltar-mapa'); if(w) w.href=urlVoltarMapa(); }); })();
 let mapaFaixas=null; // chave "Q-L" -> regra de precosRegras
 let mapaAplicado=false;
 
@@ -3335,7 +3344,7 @@ function aplicarSelecaoDoMapa(){
         +'<div><div class="section-title">Lotes escolhidos no mapa</div>'
         +'<div class="section-sub">'+esc(empObj.nome)+'</div></div></div>'
         +'<div style="font-size:14px;line-height:1.7;font-weight:600">'+lista+'</div>'
-        +'<div style="margin-top:12px"><a href="/paes-final/" style="color:var(--gold);font-size:12.5px;font-weight:700">← Voltar ao mapa para alterar a escolha</a></div>';
+        +'<div style="margin-top:12px"><a href="'+urlVoltarMapa()+'" style="color:var(--gold);font-size:12.5px;font-weight:700">← Voltar ao mapa para alterar a escolha</a></div>';
       card.parentNode.insertBefore(resumo, card);
       card.style.display='none';
     }
@@ -3531,7 +3540,7 @@ function conflitoContinuarSem(){
 function abrirWhatsMapa(){
   const msg=montarMensagemCadastro();
   confirmarDocumentoPaes(function(){
-    try{ sessionStorage.removeItem('reservaMapa'); sessionStorage.removeItem('paes2Sel'); }catch(e){}
+    try{ sessionStorage.removeItem('reservaMapa'); sessionStorage.removeItem('paes2Sel'); sessionStorage.removeItem('paes3Sel'); }catch(e){}
     limparRascunhoAposEnvio();
     window.open('https://wa.me/5593992332012?text='+encodeURIComponent(msg+linhaContinuar()),'_blank','noopener');
   });

@@ -184,6 +184,15 @@
       ]
     },
     {
+      "source": "/imagens/mapas/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
       "source": "/admin",
       "headers": [
         {
