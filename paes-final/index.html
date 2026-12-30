@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Paes de Carvalho · Final — escolha seu lote | Rafael Tavares Corretor</title>
 <link rel="canonical" href="https://www.rafaeltavarescorretor.com.br/paes-final/">
-<meta name="description" content="Escolha seu lote no Paes de Carvalho, Final, em Alenquer/PA: mapa oficial ao vivo, detalhes de cada lote, agendamento de visita e reserva com o corretor Rafael Tavares.">
+<meta name="description" content="Escolha seu lote no Paes de Carvalho, Final, em Alenquer/PA: abra o mapa em tela cheia, escolha um ou mais lotes e vá direto ao cadastro com o corretor Rafael Tavares.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Paes de Carvalho · Final — escolha seu lote">
-<meta property="og:description" content="Mapa oficial ao vivo: toque nos lotes disponíveis (pode escolher mais de um), veja os detalhes, agende a visita e garanta a sua reserva.">
+<meta property="og:description" content="Mapa oficial ao vivo: toque no mapa para abrir em tela cheia, escolha um ou mais lotes azuis e confirme direto no cadastro.">
 <meta property="og:image" content="https://www.rafaeltavarescorretor.com.br/imagens/og/og-paes-final.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -130,15 +130,9 @@ input.campo-erro { border-color: #dc2626; background: #2a0f0f; }
 /* MAPA EM TELA CHEIA */
 .mapa-fs { position: fixed; inset: 0; z-index: 1000; background: #000; display: none; }
 .mapa-fs.aberto { display: block; }
-/* GIRO DA TELA CHEIA (pedido do Rafael, 29/12/2026 — igual ao
-   Monitoramento do Rumo, PR #44): com a tela em pé, quem gira é a
-   PRÓPRIA camada da tela cheia (90° por CSS), já nas dimensões da
-   paisagem (largura = altura da tela, altura = largura da tela).
-   Um mecanismo só: a mesma classe .girar que gira a camada é a que
-   liga a conversão do toque no script — nada de trava nativa de
-   orientação nem de API de fullscreen brigando (e funciona no
-   navegador interno do WhatsApp, onde essas APIs nem existem). */
-.mapa-fs.girar { inset: auto; left: 50%; top: 50%; width: 100vh; height: 100vw; width: 100dvh; height: 100dvw; transform: translate(-50%,-50%) rotate(90deg); }
+/* TELA CHEIA SEM GIRO FORÇADO (pedido do Rafael, 30/12/2026): a
+   camada ocupa a tela na orientação em que o aparelho está — nada
+   de rotação por CSS; paisagem só se a pessoa girar o celular. */
 #mapa-fs-leaflet { position: absolute; inset: 0; background: #000; }
 .mapa-fs-fechar { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 1001; width: 46px; height: 46px; border-radius: 50%; background: #000; border: 1px solid rgba(212,175,55,.65); color: #ecd27f; font-size: 26px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.6); }
 .mapa-fs-dica { position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1001; background: rgba(0,0,0,0.85); border: 1px solid var(--linha-ouro); color: rgba(255,255,255,.9); font-size: 12px; padding: 8px 14px; border-radius: 100px; white-space: nowrap; pointer-events: none; transition: opacity .6s; }
@@ -207,8 +201,24 @@ body.fs-aberto { overflow: hidden; }
 .fs-carrinho.visivel { display: block; animation: subir .22s ease-out; }
 @keyframes subir { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .fs-carrinho.visivel { animation: none; } }
-.fs-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: #fff; font-weight: 700; font-size: 16px; }
+.fs-topo { color: #fff; font-weight: 700; font-size: 17px; line-height: 1.3; }
 .fs-topo b { font-size: 19px; color: var(--dourado-claro); white-space: nowrap; }
+#fs-carrinho-sub { display: none; color: #a8a8a8; font-size: 12.5px; font-weight: 500; margin-top: 2px; }
+.fs-carrinho.recolhido #fs-carrinho-sub { display: block; }
+.fs-resumo { margin-top: 10px; font-size: 13.5px; line-height: 1.55; color: #ddd; }
+.fs-resumo b { color: #fff; }
+.fs-acoes { display: flex; gap: 10px; margin-top: 12px; align-items: stretch; }
+.fs-recolher { flex: none; background: transparent; border: 1px solid rgba(212,175,55,.65); color: var(--dourado-claro); border-radius: 100px; padding: 0 16px; min-height: 54px; font: 600 13.5px "Montserrat", sans-serif; cursor: pointer; white-space: nowrap; }
+.fs-recolher span { font-size: 15px; }
+/* Barrinha RECOLHIDA: uma faixa fina — resumo + Confirmar + expandir,
+   sem perder a seleção (prévia aprovada, 30/12/2026). */
+.fs-carrinho.visivel.recolhido { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.fs-carrinho.recolhido .fs-corpo { display: none; }
+.fs-carrinho.recolhido .fs-topo { flex: 1; min-width: 0; }
+.fs-carrinho.recolhido .fs-acoes { margin-top: 0; flex: none; }
+.fs-carrinho.recolhido .fs-confirmar { width: auto; min-height: 46px; padding: 0 18px; }
+.fs-carrinho.recolhido .fs-recolher { width: 46px; height: 46px; min-height: 46px; padding: 0; border-radius: 50%; font-size: 0; }
+.fs-carrinho.recolhido .fs-recolher span { font-size: 20px; }
 .cond-sel { display: flex; gap: 8px; margin-top: 10px; }
 .cond-sel div { flex: 1; background: #171717; border-radius: 12px; padding: 10px 12px; color: #eee; }
 .cond-sel small { display: block; font-size: 12px; font-weight: 600; color: #9a9a9a; }
@@ -226,10 +236,10 @@ body.fs-aberto { overflow: hidden; }
 .pc-preco { font-size: 21px; font-weight: 800; line-height: 1.05; color: var(--texto); margin-bottom: 8px; white-space: nowrap; }
 .pc-cond { font-size: 11.5px; color: var(--texto); line-height: 1.5; font-weight: 500; }
 .pc-quadras { font-size: 10px; color: var(--texto2); line-height: 1.5; margin-top: 7px; padding: 0 2px; }
-.fs-lotes { display: flex; gap: 8px; overflow-x: auto; margin: 10px 0 12px; -webkit-overflow-scrolling: touch; }
+.fs-lotes { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 12px; }
 .fs-lotes button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; background: #171717; border: 1px solid #3a3a3a; border-radius: 100px; padding: 0 12px; font: 600 13.5px "Montserrat", sans-serif; color: #eee; cursor: pointer; }
 .fs-lotes button i { font-style: normal; color: #ff7a6e; font-size: 18px; line-height: 1; }
-.fs-confirmar { display: block; width: 100%; min-height: 54px; background: var(--grad-ouro); color: #0a0a0a; border: none; border-radius: 14px; font: 700 16px "Montserrat", sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.fs-confirmar { flex: 1; display: block; width: 100%; min-height: 54px; background: var(--grad-ouro); color: #0a0a0a; border: none; border-radius: 14px; font: 700 16px "Montserrat", sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
 .fs-confirmar:disabled { background: #4d4d4d; color: #999; }
 .toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); z-index: 1200; background: rgba(10,10,10,.96); border: 1px solid var(--linha-ouro); color: #fff; font-size: 13.5px; font-weight: 600; padding: 12px 18px; border-radius: 100px; max-width: 92vw; text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
 .toast.mostrar { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -261,8 +271,8 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     <div class="passos"><span class="feito"></span><span></span><span></span><span></span></div>
     <div class="kicker"><span class="kicker-linha"></span><span>Paes de Carvalho, Final · Alenquer/PA</span></div>
     <h1 class="titulo-escolha">Escolha o seu <em>lote</em></h1>
-    <p class="sub-escolha">Toque no lote <span class="azul">azul (disponível)</span> para escolher.</p>
-    <p class="mapa-dica-escolha" style="text-align:left;margin:10px 0 2px;">Pode escolher <b>mais de um lote</b>. Lote <b>amarelo ou vermelho</b> está <b>indisponível</b> e não dá pra escolher. Depois é só confirmar e seguir a reserva.</p>
+    <p class="sub-escolha">Toque no mapa para abrir em tela cheia.</p>
+    <p class="mapa-dica-escolha" style="text-align:left;margin:10px 0 2px;">Escolha um ou mais lotes azuis. Depois, confirme e vá direto ao cadastro.</p>
     <div class="mapa-wrap">
       <button type="button" class="mapa-abrir" id="btn-mapa-abrir" aria-label="Abrir mapa dos lotes em tela cheia">
         <span class="mapa-abrir-in" id="mapa-mini"><img id="mapa-mini-img" alt="Mapa de lotes do Paes de Carvalho, Final" loading="lazy"></span>
@@ -282,13 +292,13 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       <div class="cond-sel" id="carrinho-total"></div>
       <div class="carrinho-acoes">
         <button type="button" class="btn-limpar" id="btn-limpar-sel">Limpar</button>
-        <button type="button" class="btn-confirmar" id="btn-confirmar-sel">Confirmar e continuar</button>
+        <button type="button" class="btn-confirmar" id="btn-confirmar-sel">Confirmar</button>
       </div>
     </section>
 
     <section class="precos-cor" aria-label="Preços por cor do lote">
       <h2>Preço pela cor do lote no mapa</h2>
-      <p class="pc-sub">Na planta, cada lote tem a cor da sua faixa de preço. Toque num lote <b>azul (disponível)</b> pra ver os detalhes dele.</p>
+      <p class="pc-sub">Os cartões mostram o valor de cada faixa. A escolha dos lotes é no mapa, em tela cheia.</p>
       <div class="pc-cartoes" id="cartoes-cor"></div>
     </section>
 
@@ -303,171 +313,28 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     </footer>
   </section>
 
-    <!-- TELA 2: DETALHE DO(S) LOTE(S) -->
-  <section class="screen" id="t-lote">
-    <span class="voltar" onclick="ir('t-mapa')">‹ Voltar ao mapa</span>
-    <div class="passos"><span class="feito"></span><span class="feito"></span><span></span><span></span></div>
-    <div id="lote-detalhes"></div>
-    <div class="preco" id="lote-total" style="display:none;"></div>
-    <button class="btn" id="btn-quero" onclick="ir('t-pre')">Quero este lote</button>
-  </section>
-
-  <section class="screen" id="t-pre">
-    <span class="voltar" id="pre-voltar" onclick="ir('t-lote')">‹ Voltar</span>
-    <div class="passos"><span class="feito"></span><span class="feito"></span><span class="feito"></span><span></span></div>
-    <div class="seloReserva" id="pre-selo">📌 <span id="pre-selo-txt">Reserva — lote indisponível</span><br><span style="font-weight:400;">Este lote já tem dono/reserva. Preencha o pré-cadastro pra entrar na reserva dele: se ele liberar, você é chamado.</span></div>
-    <h2>Pré-cadastro</h2>
-    <p class="muted">Rapidinho — só pra garantir o seu lote.</p>
-    <label>Nome</label>
-    <input id="f-nome" placeholder="Seu nome" autocomplete="name">
-    <label>Telefone (WhatsApp)</label>
-    <input id="f-tel" placeholder="(93) 9 9999-9999" inputmode="tel" autocomplete="tel">
-    <label>Como você quer comprar?</label>
-    <div class="seg" id="seg-forma">
-      <button onclick="seg(this,'seg-forma');setForma('avista')">À vista</button>
-      <button class="on" onclick="seg(this,'seg-forma');setForma('parcelado')">Parcelado</button>
-    </div>
-    <label>Você consegue pagar a entrada agora?</label>
-    <div class="seg" id="seg-entrada">
-      <button class="on" onclick="seg(this,'seg-entrada');setEntrada(true)">Sim, consigo</button>
-      <button onclick="seg(this,'seg-entrada');setEntrada(false)">Não, quero olhar primeiro</button>
-    </div>
-    <div class="erroTxt" id="pre-erro"></div>
-    <button class="btn" onclick="continuarPre()">Continuar</button>
-  </section>
-
-  <section class="screen" id="t-hora">
-    <span class="voltar" onclick="ir('t-pre')">‹ Voltar</span>
-    <div class="passos"><span class="feito"></span><span class="feito"></span><span class="feito"></span><span class="feito"></span></div>
-    <h2>Escolha o horário da visita</h2>
-    <p class="muted" id="hora-data">Amanhã</p>
-    <div class="grade" id="grade"></div>
-    <p class="muted" style="margin-top:10px;">Escolha o horário que fica melhor pra você. A confirmação final é com o Rafael no WhatsApp.</p>
-    <button class="btn" onclick="depoisHora()">Continuar</button>
-  </section>
-
-  <section class="screen" id="t-pagamento">
-    <span class="voltar" onclick="ir('t-hora')">‹ Voltar</span>
-    <h2>Pagamento da entrada</h2>
-    <p class="muted">Sua entrada é de <b id="pg-total">R$ 700,00</b> (<span id="pg-lote">Quadra 37 · Lote 11</span>). Primeiro <b>selecione o modo de pagamento</b>: pode marcar um só ou mais de um, pra dividir a entrada. Depois preencha o valor de cada modo marcado — os valores têm que somar a entrada.</p>
-    <p style="font-size:14.5px;font-weight:700;margin-top:14px;">Selecione o modo de pagamento</p>
-    <div class="modo on" id="modo-pix">
-      <label class="modo-cab"><input type="checkbox" id="chk-pix" checked onchange="alternarModo('pix')"> Pix</label>
-      <div id="campo-pix">
-        <label>Quanto no Pix?</label>
-        <input id="pg-pix" inputmode="decimal" placeholder="Ex.: 700" oninput="atualizarPagamento()">
-      </div>
-    </div>
-    <div class="modo" id="modo-din">
-      <label class="modo-cab"><input type="checkbox" id="chk-din" onchange="alternarModo('din')"> Dinheiro</label>
-      <div id="campo-din" style="display:none;">
-        <label>Quanto em dinheiro?</label>
-        <input id="pg-din" inputmode="decimal" placeholder="Ex.: 0" oninput="atualizarPagamento()">
-      </div>
-    </div>
-    <div class="modo" id="modo-car">
-      <label class="modo-cab"><input type="checkbox" id="chk-car" onchange="alternarModo('car')"> Cartão de crédito</label>
-      <div id="campo-car" style="display:none;">
-        <label>Quanto no cartão de crédito?</label>
-        <input id="pg-car" inputmode="decimal" placeholder="Ex.: 0" oninput="atualizarPagamento()">
-      </div>
-    </div>
-    <div id="pg-soma"></div>
-    <div id="pg-pixwrap">
-    <div class="pixbox">
-      <div class="benef" id="pix-nome-cartao">IMOBILIÁRIA GEO FLORESTAL</div>
-      <div class="chave">Chave Pix (CNPJ): <span id="pix-chave">carregando…</span></div>
-      <div style="font-weight:700; margin-top:10px;" id="pix-titulo">Entrada · Quadra 37 Lote 11</div>
-      <div style="font-size:22px;font-weight:800;margin-top:2px;" id="pix-valor">R$ 700,00</div>
-      <div class="qr" id="pix-qr"></div>
-      <div class="muted">Aponte a câmera do seu banco</div>
-      <div class="copia" id="pix-copia">carregando…</div>
-      <button type="button" class="btn-copiar" onclick="copiarPix()">Copiar código Pix</button>
-      <div class="muted" id="pix-nome" style="margin-top:8px;"></div>
-    </div>
-    </div>
-    <div class="avisopag" id="pg-dinbox" style="display:none;">💵 <b>Dinheiro: <span id="pg-dinval"></span></b><br>Ok! Guardamos o seu pagamento para a hora da visita.</div>
-    <div class="avisopag" id="pg-carbox" style="display:none;">💳 <b>Cartão de crédito: <span id="pg-carval"></span></b><br>Ok! Esse valor você paga no cartão na visita/escritório, direto com o Rafael.</div>
-    <button class="btn" id="pg-btn" onclick="ir('t-cadastro')">Já paguei</button>
-  </section>
-
-  <section class="screen" id="t-cadastro">
-    <span class="voltar" onclick="ir('t-pagamento')">‹ Voltar</span>
-    <div class="check">📋</div>
-    <h2 style="text-align:center;">Falta só o cadastro oficial</h2>
-    <p class="muted" style="text-align:center;">Pra fechar a sua reserva, você preenche o <b>cadastro oficial do site</b> — o mesmo formulário de sempre. O seu lote, o seu nome e o seu telefone já vão preenchidos.</p>
-    <div class="resumo">
-      <b>Lote:</b> <span class="rv-lote"></span><br>
-      <b>Visita:</b> <span class="rv-data"></span> às <span class="rv-hora">10h</span><br>
-      <b>Ponto de encontro:</b> posto de gasolina da entrada da cidade<br>
-      <b>Quem te recebe:</b> Rafael Tavares<br>
-      <b>Pagamento da entrada:</b> <span id="cd-pag"></span>
-    </div>
-    <button class="btn" onclick="irParaCadastroOficial()">Continuar para o cadastro</button>
-    <p class="muted" style="margin-top:10px;">No fim do cadastro, o botão <b>“Enviar pelo WhatsApp”</b> manda tudo direto pro Rafael e o seu lote fica reservado no seu nome.</p>
-  </section>
-
-  <section class="screen" id="t-ok-visita">
-    <div class="check">✅</div>
-    <h2 style="text-align:center;">Agendamento confirmado!</h2>
-    <p class="muted" style="text-align:center;">Você entrou na lista e a sua visita ficou marcada:</p>
-    <div class="resumo">
-      <b>Visita:</b> <span class="rv-data"></span> às <span class="rv-hora">10h</span><br>
-      <b>Lote de interesse:</b> <span class="rv-lote"></span><br>
-      <b>Ponto de encontro:</b> posto de gasolina da entrada da cidade<br>
-      <b>Quem te recebe:</b> Rafael Tavares
-    </div>
-    <p class="muted" style="margin-top:10px;">Qualquer dúvida, é só chamar o Rafael no WhatsApp. Chegando lá, é só procurar por ele.</p>
-    <a class="btn-enviar" id="btn-falar-rafael" href="https://wa.me/5593992332012" target="_blank" rel="noopener">
-      <span class="be-circ">✓</span>
-      <span class="be-txt"><span class="be-tit">Falar com o Rafael</span><span class="be-sub">Tirar dúvidas sobre a visita</span></span>
-      <span class="be-seta">›</span>
-    </a>
-  </section>
-
-  <section class="screen" id="t-ok-reserva">
-    <div class="check">📌</div>
-    <h2 style="text-align:center;">Você entrou na reserva!</h2>
-    <p class="muted" style="text-align:center;">Pronto — o seu nome entrou na <b>reserva deste lote</b>:</p>
-    <div class="resumo">
-      <b>Lote:</b> <span class="rv-lote"></span> (<span id="okres-status">indisponível</span>)<br>
-      <b>Sua visita:</b> <span class="rv-data"></span> às <span class="rv-hora">10h</span><br>
-      <b>Ponto de encontro:</b> posto de gasolina da entrada da cidade<br>
-      <b>Quem te recebe:</b> Rafael Tavares
-    </div>
-    <p class="muted" style="margin-top:10px;">Se esse lote <b>liberar</b>, você é chamado no seu WhatsApp — a reserva é por ordem de chegada. E na visita o Rafael te mostra esse lote e outras opções parecidas.</p>
-    <button class="btn" onclick="ir('t-mapa')" style="margin-top:12px;">Voltar ao mapa</button>
-  </section>
 </div>
 
 <div class="mapa-fs" id="mapa-fs" role="dialog" aria-label="Mapa dos lotes em tela cheia">
   <div id="mapa-fs-leaflet"></div>
   <button type="button" class="mapa-fs-fechar" id="btn-mapa-fechar" aria-label="Fechar mapa">&times;</button>
-  <div class="mapa-fs-dica" id="mapa-fs-dica">Use dois dedos para dar zoom</div>
+  <div class="mapa-fs-dica" id="mapa-fs-dica">Toque nas bolinhas azuis para escolher</div>
   <div class="mapa-fs-loading" id="mapa-fs-loading" role="status"><div class="spin"></div><div>Carregando o mapa…</div></div>
   <div class="fs-carrinho" id="fs-carrinho">
-    <div class="fs-topo"><span id="fs-carrinho-txt"></span></div>
-    <div class="cond-sel" id="fs-carrinho-total"></div>
-    <div class="fs-lotes" id="fs-lotes"></div>
-    <button type="button" class="fs-confirmar" id="btn-fs-confirmar">Confirmar e reservar</button>
+    <div class="fs-topo"><span id="fs-carrinho-txt"></span><small id="fs-carrinho-sub">Seleção guardada</small></div>
+    <div class="fs-corpo" id="fs-carrinho-corpo">
+      <div class="fs-lotes" id="fs-lotes"></div>
+      <div class="cond-sel" id="fs-carrinho-total"></div>
+      <div class="fs-resumo" id="fs-carrinho-resumo"></div>
+    </div>
+    <div class="fs-acoes">
+      <button type="button" class="fs-confirmar" id="btn-fs-confirmar">Confirmar</button>
+      <button type="button" class="fs-recolher" id="btn-fs-recolher" aria-expanded="true" aria-label="Recolher a seleção">Recolher <span aria-hidden="true">⌄</span></button>
+    </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
-
-<!-- AVISO: LOTE INDISPONÍVEL -->
-<div class="avisoFundo" id="aviso-indisp">
-  <div class="avisoCaixa">
-    <div class="av-icone">🔒</div>
-    <h3 id="aviso-titulo">Este lote está indisponível</h3>
-    <p>Este lote está indisponível. Você quer colocar na reserva?</p>
-    <p class="muted" id="aviso-lote" style="margin-top:6px;"></p>
-    <div class="avisoBtns">
-      <button class="av-nao" onclick="fecharAvisoIndisp()">Não</button>
-      <button class="av-sim" onclick="confirmarReservaIndisp()">Sim</button>
-    </div>
-  </div>
-</div>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
@@ -489,13 +356,11 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   // fitted pela largura e sobrava uma faixa de ~137px de altura com
   // bolinhas de ~3,5px e os números impressos ilegíveis. Na época a
   // tela cheia abria no zoom de COBERTURA da caixa em tela em pé.
-  // Giro 29/12/2026 (pedido do Rafael: "tela cheia girando pra
-  // paisagem, igual ao Monitoramento"): a camada da tela cheia gira
-  // 90° por CSS com a tela em pé (ver .mapa-fs.girar e aplicarGiroFs)
-  // e a camada aberta é sempre paisagem — o enquadramento voltou a
-  // ser o fitBounds na caixa (o mapa abre INTEIRO), o zoom mínimo
-  // continua sendo o de ver a faixa inteira, e o pan fica limitado
-  // a mapaEnquadramento ∪ caixa.
+  // Sem giro forçado (30/12/2026): a camada da tela cheia fica na
+  // orientação do aparelho — em pé, o enquadramento é o zoom de
+  // cobertura da caixa (legível); deitado, o fitBounds na caixa (o
+  // mapa abre INTEIRO). O zoom mínimo continua sendo o de ver a
+  // faixa inteira, e o pan fica limitado a mapaEnquadramento ∪ caixa.
   // Diferença desta página: a atualização de 15s
   // relê o registro INTEIRO (pontos, preços e contagens da folha).
   var SB='https://uftxcwcryqpkfdfxzlno.supabase.co';
@@ -546,12 +411,30 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     return '<div><small>Entrada</small><b>'+esc(semCentavos(ent))+'</b></div>'
       +'<div><small>Parcelas</small>'+Object.keys(por).map(function(q){ return '<b>'+esc(q)+'x de '+esc(semCentavos(por[q]))+'</b>'; }).join('')+'</div>';
   }
+  // Barrinha da tela cheia: aberta (chips + totais + Confirmar) ou
+  // recolhida (faixa fina com o resumo + Confirmar) — recolher NÃO
+  // perde a seleção (prévia aprovada, 30/12/2026).
+  var fsRecolhido=false;
+  function atualizarRecolher(fsBar, itens, comPreco){
+    var btn=document.getElementById('btn-fs-recolher'); if(!btn||!fsBar) return;
+    fsBar.classList.toggle('recolhido', fsRecolhido);
+    btn.setAttribute('aria-expanded', String(!fsRecolhido));
+    btn.setAttribute('aria-label', fsRecolhido?'Expandir a seleção':'Recolher a seleção');
+    btn.innerHTML=fsRecolhido?'<span aria-hidden="true">⌃</span>':'Recolher <span aria-hidden="true">⌄</span>';
+    var fsTxt=document.getElementById('fs-carrinho-txt'); if(!fsTxt) return;
+    if(fsRecolhido){
+      var ent=0; comPreco.forEach(function(i){ ent+=num(i.regra.entrada); });
+      fsTxt.textContent=itens.length+(itens.length>1?' lotes':' lote')+' · Entrada '+semCentavos(ent);
+    }else{
+      fsTxt.textContent=itens.length+(itens.length>1?' lotes escolhidos':' lote escolhido');
+    }
+  }
   function renderCarrinho(){
     var itens=itensSelecao();
     var box=document.getElementById('carrinho'), lista=document.getElementById('carrinho-lista');
     var fsBar=document.getElementById('fs-carrinho'), fsTxt=document.getElementById('fs-carrinho-txt');
     var comPreco=itens.filter(function(i){ return !!i.regra; });
-    if(!itens.length){ if(box)box.classList.remove('visivel'); if(fsBar)fsBar.classList.remove('visivel'); return; }
+    if(!itens.length){ fsRecolhido=false; if(box)box.classList.remove('visivel'); if(fsBar){ fsBar.classList.remove('visivel'); fsBar.classList.remove('recolhido'); } return; }
     if(lista){
       lista.innerHTML=itens.map(function(i){
         var chave=i.p.qn+'-'+i.p.ln;
@@ -577,6 +460,16 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       return '<button type="button" data-rem="'+i.p.qn+'-'+i.p.ln+'" aria-label="Tirar lote '+i.p.ln+' da quadra '+i.p.qn+'">Q'+i.p.qn+' · Lote '+i.p.ln+' <i>&times;</i></button>';
     }).join('');
     var fsBtn=document.getElementById('btn-fs-confirmar'); if(fsBtn) fsBtn.disabled=!comPreco.length;
+    var fsRes=document.getElementById('fs-carrinho-resumo');
+    if(fsRes){
+      if(comPreco.length){
+        var totParc=0, totAv=0;
+        comPreco.forEach(function(i){ totParc+=num(i.regra.valor); totAv+=avistaDaFaixa(i.regra); });
+        fsRes.innerHTML='Total parcelado: <b>'+esc(semCentavos(totParc))+'</b><br>'
+          +(comPreco.length>1?'À vista, os '+comPreco.length+' juntos: <b>'+esc(semCentavos(totAv))+'</b>':'À vista: <b>'+esc(semCentavos(totAv))+'</b>');
+      } else fsRes.innerHTML='';
+    }
+    atualizarRecolher(fsBar, itens, comPreco);
     subirConfirmar();
     if(fsBar) fsBar.classList.add('visivel');
   }
@@ -595,14 +488,20 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     window.visualViewport.addEventListener('scroll',subirConfirmar);
   }
   function confirmarSelecao(){
-    var comPreco=itensSelecao().filter(function(i){ return !!i.regra; });
-    if(!comPreco.length){ toast('Escolha pelo menos um lote com preço definido.'); return; }
-    // FUNIL: em vez de ir direto pro formulário, a escolha segue pras
-    // etapas do funil (cartão dos lotes, pré-cadastro, horário,
-    // pagamento) e só no fim cai no cadastro oficial do site.
-    fechar();
-    montarDetalhe();
-    ir('t-lote');
+    var itens=lotesDoPedido();
+    if(!itens.length){ toast('Escolha pelo menos um lote com preço definido.'); return; }
+    // FUNIL SIMPLIFICADO (aprovado pelo Rafael, 30/12/2026): o
+    // Confirmar vai DIRETO pro cadastro oficial do site (/reserva/),
+    // pela mesma porta da folha do mapa (sessionStorage "reservaMapa"
+    // + /reserva/?origem=mapa), com TODOS os lotes escolhidos. Sem
+    // tela de detalhe, sem pré-cadastro, sem horário e sem etapa de
+    // pagamento no meio — nome e telefone são pedidos lá no cadastro.
+    var lotesArr=itens.map(function(i){ return { quadra: String(i.p.qn), lote: String(i.p.ln) }; });
+    try {
+      sessionStorage.setItem('reservaMapa', JSON.stringify({ v: 1, empId: ID, empNome: EMP_NOME_CADASTRO,
+        lotes: lotesArr }));
+    } catch (e) {}
+    window.location.href='/reserva/?origem=mapa';
   }
   function num(v){ var n=parseFloat(v); return isFinite(n)?n:0; }
   function status(p){ return p.status||'disponivel'; }
@@ -642,11 +541,10 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     return b||limites;
   }
   // Enquadramento inicial da TELA CHEIA na caixa das bolinhas.
-  // Desde o giro da tela cheia (29/12/2026), a camada aberta é
-  // SEMPRE paisagem (real ou girada por CSS), então o enquadramento
-  // é o fitBounds na caixa: o mapa abre INTEIRO, com todas as
-  // bolinhas à vista. O ramo de cobertura abaixo ficou só pra
-  // segurança, caso algum aparelho entregue a camada em pé.
+  // Sem giro forçado (30/12/2026), a camada abre na orientação do
+  // aparelho: deitada, o enquadramento é o fitBounds na caixa (o
+  // mapa abre INTEIRO, com todas as bolinhas à vista); em pé, vale
+  // o ramo de cobertura abaixo (zoom que cobre a caixa, legível).
   function enquadrarFS(){
     if(!mapa||!CAIXA||typeof L==='undefined') return false;
     limitesVista=boundsDaCaixa();
@@ -749,7 +647,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
         // Escolha (modelo loja): a bolinha carrega a chave do lote; a
         // escolhida ganha um anel verde-escuro por fora do anel branco.
         el.dataset.chave=p.qn+'-'+p.ln;
-        if(sel[p.qn+'-'+p.ln]) el.style.boxShadow='0 0 0 3px #0B5A34, 0 1px 3px rgba(0,0,0,0.4)';
+        if(sel[p.qn+'-'+p.ln]) el.style.boxShadow='0 0 0 3px #d4af37, 0 1px 3px rgba(0,0,0,0.4)';
         f.appendChild(el); });
       mini.appendChild(f); }
     if(mapa){
@@ -765,9 +663,9 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
         var anel='#ffffff';
         var centro=cor(status(p));
         var chave=p.qn+'-'+p.ln;
-        // Lote escolhido: anel de destaque verde-escuro em volta.
+        // Lote escolhido: anel de destaque dourado em volta.
         if(sel[chave]){
-          L.circle(ll,{radius:rr*1.55,color:'#0B5A34',weight:3,fillColor:'#0B5A34',fillOpacity:0.16,interactive:false}).addTo(camada);
+          L.circle(ll,{radius:rr*1.55,color:'#d4af37',weight:3,fillColor:'#d4af37',fillOpacity:0.16,interactive:false}).addTo(camada);
         }
         L.circle(ll,{radius:rr,color:anel,weight:0,fillColor:anel,fillOpacity:1,interactive:false}).addTo(camada);
         L.circle(ll,{radius:rr*0.8,color:centro,weight:0,fillColor:centro,fillOpacity:1,interactive:false}).addTo(camada);
@@ -844,9 +742,8 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   }
   function alternarPorToque(ev){
     if(!mapa) return;
-    // Com a camada girada, o toque chega em coordenadas da TELA:
-    // pontoNaCamada converte pra camada (a mesma conta do patch
-    // dos gestos do Leaflet — um mecanismo só, ver aplicarGiroFs).
+    // Sem giro: o toque já chega em coordenadas da camada —
+    // pontoNaCamada só desconta a posição do contêiner na tela.
     var pt0=pontoNaCamada(ev);
     var tx=pt0.x, ty=pt0.y;
     var melhor=null, melhorD=Infinity;
@@ -1074,115 +971,17 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   if(cacheIni && cacheIni.pontos && cacheIni.pontos.length){ try{ aplicarRegistro(cacheIni); }catch(e){} }
   carregarTudo();
   setInterval(carregarTudo,15000); window.addEventListener('focus',carregarTudo);
-  // ── GIRO DA TELA CHEIA (29/12/2026 — igual ao Monitoramento do
-  // Rumo, PR #44) ─────────────────────────────────────────────────
-  // Um mecanismo só: o estado fsGirar manda na classe .girar da
-  // camada E na conversão do toque — impossível um divergir do
-  // outro (foi a mistura de dois mecanismos que quebrou a tela
-  // cheia do Monitoramento). Com a tela em pé, a camada gira 90°
-  // por CSS e fica em paisagem TRAVADA pelo próprio sistema, sem
-  // depender do giro automático do aparelho (estilo YouTube); se o
-  // aparelho virar pra paisagem, o giro sai e a vista acompanha,
-  // sem dupla rotação. Nada de API de fullscreen nem de trava
-  // nativa de orientação: a camada é a própria página — funciona
-  // também no navegador interno do WhatsApp.
-  // O Leaflet mede os gestos em coordenadas da CAMADA; com a camada
-  // girada, o toque chega em coordenadas da TELA. A conversão é uma
-  // só (pontoNaCamada) e vale pros dois caminhos de toque da página:
-  // o patch em mouseEventToContainerPoint (arrasto, pinça e roda do
-  // Leaflet passam todos por ele) e o alternarPorToque da camada
-  // DOM de bolinhas.
-  var fsGirar=false, fsPatchToque=null;
-  function fsDeveGirar(){ return window.innerHeight>window.innerWidth; }
+  // ── TOQUE NA TELA CHEIA ─────────────────────────────────────
+  // SEM GIRO FORÇADO (pedido do Rafael, 30/12/2026 — reverte o giro
+  // de 29/12): a camada da tela cheia fica na orientação em que o
+  // aparelho está; paisagem só se a pessoa girar o celular. Sem
+  // camada girada, o toque já chega em coordenadas da camada: a
+  // conversão é direta, sem rotação, sem patch nos gestos do
+  // Leaflet e sem arrasto próprio — arrasto e pinça são os do
+  // Leaflet, como em qualquer mapa.
   function pontoNaCamada(ev){
     var cont=mapa.getContainer(), rect=cont.getBoundingClientRect();
-    if(!fsGirar) return {x:ev.clientX-rect.left, y:ev.clientY-rect.top};
-    // Inverso do rotate(90deg): gira o ponto -90° em torno do
-    // centro da camada (o retângulo visual tem o mesmo centro).
-    var vx=ev.clientX-(rect.left+rect.width/2), vy=ev.clientY-(rect.top+rect.height/2);
-    return { x: cont.clientWidth/2+vy, y: cont.clientHeight/2-vx };
-  }
-  function instalarPatchToque(){
-    if(!mapa||fsPatchToque) return;
-    fsPatchToque=mapa.mouseEventToContainerPoint;
-    mapa.mouseEventToContainerPoint=function(e){
-      if(!fsGirar||!e||typeof e.clientX!=='number') return fsPatchToque.call(mapa,e);
-      var pt=pontoNaCamada(e);
-      return L.point(pt.x,pt.y);
-    };
-  }
-  function removerPatchToque(){
-    if(mapa&&fsPatchToque){ mapa.mouseEventToContainerPoint=fsPatchToque; fsPatchToque=null; }
-  }
-  // Arrasto no giro: o Draggable interno do Leaflet (quem move o
-  // mapa no arrasto) NÃO passa por mouseEventToContainerPoint — ele
-  // mede o gesto em coordenadas da TELA (clientX/Y) e move o painel
-  // sem girar o vetor: sob a camada girada, arrasta no eixo errado
-  // e com a escala trocada (medido: 120px de arrasto viravam 260px
-  // no eixo trocado). Por isso, com o giro ligado, o arrasto do
-  // Leaflet desliga e quem arrasta é esta camada: o gesto é medido
-  // por pontoNaCamada (a mesma conversão de tudo) e vira panBy —
-  // o conteúdo acompanha o dedo já no espaço girado, e o limite do
-  // maxBounds continua valendo (o panBy passa pelo mesmo limitador
-  // do Leaflet). A pinça segue no TouchZoom do Leaflet, que mede
-  // por mouseEventToContainerPoint — já corrigido pelo patch.
-  var arrastoGiro=null;
-  function ligarArrastoGiro(){
-    var cont=mapa.getContainer();
-    if(cont._giroArrasto) return;
-    cont._giroArrasto=true;
-    cont.addEventListener('pointerdown',function(e){
-      if(!fsGirar) return;
-      if(arrastoGiro&&arrastoGiro.id!==e.pointerId){ arrastoGiro=null; return; } // segundo dedo: é pinça, não arrasto
-      arrastoGiro={id:e.pointerId,ult:pontoNaCamada(e),acc:0,ativo:false};
-    });
-    cont.addEventListener('pointermove',function(e){
-      if(!fsGirar||!arrastoGiro||e.pointerId!==arrastoGiro.id) return;
-      var pt=pontoNaCamada(e), dx=pt.x-arrastoGiro.ult.x, dy=pt.y-arrastoGiro.ult.y;
-      arrastoGiro.ult=pt;
-      if(!arrastoGiro.ativo){
-        arrastoGiro.acc+=Math.abs(dx)+Math.abs(dy);
-        if(arrastoGiro.acc<3) return; // tolerância de clique, igual à do Leaflet
-        arrastoGiro.ativo=true;
-      }
-      // panBy anda o CENTRO: pra bolinha acompanhar o dedo, o centro
-      // anda o contrário do delta do dedo (mesma conta do Leaflet).
-      if(dx||dy) mapa.panBy([-dx,-dy],{animate:false});
-    });
-    function fimArrasto(e){ if(arrastoGiro&&e.pointerId===arrastoGiro.id) arrastoGiro=null; }
-    cont.addEventListener('pointerup',fimArrasto);
-    cont.addEventListener('pointercancel',fimArrasto);
-  }
-  // Aplica o estado fsGirar em tudo que depende dele no mapa:
-  // patch do toque, arrasto próprio × arrasto do Leaflet.
-  function sincronizarGiroMapa(){
-    if(!mapa) return;
-    var cont=mapa.getContainer();
-    if(fsGirar){
-      instalarPatchToque();
-      if(mapa.dragging) mapa.dragging.disable();
-      // Desligar o arrasto do Leaflet tira do contêiner a classe
-      // que segurava o touch-action:none — sem ele o navegador
-      // rouba o gesto (rola a página) e os pointermove param de
-      // chegar. A camada segura o touch-action enquanto gira.
-      cont.style.touchAction='none';
-      ligarArrastoGiro();
-    }else{
-      removerPatchToque();
-      cont.style.touchAction='';
-      if(mapa.dragging) mapa.dragging.enable();
-    }
-  }
-  // Liga/desliga o giro conforme a tela; devolve true se mudou
-  // (aí quem chamou reenquadra: a camada trocou de tamanho/forma).
-  function aplicarGiroFs(){
-    if(!fs.classList.contains('aberto')) return false;
-    var g=fsDeveGirar();
-    if(g===fsGirar) return false;
-    fsGirar=g;
-    fs.classList.toggle('girar',g);
-    if(mapa){ sincronizarGiroMapa(); mapa.invalidateSize(); }
-    return true;
+    return {x:ev.clientX-rect.left, y:ev.clientY-rect.top};
   }
   function abrir(tent){
     if(typeof L==='undefined'){
@@ -1193,9 +992,6 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       return;
     }
     fs.classList.add('aberto'); document.body.classList.add('fs-aberto');
-    // O giro entra ANTES de criar/medir o mapa: o Leaflet já nasce
-    // medindo a camada em paisagem.
-    aplicarGiroFs();
     var dica=document.getElementById('mapa-fs-dica'); dica.style.opacity='1';
     if(!('ontouchstart' in window)) dica.textContent='Role o mouse para dar zoom e arraste para mover';
     setTimeout(function(){dica.style.opacity='0';},3500);
@@ -1203,7 +999,6 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       mapa=L.map('mapa-fs-leaflet',{crs:L.CRS.Simple,zoomControl:false,attributionControl:false,preferCanvas:true,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:90,maxBoundsViscosity:0.8,bounceAtZoomLimits:false});
       limites=L.latLngBounds(mapa.unproject([0,H],ZN),mapa.unproject([W,0],ZN));
       if(imgAtual) camadaImg=L.imageOverlay(imgAtual,limites).addTo(mapa);
-      sincronizarGiroMapa(); // o mapa já nasce no estado do giro (patch + arrasto)
     }
     // Enquadramento inicial = CAIXA DAS BOLINHAS (não o mapaEnquadramento
     // nem a base inteira), pela função enquadrarFS(): em pé, zoom de
@@ -1219,54 +1014,14 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   }
   function fechar(){
     fs.classList.remove('aberto'); document.body.classList.remove('fs-aberto');
-    // Saiu da tela cheia: desliga o giro e restaura toque/arrasto normais.
-    if(fsGirar){ fsGirar=false; fs.classList.remove('girar'); sincronizarGiroMapa(); }
   }
   document.getElementById('mapa-loading').addEventListener('click',function(){ if(!pronto){ setCarregando(true); carregarTudo(); } });
   document.getElementById('btn-mapa-abrir').addEventListener('click',abrir);
   document.getElementById('btn-mapa-fechar').addEventListener('click',fechar);
-  // Toque numa bolinha da vista embutida escolhe/tira o lote SEM abrir
-  // a tela cheia; toque longe de bolinha segue abrindo o mapa grande,
-  // como sempre. No celular a bolinha da mini tem poucos pixels, então
-  // o toque vale pelo centro de bolinha DISPONÍVEL mais próximo (até
-  // 26px) — mirar "em cima" da bolinha não é mais obrigatório mirar no
-  // pixel exato dela (correção 23/12/2026).
-  if(mini){
-    var miniIni=null, miniUltimoToque=0;
-    mini.addEventListener('pointerdown',function(ev){ miniIni={x:ev.clientX,y:ev.clientY}; });
-    mini.addEventListener('pointercancel',function(){ miniIni=null; });
-    mini.addEventListener('pointerup',function(ev){
-      if(!miniIni) return;
-      var dx=ev.clientX-miniIni.x, dy=ev.clientY-miniIni.y; miniIni=null;
-      if(dx*dx+dy*dy>100) return; // arrastou: não foi toque
-      var rect=mini.getBoundingClientRect();
-      if(!rect.width||!rect.height) return;
-      var tx=ev.clientX-rect.left, ty=ev.clientY-rect.top;
-      var melhor=null, melhorD=Infinity;
-      pontos.forEach(function(p){
-        var px=CAIXA? (p.x-CAIXA.xMin)/(CAIXA.xMax-CAIXA.xMin)*rect.width : p.x/100*rect.width;
-        var py=CAIXA? (p.y-CAIXA.yMin)/(CAIXA.yMax-CAIXA.yMin)*rect.height : p.y/100*rect.height;
-        var ddx=px-tx, ddy=py-ty, d=ddx*ddx+ddy*ddy;
-        if(d<melhorD){ melhorD=d; melhor=p; }
-      });
-      if(melhor&&melhorD<=26*26){
-        miniUltimoToque=Date.now();
-        ev.preventDefault();
-        // FUNIL: disponível escolhe (oficial); indisponível oferece a reserva.
-        if(status(melhor)==='disponivel') alternarSelecao(melhor.qn+'-'+melhor.ln);
-        else tremerIndisp(melhor.qn+'-'+melhor.ln);
-      }
-    });
-    mini.addEventListener('click',function(ev){
-      if(Date.now()-miniUltimoToque<700){ ev.stopPropagation(); return; } // toque já tratado no pointerup
-      var dot=ev.target&&ev.target.closest?ev.target.closest('.dot'):null;
-      if(dot&&dot.dataset&&dot.dataset.chave){ ev.stopPropagation();
-        var pp=pontoPorChave(dot.dataset.chave);
-        if(pp&&status(pp)!=='disponivel') tremerIndisp(dot.dataset.chave);
-        else alternarSelecao(dot.dataset.chave);
-      }
-    });
-  }
+  // Vista embutida (30/12/2026): a escolha NÃO acontece mais aqui —
+  // tocar no mapa (em qualquer ponto dele, bolinha ou não) só ABRE a
+  // tela cheia, pelo clique do botão #btn-mapa-abrir que envolve a
+  // vista. Selecionar bolinhas é só lá dentro.
   document.getElementById('carrinho-lista').addEventListener('click',function(ev){
     var b=ev.target&&ev.target.closest?ev.target.closest('[data-rem]'):null;
     if(b) alternarSelecao(b.getAttribute('data-rem'));
@@ -1280,44 +1035,33 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   });
   document.getElementById('btn-confirmar-sel').addEventListener('click',confirmarSelecao);
   document.getElementById('btn-fs-confirmar').addEventListener('click',confirmarSelecao);
+  document.getElementById('btn-fs-recolher').addEventListener('click',function(){
+    fsRecolhido=!fsRecolhido;
+    renderCarrinho();
+  });
   document.addEventListener('keydown',function(e){if(e.key==='Escape')fechar();});
   function aoRedimensionarFs(){
-    if(!fs.classList.contains('aberto')) return;
-    // Virou o aparelho (ou mudou a janela): o giro acompanha — em
-    // paisagem o giro sai, em pé ele entra, sem dupla rotação. Se o
-    // giro mudou, a camada trocou de forma: reenquadra o mapa
-    // inteiro. Sem mapa ainda, o giro se resolve na abertura.
-    var mudou=aplicarGiroFs();
-    if(!mapa) return;
+    if(!fs.classList.contains('aberto')||!mapa) return;
+    // Virou o aparelho (ou mudou a janela): sem giro forçado, a
+    // camada só muda de tamanho — o Leaflet remede e o enquadramento
+    // acompanha a orientação nova (em pé ou deitado, como estiver).
     mapa.invalidateSize();
-    if(mudou){ enquadrarFS(); return; }
-    var zf=mapa.getBoundsZoom(limitesVista||limites,false);mapa.setMinZoom(Math.floor(zf*4)/4);
+    if(CAIXA) enquadrarFS();
   }
   window.addEventListener('resize',aoRedimensionarFs);
   window.addEventListener('orientationchange',function(){ setTimeout(aoRedimensionarFs,60); });
 
-  /* ===== FUNIL — etapas depois do mapa =====
-     A folha do mapa acima é a MESMA da página oficial
-     (/mapa-paes-2-etapa/): mesmo corpo, mesmo tamanho de bolinha
-     (calibrado no cadastro) e a mesma escolha de lotes — pode
-     escolher mais de um, e a seleção segue inteira até o cadastro
-     oficial. Daqui pra frente são as etapas do funil: cartão dos
-     lotes, pré-cadastro, horário de amanhã, pagamento da entrada e o
-     cadastro ORIGINAL do site (/reserva/, mesma fila de sempre). */
+  /* ===== DEPOIS DO MAPA: DIRETO AO CADASTRO (funil simplificado,
+     aprovado pelo Rafael em 30/12/2026) =====
+     As etapas intermediárias do funil antigo (tela de detalhe do
+     lote, pré-cadastro, horário da visita e pagamento da entrada)
+     SAÍRAM — telas e código removidos. O Confirmar
+     (confirmarSelecao, acima) grava a seleção na sessionStorage
+     "reservaMapa" e cai na /reserva/ oficial, que lê os lotes
+     preenchidos e segue o fluxo dela (mesma fila reservas_site,
+     mesma ponte /api/reservar-lote). */
   var EMP_NOME_CADASTRO = 'PAES DE CARVALHO 2ª ETAPA';
-  var entradaAgora = true, horaSel = '10h', formaPag = 'parcelado';
-  var loteSel = { q: '37', l: '11' }; // só o caminho da reserva de lote indisponível
-  var reservaIndisp = false, loteIndisp = null;
 
-  function fmtMilharR(v){ return 'R$ ' + fmtMilhar(v); }
-  function nomeFaixa(r){
-    if (!r) return '';
-    var v = num(r.valor);
-    if (v === 30500) return 'Faixa laranja';
-    if (v === 35700) return 'Faixa azul';
-    if (v === 41000) return 'Faixa verde';
-    return 'Faixa de ' + fmtMilharR(v);
-  }
   function avistaDaFaixa(r){
     if (!r) return 0;
     // Azul à vista = R$ 20.000 (preço definido pelo Rafael); pras demais
@@ -1325,480 +1069,13 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     if (num(r.valor) === 35700) return 20000;
     return num(r.valor);
   }
-
-  /* ===== observação de cada lote disponível (texto por posição, da prévia aprovada) ===== */
-  var OBS = {
-    '7-13':  { pos: 'Começo do empreendimento, perto da rua principal',
-      sol: '☀️ <b>Sol:</b> sol da manhã na frente do lote e sombra à tarde — a casa pega o fresco do fim do dia.',
-      como: '📐 <b>O lote:</b> 10x30, plano, na parte alta da quadra 7, a poucos metros da Rua Francisco Aquino de Santana.',
-      pros: ['Parte alta da quadra, não alaga', 'Perto da entrada do empreendimento', 'Rua principal do loteamento na esquina da quadra'],
-      contras: ['Fica a uns 600 m da PA-427 (não é na beira)', 'Rua interna ainda sem asfalto'] },
-    '10-14': { pos: 'Parte alta do empreendimento, em frente à área do Posto Médico',
-      sol: '☀️ <b>Sol:</b> sol da tarde na frente do lote — de manhã, a frente fica na sombra e a casa acorda fresca.',
-      como: '📐 <b>O lote:</b> 10x30, plano, na fileira de cima da quadra 10.',
-      pros: ['Em frente à área institucional (Posto Médico e Igreja)', 'Parte alta da quadra, não alaga', 'Quadra quase toda vendida — vizinhança formada'],
-      contras: ['Fica no meio do empreendimento, mais longe da entrada', 'Rua interna ainda sem asfalto'] },
-    '10-15': { pos: 'Parte alta do empreendimento, em frente à área do Posto Médico',
-      sol: '☀️ <b>Sol:</b> sol da tarde na frente do lote — de manhã, a frente fica na sombra e a casa acorda fresca.',
-      como: '📐 <b>O lote:</b> 10x30, plano, na fileira de cima da quadra 10, colado no lote 14.',
-      pros: ['Em frente à área institucional (Posto Médico e Igreja)', 'Parte alta da quadra, não alaga', 'Dá pra ficar com o 14 e o 15 juntos, um do lado do outro'],
-      contras: ['Fica no meio do empreendimento, mais longe da entrada', 'Rua interna ainda sem asfalto'] },
-    '36-14': { pos: 'Fundo do empreendimento, em frente à área da Escola',
-      sol: '☀️ <b>Sol:</b> sol da manhã na frente do lote e sombra à tarde — a casa pega o fresco do fim do dia.',
-      como: '📐 <b>O lote:</b> 10x30, plano, na quadra 36, de frente pra área da Escola.',
-      pros: ['Em frente à área da Escola', 'Quadra com poucos lotes restantes', 'Rua larga, boa pra manobrar'],
-      contras: ['Fica no fundo do loteamento, mais longe da entrada', 'Rua interna ainda sem asfalto'] },
-    '37-9':  { pos: 'Fundo do empreendimento, pertinho da Escola',
-      sol: '☀️ <b>Sol:</b> sol da manhã na frente do lote e sombra à tarde — a casa pega o fresco do fim do dia.',
-      como: '📐 <b>O lote:</b> 10x30, plano, no meio da quadra 37.',
-      pros: ['Perto da área da Escola', 'Quadra quase toda vendida — vizinhança garantida', 'Parte firme da quadra, não alaga'],
-      contras: ['Fica no fundo do loteamento, mais longe da entrada', 'Rua interna ainda sem asfalto'] },
-    '37-12': { pos: 'Fundo do empreendimento, pertinho da Escola',
-      sol: '☀️ <b>Sol:</b> sol da tarde na frente do lote — de manhã, a frente fica na sombra e a casa acorda fresca.',
-      como: '📐 <b>O lote:</b> 10x30, plano, no meio da quadra 37.',
-      pros: ['Perto da área da Escola', 'Quadra quase toda vendida — vizinhança garantida', 'Parte firme da quadra, não alaga'],
-      contras: ['Fica no fundo do loteamento, mais longe da entrada', 'Rua interna ainda sem asfalto'] },
-    '37-18': { pos: 'Fundo do empreendimento, pertinho da Escola',
-      sol: '☀️ <b>Sol:</b> sol da manhã na frente do lote e sombra à tarde — a casa pega o fresco do fim do dia.',
-      como: '📐 <b>O lote:</b> 10x30, plano, na quadra 37, na fileira de baixo.',
-      pros: ['Perto da área da Escola', 'Quadra quase toda vendida — vizinhança garantida', 'Parte firme da quadra, não alaga'],
-      contras: ['Fica no fundo do loteamento, mais longe da entrada', 'Rua interna ainda sem asfalto'] }
-  };
-  var OBS_PADRAO = { pos: 'Paes de Carvalho, Final',
-    sol: '☀️ <b>Sol:</b> sol da manhã na frente do lote e sombra à tarde.',
-    como: '📐 <b>O lote:</b> 10x30, plano.',
-    pros: ['Parte firme da quadra, não alaga'], contras: ['Rua interna ainda sem asfalto'] };
-
   function lotesDoPedido(){
     return itensSelecao().filter(function(i){ return !!i.regra; });
   }
-  function rotuloLotes(itens){
-    return itens.map(function(i){ return 'Quadra ' + i.p.qn + ' · Lote ' + i.p.ln; }).join(' + ');
-  }
-  function atualizarResumos(){
-    var itens = lotesDoPedido(); if (!itens.length) return;
-    var rot = rotuloLotes(itens);
-    document.querySelectorAll('.rv-lote').forEach(function(e){ e.textContent = rot; });
-  }
-  function montarDetalhe(){
-    reservaIndisp = false;
-    document.getElementById('pre-selo').style.display = 'none';
-    var pv = document.getElementById('pre-voltar');
-    pv.textContent = '‹ Voltar';
-    pv.setAttribute('onclick', "ir('t-lote')");
-    var itens = lotesDoPedido();
-    var box = document.getElementById('lote-detalhes');
-    box.innerHTML = itens.map(function(i){
-      var p = i.p, regra = i.regra, o = OBS[p.qn + '-' + p.ln] || OBS_PADRAO;
-      return '<h2>Quadra ' + p.qn + ' · Lote ' + p.ln + '</h2>'
-        + '<p class="muted">Lote 10x30 · ' + esc(nomeFaixa(regra)) + ' · ' + esc(o.pos) + '</p>'
-        + '<div class="obs">' + o.sol + '</div>'
-        + '<div class="como">' + o.como + '</div>'
-        + '<p class="pros">' + o.pros.map(function(t){ return '✓ ' + t; }).join('<br>') + '</p>'
-        + '<p class="contras" style="margin-top:6px;">' + o.contras.map(function(t){ return '• ' + t; }).join('<br>') + '</p>'
-        + '<div class="preco">Parcelado: <b>' + fmtMilharR(num(regra.entrada)) + ' de entrada + ' + esc(regra.parcelas || '100') + 'x de ' + fmtMilharR(num(regra.parcela)) + '</b> (total ' + fmtMilharR(num(regra.valor)) + ')<br>À vista: <b>' + fmtMilharR(avistaDaFaixa(regra)) + '</b></div>';
-    }).join('');
-    var tot = document.getElementById('lote-total');
-    if (itens.length > 1){
-      var ent = 0, av = 0, val = 0;
-      itens.forEach(function(i){ ent += num(i.regra.entrada); av += avistaDaFaixa(i.regra); val += num(i.regra.valor); });
-      tot.style.display = 'block';
-      tot.innerHTML = 'Os ' + itens.length + ' lotes juntos: <b>' + fmtMilharR(ent) + ' de entrada</b> no parcelado (total ' + fmtMilharR(val) + ')<br>À vista, os ' + itens.length + ' juntos: <b>' + fmtMilharR(av) + '</b>';
-    } else {
-      tot.style.display = 'none';
-    }
-    document.getElementById('btn-quero').textContent = itens.length > 1 ? 'Quero estes lotes' : 'Quero este lote';
-    atualizarResumos();
-  }
-
-  /* ===== aviso do lote indisponível (reserva daquele lote) ===== */
-  function abrirAvisoIndisp(chave){
-    var p = pontoPorChave(chave); if (!p) return;
-    var st = status(p);
-    loteIndisp = { q: String(p.qn), l: String(p.ln),
-      st: (st === 'reservado' || st === 'pre-reserva' || st === 'pre_reserva' || st === 'dele') ? 'r' : 'v' };
-    document.getElementById('aviso-lote').textContent =
-      'Quadra ' + p.qn + ' · Lote ' + p.ln + ' — ' + (loteIndisp.st === 'r' ? 'reservado no momento' : 'já vendido');
-    document.getElementById('aviso-indisp').classList.add('aberto');
-  }
-  function fecharAvisoIndisp(){
-    document.getElementById('aviso-indisp').classList.remove('aberto');
-    loteIndisp = null;
-  }
-  function confirmarReservaIndisp(){
-    if (!loteIndisp) return;
-    loteSel = { q: loteIndisp.q, l: loteIndisp.l };
-    reservaIndisp = true;
-    document.getElementById('okres-status').textContent =
-      loteIndisp.st === 'r' ? 'reservado no momento' : 'já vendido';
-    document.getElementById('aviso-indisp').classList.remove('aberto');
-    loteIndisp = null;
-    document.querySelectorAll('.rv-lote').forEach(function(e){ e.textContent = 'Quadra ' + loteSel.q + ' · Lote ' + loteSel.l; });
-    document.getElementById('pre-selo-txt').textContent =
-      'Reserva — lote indisponível · Quadra ' + loteSel.q + ' · Lote ' + loteSel.l;
-    document.getElementById('pre-selo').style.display = 'block';
-    var pv = document.getElementById('pre-voltar');
-    pv.textContent = '‹ Voltar ao mapa';
-    pv.setAttribute('onclick', "ir('t-mapa')");
-    ir('t-pre');
-  }
-
-  /* amanhã no fuso de Santarém */
-  var AMANHA = (function(){
-    try {
-      var partes = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santarem', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
-      var y = 0, m = 0, d = 0;
-      partes.forEach(function(pt){ if (pt.type === 'year') y = +pt.value; if (pt.type === 'month') m = +pt.value; if (pt.type === 'day') d = +pt.value; });
-      var dt = new Date(Date.UTC(y, m - 1, d) + 86400000);
-      return {
-        rotulo: new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', weekday: 'long', day: '2-digit', month: '2-digit' }).format(dt),
-        curta: new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', day: '2-digit', month: '2-digit' }).format(dt)
-      };
-    } catch (e) {
-      var dt2 = new Date(Date.now() + 86400000);
-      return { rotulo: dt2.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' }), curta: dt2.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) };
-    }
-  })();
-  document.getElementById('hora-data').textContent = 'Amanhã · ' + AMANHA.rotulo;
-  document.querySelectorAll('.rv-data').forEach(function(e){ e.textContent = AMANHA.rotulo; });
-  /* grade completa de 1 em 1 hora, das 9h às 17h (sem fonte de horários
-     ocupados no sistema — a grade nasce inteira, como registrado) */
-  ['9h','10h','11h','12h','13h','14h','15h','16h','17h'].forEach(function(h){
-    var d = document.createElement('div');
-    d.className = 'hora' + (h === horaSel ? ' on' : '');
-    d.textContent = h;
-    d.onclick = function(){
-      document.querySelectorAll('.hora').forEach(function(x){ x.classList.remove('on'); });
-      d.classList.add('on'); horaSel = h;
-      document.querySelectorAll('.rv-hora').forEach(function(e){ e.textContent = h; });
-    };
-    document.getElementById('grade').appendChild(d);
-  });
   try {
     var fHoje = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Santarem', day: '2-digit', month: '2-digit', year: 'numeric' });
     document.getElementById('data-hoje').textContent = fHoje.format(new Date());
   } catch (e) {}
-
-  function ir(id){
-    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('ativa'); });
-    document.getElementById(id).classList.add('ativa');
-    window.scrollTo(0, 0);
-  }
-  function seg(btn, grupo){
-    document.querySelectorAll('#' + grupo + ' button').forEach(function(b){ b.classList.remove('on'); });
-    btn.classList.add('on');
-  }
-  function setEntrada(v){ entradaAgora = v; }
-  function setForma(f){ formaPag = f; }
-  function nomeCliente(){ return document.getElementById('f-nome').value.trim(); }
-  function telCliente(){ return document.getElementById('f-tel').value.trim(); }
-  function continuarPre(){
-    var faltas = [];
-    var nI = document.getElementById('f-nome'), tI = document.getElementById('f-tel');
-    nI.classList.remove('campo-erro'); tI.classList.remove('campo-erro');
-    if (nomeCliente().length < 3){ faltas.push('o seu nome'); nI.classList.add('campo-erro'); }
-    if (telCliente().replace(/\D/g, '').length < 10){ faltas.push('um telefone (WhatsApp) válido'); tI.classList.add('campo-erro'); }
-    var erro = document.getElementById('pre-erro');
-    if (faltas.length){
-      erro.style.display = 'block';
-      erro.innerHTML = 'Falta preencher: <b>' + faltas.join('</b> e <b>') + '</b>.';
-      window.scrollTo(0, document.body.scrollHeight);
-      return;
-    }
-    erro.style.display = 'none';
-    ir('t-hora');
-  }
-
-  /* ===== fila oficial: registro pela ponte que já existe =====
-     As anotações do funil (reserva de lote indisponível, agendamento e o
-     resumo da visita/pagamento) entram na MESMA fila reservas_site do
-     formulário oficial, pela chamada "so_cadastro" da ponte
-     /api/reservar-lote — sem formulário paralelo e sem fila nova. */
-  function novoCodigo(){
-    try {
-      var a = 'abcdefghijklmnopqrstuvwxyz0123456789', b = new Uint8Array(96), s = '';
-      crypto.getRandomValues(b);
-      for (var i = 0; i < b.length && s.length < 24; i++) if (b[i] < 252) s += a[b[i] % 36];
-      return s.length === 24 ? s : '';
-    } catch (e) { return ''; }
-  }
-  function registrarNaFila(mensagem, lotesArr){
-    try {
-      var codigo = novoCodigo();
-      if (!codigo) return;
-      fetch('/api/reservar-lote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-        body: JSON.stringify({ so_cadastro: true, codigo: codigo, cadastro: mensagem,
-          empreendimento_id: ID, empreendimento_nome: EMP_NOME_CADASTRO,
-          nome: nomeCliente(), telefone: telCliente(),
-          lotes: lotesArr })
-      }).catch(function(){});
-    } catch (e) {}
-  }
-  function linhasBase(lotesArr){
-    var linhas = [
-      'NOME: ' + nomeCliente().toUpperCase(),
-      'CONTATO: ' + telCliente()
-    ];
-    lotesArr.forEach(function(l){
-      linhas.push('LOTE: ' + l.lote);
-      linhas.push('QUADRA: ' + l.quadra);
-    });
-    linhas.push('EMPREENDIMENTO: Paes de Carvalho, Final');
-    linhas.push('FORMA: ' + (formaPag === 'avista' ? 'À vista' : 'Parcelado'));
-    linhas.push('VISITA: amanhã, ' + AMANHA.curta + ' às ' + horaSel);
-    linhas.push('PONTO DE ENCONTRO: posto de gasolina da entrada da cidade');
-    return linhas;
-  }
-  /* Botão "Falar com o Rafael" da tela do só-olhar: abre o WhatsApp do
-     Rafael com a mensagem pronta carregando TODAS as infos do agendamento
-     (visita, lote, ponto de encontro) + o link da página do funil, que é
-     por onde a pessoa fecha o cadastro daquele lote quando quiser.
-     (A seleção de lotes do site viaja por sessionStorage até /reserva/,
-     que não sobrevive a um link aberto depois pelo WhatsApp — por isso o
-     link da mensagem é a própria página do funil, sem parâmetro inventado,
-     e o lote vai identificado no texto da mensagem.) */
-  function atualizarBotaoFalarRafael(){
-    var btn = document.getElementById('btn-falar-rafael'); if (!btn) return;
-    var itens = lotesDoPedido();
-    var linhas = [
-      'Olá, Rafael! Agendei uma visita pelo site do Paes de Carvalho (Final). Por enquanto quero só conhecer o lote.',
-      '',
-      'Visita: amanhã, ' + AMANHA.rotulo + ' às ' + horaSel,
-      'Lote de interesse: ' + (itens.length ? rotuloLotes(itens) : ''),
-      'Ponto de encontro: posto de gasolina da entrada da cidade',
-      'Meu nome: ' + nomeCliente(),
-      '',
-      'Quando eu quiser fechar a reserva, é por aqui:',
-      'https://www.rafaeltavarescorretor.com.br/paes-final/'
-    ];
-    btn.href = 'https://wa.me/5593992332012?text=' + encodeURIComponent(linhas.join('\n'));
-  }
-  function depoisHora(){
-    if (reservaIndisp) {
-      var lotesArr = [{ quadra: loteSel.q, lote: loteSel.l }];
-      var p = pontoPorChave(loteSel.q + '-' + loteSel.l);
-      var situacao = p ? (status(p) === 'reservado' || status(p) === 'pre-reserva' || status(p) === 'pre_reserva' || status(p) === 'dele' ? 'reservado no momento' : 'já vendido') : 'indisponível';
-      registrarNaFila(['RESERVA DE LOTE INDISPONÍVEL — LISTA DE ESPERA (funil do site)']
-        .concat(linhasBase(lotesArr), ['SITUAÇÃO DO LOTE: ' + situacao]).join('\n'), lotesArr);
-      ir('t-ok-reserva');
-    } else if (entradaAgora) {
-      prepararPagamento();
-      ir('t-pagamento');
-    } else {
-      var lotesArr2 = lotesDoPedido().map(function(i){ return { quadra: String(i.p.qn), lote: String(i.p.ln) }; });
-      registrarNaFila(['AGENDAMENTO DE VISITA (funil do site)']
-        .concat(linhasBase(lotesArr2), ['ENTRADA AGORA: não — quer conhecer primeiro']).join('\n'), lotesArr2);
-      atualizarBotaoFalarRafael();
-      ir('t-ok-visita');
-    }
-  }
-
-  /* ===== pagamento da entrada: divide entre Pix, dinheiro e cartão ===== */
-  var PIX_CFG = null, pixTimer = null;
-  function pixCampo(id, valor){ return id + String(valor.length).padStart(2, '0') + valor; }
-  function pixCrc16(payload){
-    var crc = 0xFFFF;
-    for (var i = 0; i < payload.length; i++){
-      crc ^= payload.charCodeAt(i) << 8;
-      for (var j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-    }
-    return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
-  }
-  function pixNomeExibicao(v, max){
-    var t = String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-    return t.slice(0, max);
-  }
-  function montarPayloadPix(cfg, valor){
-    var gui = pixCampo('00', 'BR.GOV.BCB.PIX') + pixCampo('01', String(cfg.chavePayload || ''));
-    var p = pixCampo('00', '01') + pixCampo('26', gui) + pixCampo('52', '0000') + pixCampo('53', '986');
-    if (valor && valor > 0) p += pixCampo('54', valor.toFixed(2));
-    p += pixCampo('58', 'BR')
-      + pixCampo('59', pixNomeExibicao(cfg.nome, 25) || 'RECEBEDOR')
-      + pixCampo('60', pixNomeExibicao(cfg.cidade, 15) || 'BRASIL')
-      + pixCampo('62', pixCampo('05', '***')) + '6304';
-    return p + pixCrc16(p);
-  }
-  function desenharQrPix(texto){
-    var box = document.getElementById('pix-qr');
-    box.innerHTML = '';
-    try {
-      var qr = qrcode(0, 'M');
-      qr.addData(texto, 'Byte');
-      qr.make();
-      var n = qr.getModuleCount(), margem = 2, cel = Math.max(2, Math.floor(200 / (n + margem * 2)));
-      var canvas = document.createElement('canvas');
-      canvas.width = cel * (n + margem * 2); canvas.height = canvas.width;
-      canvas.style.cssText = 'display:block;width:200px;height:200px;margin:0 auto';
-      var ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#000000';
-      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++)
-        if (qr.isDark(r, c)) ctx.fillRect((c + margem) * cel, (r + margem) * cel, cel, cel);
-      box.appendChild(canvas);
-    } catch (e) {
-      box.innerHTML = '<p class="muted" style="padding:16px">Não foi possível gerar o QR. Use o código copia e cola abaixo.</p>';
-    }
-  }
-  function carregarPixConfig(){
-    fetch('/api/pix-config', { cache: 'no-store' })
-      .then(function(r){ return r.ok ? r.json() : Promise.reject(new Error('pix_' + r.status)); })
-      .then(function(cfg){
-        if (!cfg || !cfg.ok || !cfg.chavePayload) throw new Error('pix_vazio');
-        PIX_CFG = cfg;
-        document.getElementById('pix-chave').textContent = cfg.chaveExibicao || cfg.chavePayload;
-        if (cfg.nomeCartao) document.getElementById('pix-nome-cartao').textContent = cfg.nomeCartao;
-        document.getElementById('pix-nome').textContent = cfg.nome || '';
-        atualizarPagamento();
-      })
-      .catch(function(){
-        document.getElementById('pix-chave').textContent = 'indisponível no momento';
-        document.getElementById('pix-copia').textContent = 'PIX indisponível no momento. Fale com o corretor para receber a chave.';
-      });
-  }
-  function copiarPix(){
-    var txt = document.getElementById('pix-copia').textContent;
-    if (!PIX_CFG || !txt || txt.indexOf('000201') !== 0){ alert('PIX indisponível no momento. Fale com o corretor.'); return; }
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){ alert('Código Pix copiado!'); }).catch(function(){ alert('Não foi possível copiar. Selecione o código manualmente.'); });
-    } else {
-      var ta = document.createElement('textarea');
-      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); alert('Código Pix copiado!'); } catch (e) { alert('Não foi possível copiar. Selecione o código manualmente.'); }
-      document.body.removeChild(ta);
-    }
-  }
-
-  var entradaTotalNum = 700;
-  function parseVal(s){
-    if (!s) return 0;
-    s = String(s).replace(/[^\d.,]/g, '');
-    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
-    var v = parseFloat(s);
-    return isNaN(v) ? 0 : v;
-  }
-  function totalEntradaSel(){
-    var av = formaPag === 'avista';
-    return lotesDoPedido().reduce(function(s, i){ return s + (av ? avistaDaFaixa(i.regra) : num(i.regra.entrada)); }, 0);
-  }
-  function prepararPagamento(){
-    var itens = lotesDoPedido();
-    entradaTotalNum = totalEntradaSel();
-    document.getElementById('pg-total').textContent = fmtBRL(entradaTotalNum);
-    document.getElementById('pg-lote').textContent = rotuloLotes(itens);
-    document.getElementById('pix-titulo').textContent =
-      (formaPag === 'avista' ? 'Pagamento à vista' : 'Entrada') + ' · ' +
-      itens.map(function(i){ return 'Quadra ' + i.p.qn + ' Lote ' + i.p.ln; }).join(' + ');
-    document.getElementById('chk-pix').checked = true;
-    document.getElementById('chk-din').checked = false;
-    document.getElementById('chk-car').checked = false;
-    document.getElementById('pg-pix').value = entradaTotalNum.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    document.getElementById('pg-din').value = '';
-    document.getElementById('pg-car').value = '';
-    if (!PIX_CFG) carregarPixConfig();
-    sincronizarModos();
-    atualizarPagamento();
-  }
-  function sincronizarModos(){
-    ['pix','din','car'].forEach(function(m){
-      var on = document.getElementById('chk-' + m).checked;
-      document.getElementById('campo-' + m).style.display = on ? 'block' : 'none';
-      document.getElementById('modo-' + m).className = 'modo' + (on ? ' on' : '');
-    });
-  }
-  function alternarModo(m){
-    if (!document.getElementById('chk-' + m).checked) document.getElementById('pg-' + m).value = '';
-    sincronizarModos();
-    atualizarPagamento();
-  }
-  function atualizarPagamento(){
-    var pix = document.getElementById('chk-pix').checked ? parseVal(document.getElementById('pg-pix').value) : 0;
-    var din = document.getElementById('chk-din').checked ? parseVal(document.getElementById('pg-din').value) : 0;
-    var car = document.getElementById('chk-car').checked ? parseVal(document.getElementById('pg-car').value) : 0;
-    var soma = pix + din + car;
-    var fecha = entradaTotalNum > 0 && Math.abs(soma - entradaTotalNum) < 0.005;
-    var somaEl = document.getElementById('pg-soma');
-    var nenhumModo = !document.getElementById('chk-pix').checked && !document.getElementById('chk-din').checked && !document.getElementById('chk-car').checked;
-    if (nenhumModo) {
-      somaEl.className = 'soma erro';
-      somaEl.innerHTML = '👆 Selecione pelo menos um modo de pagamento pra continuar.';
-    } else if (fecha) {
-      somaEl.className = 'soma ok';
-      somaEl.innerHTML = '✅ Total dividido: <b>' + fmtBRL(soma) + '</b> — fechou com ' + (formaPag === 'avista' ? 'o valor à vista' : 'a entrada') + ' de ' + fmtBRL(entradaTotalNum) + '.';
-    } else {
-      somaEl.className = 'soma erro';
-      var dif = entradaTotalNum - soma;
-      somaEl.innerHTML = '⚠️ Total dividido: <b>' + fmtBRL(soma) + '</b> de ' + fmtBRL(entradaTotalNum) +
-        (dif > 0 ? ' — ainda faltam <b>' + fmtBRL(dif) + '</b>. Ajuste os valores pra fechar a entrada.'
-                 : ' — passou <b>' + fmtBRL(-dif) + '</b>. Ajuste os valores pra fechar a entrada.');
-    }
-    var btn = document.getElementById('pg-btn');
-    btn.disabled = !fecha;
-    btn.style.opacity = fecha ? '1' : '.45';
-    btn.textContent = pix > 0 ? 'Já paguei' : 'Confirmar';
-    document.getElementById('pg-pixwrap').style.display = pix > 0 ? 'block' : 'none';
-    if (pix > 0) {
-      document.getElementById('pix-valor').textContent = fmtBRL(pix);
-      if (PIX_CFG) {
-        clearTimeout(pixTimer);
-        pixTimer = setTimeout(function(){
-          var payload = montarPayloadPix(PIX_CFG, pix);
-          document.getElementById('pix-copia').textContent = payload;
-          desenharQrPix(payload);
-        }, 200);
-      }
-    }
-    document.getElementById('pg-dinbox').style.display = din > 0 ? 'block' : 'none';
-    if (din > 0) document.getElementById('pg-dinval').textContent = fmtBRL(din);
-    document.getElementById('pg-carbox').style.display = car > 0 ? 'block' : 'none';
-    if (car > 0) document.getElementById('pg-carval').textContent = fmtBRL(car);
-    var partes = [];
-    if (pix > 0) partes.push('Pix ' + fmtBRL(pix));
-    if (din > 0) partes.push('Dinheiro ' + fmtBRL(din));
-    if (car > 0) partes.push('Cartão ' + fmtBRL(car));
-    document.getElementById('cd-pag').textContent = partes.join(' · ') || '—';
-  }
-
-  /* ===== envio pro cadastro ORIGINAL do site =====
-     O cadastro NÃO é refeito aqui: o cliente entra no formulário de
-     reserva que o site já tem (/reserva/), pela mesma porta que a folha
-     do mapa usa (sessionStorage "reservaMapa" + /reserva/?origem=mapa),
-     com TODOS os lotes escolhidos. Nome e telefone já vão preenchidos;
-     o envio de lá marca os lotes pela ponte, guarda o cadastro na fila
-     reservas_site e abre o WhatsApp com o cadastro completo. */
-  function irParaCadastroOficial(){
-    var itens = lotesDoPedido();
-    var lotesArr = itens.map(function(i){ return { quadra: String(i.p.qn), lote: String(i.p.ln) }; });
-    var pix = document.getElementById('chk-pix').checked ? parseVal(document.getElementById('pg-pix').value) : 0;
-    var din = document.getElementById('chk-din').checked ? parseVal(document.getElementById('pg-din').value) : 0;
-    var car = document.getElementById('chk-car').checked ? parseVal(document.getElementById('pg-car').value) : 0;
-    var pag = [];
-    if (pix > 0) pag.push('PIX ' + fmtBRL(pix));
-    if (din > 0) pag.push('DINHEIRO ' + fmtBRL(din));
-    if (car > 0) pag.push('CARTÃO DE CRÉDITO ' + fmtBRL(car));
-    var totalSel = itens.reduce(function(s, i){ return s + num(i.regra.valor); }, 0);
-    registrarNaFila(['FUNIL DO SITE — VISITA E PAGAMENTO DA ENTRADA',
-      '(o cadastro completo do cliente vem pelo formulário oficial, nesta mesma fila)']
-      .concat(linhasBase(lotesArr), [
-        formaPag === 'avista'
-          ? 'VALOR À VISTA: ' + fmtBRL(entradaTotalNum)
-          : 'ENTRADA: ' + fmtBRL(entradaTotalNum) + ' (total ' + fmtBRL(totalSel) + ')',
-        'PAGAMENTO DECLARADO: ' + (pag.join(' · ') || '—')
-      ]).join('\n'), lotesArr);
-    try {
-      sessionStorage.setItem('reservaMapa', JSON.stringify({ v: 1, empId: ID, empNome: EMP_NOME_CADASTRO,
-        lotes: lotesArr }));
-    } catch (e) {}
-    try {
-      var atual = {};
-      try { atual = JSON.parse(localStorage.getItem('rt_reserva_draft_v2') || '{}') || {}; } catch (e) {}
-      atual.nome = nomeCliente();
-      atual.contato1 = telCliente();
-      localStorage.setItem('rt_reserva_draft_v2', JSON.stringify(atual));
-    } catch (e) {}
-    window.location.href = '/reserva/?origem=mapa';
-  }
-
 </script>
 <script>/* Contador de visitas (18/12/2026) */try{navigator.sendBeacon('/api/visita',new Blob([JSON.stringify({pagina:location.pathname,referrer:document.referrer})],{type:'application/json'}));}catch(e){}</script>
 </body>
