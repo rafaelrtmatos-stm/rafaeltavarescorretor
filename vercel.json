@@ -94,6 +94,21 @@
       "source": "/sao-bras/:path*",
       "destination": "/sao-braz/:path*",
       "permanent": true
+    },
+    {
+      "source": "/mapa-paes-2-etapa",
+      "destination": "/paes-final/",
+      "permanent": true
+    },
+    {
+      "source": "/mapa-paes-2-etapa/",
+      "destination": "/paes-final/",
+      "permanent": true
+    },
+    {
+      "source": "/mapa-paes-2-etapa/:path*",
+      "destination": "/paes-final/",
+      "permanent": true
     }
   ],
   "rewrites": [

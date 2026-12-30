@@ -213,6 +213,19 @@ body.fs-aberto { overflow: hidden; }
 .cond-sel div { flex: 1; background: #171717; border-radius: 12px; padding: 10px 12px; color: #eee; }
 .cond-sel small { display: block; font-size: 12px; font-weight: 600; color: #9a9a9a; }
 .cond-sel b { display: block; font-size: 20px; font-weight: 800; color: var(--dourado-claro); white-space: nowrap; }
+/* PREÇOS POR COR — vitrine trazida da página de reservas na unificação
+   (30/12/2026): os cartões das 3 faixas, cada um na cor da faixa, no
+   visual preto/dourado desta página. Classes pc-* próprias pra não
+   colidir com .preco/.cond-sel que a página já usa em outras telas. */
+.precos-cor { margin-top: 26px; }
+.precos-cor .pc-sub { color: var(--texto2); font-size: 13px; line-height: 1.5; margin: 2px 0 14px; }
+.pc-cartoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: stretch; }
+.pc-col { display: flex; flex-direction: column; height: 100%; }
+.pc-cartao { background: var(--cartao); border: 2px solid #999; border-radius: 12px; padding: 12px 10px 11px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
+.pc-selo { font-size: 9px; font-weight: 800; letter-spacing: .8px; line-height: 1.3; text-transform: uppercase; margin-bottom: 6px; }
+.pc-preco { font-size: 21px; font-weight: 800; line-height: 1.05; color: var(--texto); margin-bottom: 8px; white-space: nowrap; }
+.pc-cond { font-size: 11.5px; color: var(--texto); line-height: 1.5; font-weight: 500; }
+.pc-quadras { font-size: 10px; color: var(--texto2); line-height: 1.5; margin-top: 7px; padding: 0 2px; }
 .fs-lotes { display: flex; gap: 8px; overflow-x: auto; margin: 10px 0 12px; -webkit-overflow-scrolling: touch; }
 .fs-lotes button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; background: #171717; border: 1px solid #3a3a3a; border-radius: 100px; padding: 0 12px; font: 600 13.5px "Montserrat", sans-serif; color: #eee; cursor: pointer; }
 .fs-lotes button i { font-style: normal; color: #ff7a6e; font-size: 18px; line-height: 1; }
@@ -271,6 +284,12 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
         <button type="button" class="btn-limpar" id="btn-limpar-sel">Limpar</button>
         <button type="button" class="btn-confirmar" id="btn-confirmar-sel">Confirmar e continuar</button>
       </div>
+    </section>
+
+    <section class="precos-cor" aria-label="Preços por cor do lote">
+      <h2>Preço pela cor do lote no mapa</h2>
+      <p class="pc-sub">Na planta, cada lote tem a cor da sua faixa de preço. Toque num lote <b>azul (disponível)</b> pra ver os detalhes dele.</p>
+      <div class="pc-cartoes" id="cartoes-cor"></div>
     </section>
 
     <footer class="rodape">
@@ -954,6 +973,30 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   function fmtMilhar(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
   function fmtPreco(v){ return 'R$ '+fmtMilhar(num(v)); }
   function fmtCond(v){ var n=num(v); return 'R$ '+fmtMilhar(Math.floor(n))+','+('0'+Math.round((n%1)*100)).slice(-2); }
+  // Cartões da vitrine "Preço pela cor" (unificação 30/12/2026): mesma
+  // conta da página de reservas — quadras e contagem saem das faixas
+  // (script de cada regra) cruzadas com os pontos ao vivo do mapa.
+  function desenharCartoesCor(){
+    var box=document.getElementById('cartoes-cor'); if(!box) return;
+    var porRegra={};
+    pontos.forEach(function(p){ var r=faixaDoPonto(p); if(r) (porRegra[r.id]=porRegra[r.id]||[]).push(p); });
+    var html='';
+    regras.forEach(function(r){
+      var lista=porRegra[r.id]||[];
+      var quadras=[], vistas={};
+      lista.forEach(function(p){ if(!vistas[p.qn]){ vistas[p.qn]=1; quadras.push(p.qn); } });
+      quadras.sort(function(a,b){return a-b;});
+      var corFaixa=safeColor(r.cor)||'#d4af37';
+      var rotuloQuadras=quadras.map(function(q){return 'Q'+q;}).join(', ');
+      html+='<div class="pc-col"><div class="pc-cartao" style="border-color:'+corFaixa+'">'
+        +'<div class="pc-selo" style="color:'+corFaixa+'">Lotes desta cor</div>'
+        +'<div class="pc-preco">'+esc(fmtPreco(r.valor))+'</div>'
+        +'<div class="pc-cond">Entrada '+esc(fmtCond(r.entrada))+'<br>'+esc(r.parcelas||'')+'x de '+esc(fmtCond(r.parcela))+'</div>'
+        +'</div>'
+        +'<div class="pc-quadras">'+esc(rotuloQuadras)+' · '+lista.length+' lotes</div></div>';
+    });
+    box.innerHTML=html;
+  }
   function carregar(campos){
     // Com o Mapa de reservas ligado no Rumo, ele entra no lugar do oficial.
     return MapaReservas.comReservas(fetch(SB+'/rest/v1/empreendimentos?id=eq.'+ID+'&select='+campos,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
@@ -1004,6 +1047,7 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       if(saiu.length){ salvarSel(); toast('O lote '+saiu.map(function(p){return 'Q'+p.qn+' L'+p.ln;}).join(', ')+' acabou de ser reservado e saiu da sua seleção.'); }
       aplicarBase(d);
       desenhar();
+      desenharCartoesCor();
       renderCarrinho();
       if(!pronto){ pronto=true; setCarregando(false); }
   }
