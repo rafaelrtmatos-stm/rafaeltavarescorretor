@@ -67,6 +67,19 @@ function chaveLote(quadra, lote) {
          (Number.isNaN(l) ? String(lote).trim() : String(l));
 }
 
+// O cliente levou o lote pelo link: na bolinha fica que já tem cliente, com
+// a data (31/12/2026). Sem nome nem telefone: a bolinha é pública.
+function reservarPeloSite(ponto) {
+  const agora = new Date().toISOString();
+  ponto.historico = (Array.isArray(ponto.historico) ? ponto.historico : []).concat({
+    tipo: 'alteracao_status', de: ponto.status || 'disponivel', para: 'reservado', usuario: 'Cliente do site', data: agora, origem: 'site'
+  });
+  ponto.status = 'reservado';
+  ponto.reserva = { para: 'cliente', dono: 'Cliente do site', em: agora, por: 'site', origem: 'site' };
+  ponto.atualizadoEm = agora;
+  delete ponto.reservaVencida;
+}
+
 const parteOk = (v) => /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,11}$/.test(v);
 
 // Reserva os lotes no mapa de reservas. Devolve null se ele está desligado,
@@ -219,6 +232,7 @@ module.exports = async (req, res) => {
     let marcados = [];
     let conflitos = [];
     let soNoMapa = [];
+    let levados = [];
     let doMapa; // o mapa de reservas é consultado uma vez só
     // Pacote automático (27/12/2026): a linha do mapa de reservas diz
     // o caminho. Automático ligado (com o mapa ligado) troca a
@@ -284,6 +298,7 @@ module.exports = async (req, res) => {
     const candidatos = pedidos.filter((p) => oficialDe(p) && !MR.vendido(oficialDe(p)) && !semPreco(p));
     if (doMapa === undefined) doMapa = await pegarNoMapaReservas(empId, candidatos.map((p) => MR.chave(p.quadra, p.lote)), headers);
     soNoMapa = []; // já reservados no oficial: lá não muda nada
+    levados = []; // reservas dele à venda que este cliente levou
     const chaveDoPonto = (pt) => (pt && pt.key) || ((pt && pt.quadra) + '-' + (pt && pt.lote));
     for (const p of pedidos) {
       // Acha a chave real no cadastro (normalizada ou crua).
@@ -317,14 +332,17 @@ module.exports = async (req, res) => {
           conflitos.push({ lote: p.chave, motivo: 'ja_' + String(statusAtual).replace(/[^a-z-]/gi, '') });
           continue;
         }
-        if (classePedido === 'outro') {
+        // Reserva de outro corretor, ou dele que já tem cliente: não passa.
+        if (classePedido === 'outro' || classePedido === 'cliente') {
           conflitos.push({ lote: p.chave, motivo: 'ja_reservado' });
           continue;
         }
         if (classePedido === 'dele') {
           // Reserva ativa dele: só passa com "Vender meus reservados"
-          // — e mesmo assim sem mexer no oficial (já está reservado).
-          if (cfgMapa.config.venderMeusReservados) soNoMapa.push(chave);
+          // — e aí o lote passa a ter cliente (vermelho no link): antes
+          // ele seguia azul e outro cliente podia reservar o mesmo lote.
+          if (cfgMapa.config.venderMeusReservados && ponto) { reservarPeloSite(ponto); levados.push(chave); }
+          else if (cfgMapa.config.venderMeusReservados) soNoMapa.push(chave);
           else conflitos.push({ lote: p.chave, motivo: 'reservado_corretor' });
           continue;
         }
@@ -362,14 +380,14 @@ module.exports = async (req, res) => {
       }
       // Marca nos DOIS lugares: na bolinha (fonte) e no lotesInfo
       // (espelho), preservando os demais campos de cada um.
-      if (ponto) { ponto.status = 'reservado'; marcadosPontos.push(chaveDoPonto(ponto)); }
+      if (ponto) { reservarPeloSite(ponto); marcadosPontos.push(chaveDoPonto(ponto)); }
       const anterior = (chave && lotesInfo[chave]) ? lotesInfo[chave] : {};
       lotesInfo[chave] = Object.assign({}, anterior, { status: 'reservado' });
       marcados.push(chave);
     }
 
     // 3) Grava só se algo mudou — preservando todo o resto do JSON.
-    if (marcados.length > 0) {
+    if (marcados.length + levados.length > 0) {
       data.lotesInfo = lotesInfo;
       const lida = data._versao;
       data._versao = (Number.isInteger(lida) ? lida : 0) + 1;
@@ -398,7 +416,7 @@ module.exports = async (req, res) => {
     break;
     }
 
-    await guardarReserva(b, empId, marcados.concat(soNoMapa).map((k) => { const i = k.indexOf('-'); return chaveLote(k.slice(0, i), k.slice(i + 1)); }));
+    await guardarReserva(b, empId, marcados.concat(soNoMapa, levados).map((k) => { const i = k.indexOf('-'); return chaveLote(k.slice(0, i), k.slice(i + 1)); }));
 
     // RESERVAR AUTOMÁTICO (27/12/2026): avisa o Rumo dos lotes que
     // este cliente levou — livres (marcados agora) separados das
@@ -406,7 +424,7 @@ module.exports = async (req, res) => {
     // opção de novo antes de postar no grupo ou mandar o Pix.
     if (cfgMapa && cfgMapa.config.reservarAutomatico && /^[a-z0-9]{24}$/.test(String(b.codigo || ''))) {
       const normK = (k) => { const i = k.indexOf('-'); return chaveLote(k.slice(0, i), k.slice(i + 1)); };
-      const dele = soNoMapa.map(normK).filter((k) => classes.get(k) === 'dele');
+      const dele = soNoMapa.concat(levados).map(normK).filter((k) => classes.get(k) === 'dele');
       const livres = marcados.map(normK);
       if (livres.length || dele.length) {
         let entrada = 0;
@@ -429,7 +447,7 @@ module.exports = async (req, res) => {
       await registrarAviso(lead, 'CONFLITO na reserva pelo site: ' + lista);
     }
 
-    return res.status(200).json({ ok: true, marcados: marcados.concat(soNoMapa), conflitos });
+    return res.status(200).json({ ok: true, marcados: marcados.concat(soNoMapa, levados), conflitos });
   } catch (e) {
     // Falha de gravação NÃO trava o cliente: registra e responde o erro.
     await guardarReserva(b, empId, null);

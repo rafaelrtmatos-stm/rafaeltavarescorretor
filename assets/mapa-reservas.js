@@ -11,8 +11,9 @@
  *   livre (ninguém reservou, ou a reserva VENCEU) → azul, clicável;
  *   vendido → vermelho;
  *   reserva ativa de OUTRO corretor (ou sem autor) → vermelho;
- *   reserva ativa DELE (Rafael) → PRETO (protegida), ou AZUL quando
- *   "Vender meus reservados" está ligado.
+ *   reserva DELE (Rafael) para vender → AZUL quando "Vender meus
+ *   reservados" está ligado, senão PRETO (protegida);
+ *   reserva DELE que já tem cliente → vermelho, sempre (31/12/2026).
  * A classificação é a MESMA conta do servidor (Rumo,
  * server/mapaReservas.ts > classificarPontoCliente) — os dois lados
  * decidem igual. Com o Automático desligado, nada disto muda. */
@@ -25,40 +26,64 @@
   function normNome(v) {
     return String(v == null ? '' : v).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
   }
-  function ehDoRafael(nome) { return normNome(nome).indexOf('rafael tavares') === 0; }
+  function ehDoRafael(nome) { return /^(rafael tavares|rafaelrtmatos@)/.test(normNome(nome)); }
+  function ms(v) { return Date.parse(String(v == null ? '' : v)); }
   // Última reserva de verdade do registro (bolinha: historico com
   // "para"; ficha: historicoStatus com "novoStatus"). O carimbo do
-  // vencimento (motivo prazo_vencido) não conta como reserva nova.
+  // vencimento (motivo prazo_vencido) não conta como reserva nova, nem o
+  // post no grupo de uma reserva que já era do painel (fundidaComCadastro).
   function ultimaReserva(reg) {
-    var hist = (reg && (reg.historico || reg.historicoStatus)) || [];
+    var hist = (reg && (reg.historico || reg.historicoStatus)) || [], fundida = null;
     for (var i = hist.length - 1; i >= 0; i--) {
       var h = hist[i];
       if (!h || h.motivo === 'prazo_vencido') continue;
-      var para = h.para != null ? h.para : h.novoStatus;
-      if (String(para || '').trim().toLowerCase() === 'reservado') {
-        return { usuario: h.usuario || h.corretor || null, data: h.data || null, origem: h.origem || null };
-      }
+      var para = String((h.para != null ? h.para : h.novoStatus) || '').trim().toLowerCase();
+      if (para === 'reservado') {
+        var r = { usuario: h.usuario || h.corretor || null, data: h.data || null, origem: h.origem || null };
+        if (!h.fundidaComCadastro) return r;
+        fundida = fundida || r;
+      } else if (para && fundida) return fundida;
     }
-    return null;
+    return fundida;
   }
+  // A escolha do painel (31/12/2026): de quem é a reserva e para quê
+  // ('cliente' = já tem cliente; 'vender' = para oferecer). Só vale se for
+  // a da reserva atual.
+  function reservaDoPainel(reg) {
+    var r = reg && reg.reserva;
+    if (!r || (r.para !== 'cliente' && r.para !== 'vender') || !isFinite(ms(r.em))) return null;
+    if (String(reg.status || '').trim().toLowerCase() !== 'reservado') return null;
+    var ult = ultimaReserva(reg), t = ms(ult && ult.data);
+    return isFinite(t) && t > ms(r.em) + 2000 ? null : r;
+  }
+  function ehDele(r) { return r.origem === 'site' || ehDoRafael(r.dono); }
+  // As dele não vencem; as dos outros corretores valem 24 horas.
   function reservaVencida(reg, agoraMs) {
+    var dia = 24 * 3600 * 1000, painel = reservaDoPainel(reg);
+    if (painel) return !ehDele(painel) && agoraMs - ms(painel.em) > dia;
     var rv = reg && reg.reservaVencida, ult = ultimaReserva(reg);
-    if (rv && (!ult || !ult.data || !rv.marcadaEm || ult.data <= rv.marcadaEm)) return true;
-    if (ult && ult.data && ult.origem === 'monitoramento') {
-      var t = Date.parse(ult.data);
-      if (isFinite(t) && agoraMs - t > 24 * 3600 * 1000) return true;
+    if (rv && (!ult || !ult.data || !rv.marcadaEm || ms(ult.data) <= ms(rv.marcadaEm))) return true;
+    if (ult && ult.data && ult.origem === 'monitoramento' && !ehDoRafael(ult.usuario)) {
+      var t = ms(ult.data);
+      if (isFinite(t) && agoraMs - t > dia) return true;
     }
     return false;
   }
-  // 'livre' | 'dele' | 'outro' | 'vendido'
+  // 'livre' | 'dele' (para vender) | 'cliente' (dele, já tem cliente) |
+  // 'outro' | 'vendido'
   function classificar(reg, agoraMs) {
+    var agora = agoraMs || Date.now();
     var st = String((reg && reg.status) || 'disponivel').trim().toLowerCase();
     if (vendido(st) || st === 'bloqueado') return 'vendido';
     if (st !== 'reservado') return 'livre';
-    if (reservaVencida(reg, agoraMs || Date.now())) return 'livre';
+    if (reservaVencida(reg, agora)) return 'livre';
+    var painel = reservaDoPainel(reg);
+    if (painel) return ehDele(painel) ? (painel.para === 'vender' ? 'dele' : 'cliente') : 'outro';
     var ult = ultimaReserva(reg);
     var dono = (ult && ult.usuario) || (reg.reservaVencida && reg.reservaVencida.corretor) || null;
-    return ehDoRafael(dono) ? 'dele' : 'outro';
+    if (!ehDoRafael(dono)) return 'outro';
+    // Anunciou no grupo como vendido: já tem cliente.
+    return ult && ult.origem === 'monitoramento' ? 'cliente' : 'dele';
   }
   function configDe(mapa) {
     var c = (mapa && mapa.config) || {};
@@ -123,7 +148,7 @@
   var api = {
     aplicar: aplicar, situacao: situacao, chave: chave, vendido: vendido, buscar: buscar, comReservas: comReservas,
     classificar: classificar, situacaoAutomatica: situacaoAutomatica, configDe: configDe,
-    ultimaReserva: ultimaReserva, reservaVencida: reservaVencida, ehDoRafael: ehDoRafael
+    ultimaReserva: ultimaReserva, reservaDoPainel: reservaDoPainel, reservaVencida: reservaVencida, ehDoRafael: ehDoRafael
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.MapaReservas = api;
 })(typeof window !== 'undefined' ? window : this);
