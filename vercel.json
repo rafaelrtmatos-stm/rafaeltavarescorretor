@@ -6,6 +6,46 @@
   "framework": null,
   "redirects": [
     {
+      "source": "/paes2/reserva",
+      "destination": "/paes-final/",
+      "permanent": false
+    },
+    {
+      "source": "/paes2/reserva/",
+      "destination": "/paes-final/",
+      "permanent": false
+    },
+    {
+      "source": "/paes3/reserva",
+      "destination": "/paes-3-etapa/reserva/",
+      "permanent": false
+    },
+    {
+      "source": "/paes3/reserva/",
+      "destination": "/paes-3-etapa/reserva/",
+      "permanent": false
+    },
+    {
+      "source": "/paes2",
+      "destination": "/paes-2-etapa/",
+      "permanent": false
+    },
+    {
+      "source": "/paes2/",
+      "destination": "/paes-2-etapa/",
+      "permanent": false
+    },
+    {
+      "source": "/paes3",
+      "destination": "/paes-3-etapa/",
+      "permanent": false
+    },
+    {
+      "source": "/paes3/",
+      "destination": "/paes-3-etapa/",
+      "permanent": false
+    },
+    {
       "source": "/adm",
       "destination": "/admin/",
       "permanent": false
