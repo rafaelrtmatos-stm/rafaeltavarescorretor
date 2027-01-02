@@ -107,8 +107,7 @@ input,select,textarea,button{max-width:100%;min-width:0}
   .res-step-num{width:19px;height:19px;font-size:10px}
 }
 
-.wizard-step{display:none}
-.wizard-step.active{display:block;animation:stepFadeIn .3s ease-out}
+.wizard-step{display:block}
 @keyframes stepFadeIn{
   from{opacity:0;transform:translateY(8px)}
   to{opacity:1;transform:translateY(0)}
@@ -518,6 +517,21 @@ select.input option{background:#FFFFFF;color:#1A1710}
 .btn-icon-circle-copiar{background:rgba(169,130,47,0.1)}
 .btn-text-wrap{display:flex;flex-direction:column;gap:1px;text-align:left}
 .btn-title{font-size:14.5px;font-weight:700;letter-spacing:.2px}
+
+/* ══ PÁGINA ÚNICA (redesign 02/01/2027, pedido do Rafael) ══
+   Sem abas/etapas: as seções ficam empilhadas rolando, com títulos
+   grandes. O botão de enviar fica FIXO no rodapé, verde WhatsApp,
+   PULSANDO, sempre visível. */
+.secao-titulo{display:flex;align-items:center;gap:12px;margin:34px 2px 16px}
+.secao-titulo.primeira{margin-top:10px}
+.secao-num{width:40px;height:40px;border-radius:50%;background:var(--gold);color:#16130D;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 14px rgba(201,168,76,.35)}
+.secao-nome{font-size:22px;font-weight:800;color:#fff;letter-spacing:.2px;line-height:1.15}
+.secao-sub{font-size:12.5px;color:var(--text2);margin-top:2px}
+.barra-envio-fixa{position:fixed;left:0;right:0;bottom:0;z-index:400;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(12,11,8,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(201,168,76,.35);box-shadow:0 -6px 24px rgba(0,0,0,.45)}
+.btn-enviar-fixo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:660px;margin:0 auto;background:#25d366;color:#052e16;border:none;border-radius:14px;padding:16px 14px;font-size:16.5px;font-weight:800;line-height:1.25;text-align:center;cursor:pointer;animation:pulsoWhats 1.6s ease-in-out infinite}
+.btn-enviar-fixo:active{transform:scale(.98)}
+@keyframes pulsoWhats{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(37,211,102,.55)}50%{transform:scale(1.03);box-shadow:0 0 0 16px rgba(37,211,102,0)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+body{padding-bottom:104px}
 .btn-sub{font-size:10.5px;color:rgba(0,0,0,0.6);font-weight:500}
 .btn-arrow{margin-left:auto;flex-shrink:0}
 
@@ -608,29 +622,17 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     </div>
   </section>
 
-  <!-- BARRA DE ETAPAS (4 ETAPAS) -->
-  <div class="res-steps-bar" id="steps-bar" style="grid-template-columns:repeat(4,1fr)">
-    <div class="res-step-item active" id="step-tab-1" onclick="irParaStep(1)">
-      <span class="res-step-num" id="step-tab-num-1">1</span>
-      <span class="res-step-text">Seus Dados</span>
-    </div>
-    <div class="res-step-item" id="step-tab-2" onclick="irParaStep(2)">
-      <span class="res-step-num" id="step-tab-num-2">2</span>
-      <span class="res-step-text">Endereço</span>
-    </div>
-    <div class="res-step-item" id="step-tab-3" onclick="irParaStep(3)">
-      <span class="res-step-num" id="step-tab-num-3">3</span>
-      <span class="res-step-text">Dados do Lote</span>
-    </div>
-    <div class="res-step-item" id="step-tab-4" onclick="irParaStep(4)">
-      <span class="res-step-num" id="step-tab-num-4">4</span>
-      <span class="res-step-text">WhatsApp</span>
-    </div>
-  </div>
 
   <!-- ═══════════════════════════════════════════
        ETAPA 1: DADOS PESSOAIS
   ════════════════════════════════════════════ -->
+  <div class="secao-titulo primeira" id="secao-dados">
+    <div class="secao-num">1</div>
+    <div>
+      <div class="secao-nome">Teus dados</div>
+      <div class="secao-sub">Teus dados pessoais e teu endereço</div>
+    </div>
+  </div>
   <div class="wizard-step active" id="wizard-step-1">
     <!-- DADOS PESSOAIS -->
     <div class="section-card">
@@ -745,13 +747,6 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 
     </div>
 
-    <!-- BOTÃO AVANÇAR ETAPA 1 -->
-    <div class="btn-wizard-nav">
-      <button class="btn-wizard-next" onclick="avancarStep(1)" type="button">
-        <span>Avançar para Endereço</span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </button>
-    </div>
   </div>
 
   <!-- ═══════════════════════════════════════════
@@ -873,17 +868,6 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       </div>
     </div>
 
-    <!-- BOTÕES ETAPA 2 -->
-    <div class="btn-wizard-nav">
-      <button class="btn-wizard-prev" onclick="voltarParaStep(1)" type="button">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        <span>Voltar</span>
-      </button>
-      <button class="btn-wizard-next" onclick="avancarStep(2)" type="button">
-        <span>Avançar para Dados do Lote</span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </button>
-    </div>
   </div>
 
   <!-- ═══════════════════════════════════════════
@@ -891,6 +875,14 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
   ════════════════════════════════════════════ -->
   <div class="wizard-step" id="wizard-step-3">
     
+    <div class="secao-titulo" id="secao-lote">
+      <div class="secao-num">2</div>
+      <div>
+        <div class="secao-nome">Teu lote</div>
+        <div class="secao-sub">Escolhe a cidade, o empreendimento e o lote — só aparecem os lotes disponíveis</div>
+      </div>
+    </div>
+
     <!-- ESCOLHA DO EMPREENDIMENTO -->
     <div class="section-card" id="card-emp-lotes">
       <div class="section-head">
@@ -929,6 +921,14 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
             + Adicionar mais um Lote / Quadra nesta reserva
           </button>
         </div>
+      </div>
+    </div>
+
+    <div class="secao-titulo" id="secao-pagamento">
+      <div class="secao-num">3</div>
+      <div>
+        <div class="secao-nome">Pagamento</div>
+        <div class="secao-sub">Como tu vais pagar e a data da 1ª parcela</div>
       </div>
     </div>
 
@@ -986,17 +986,6 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       </div>
     </div>
 
-    <!-- BOTÕES ETAPA 3 -->
-    <div class="btn-wizard-nav">
-      <button class="btn-wizard-prev" onclick="voltarParaStep(2)" type="button">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        <span>Voltar</span>
-      </button>
-      <button class="btn-wizard-next" onclick="avancarStep(3)" type="button">
-        <span>Revisar e Enviar</span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </button>
-    </div>
   </div>
 
   <!-- ═══════════════════════════════════════════
@@ -1017,34 +1006,18 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       </div>
 
       <div style="margin-top:10px;text-align:right">
-        <button type="button" onclick="voltarParaStep(1)" style="background:transparent;border:none;color:var(--gold);font-size:12px;cursor:pointer;font-weight:600;text-decoration:underline">✏️ Corrigir algum dado</button>
+        <button type="button" onclick="document.getElementById('secao-dados')?.scrollIntoView({behavior:'smooth',block:'start'})" style="background:transparent;border:none;color:var(--gold);font-size:12px;cursor:pointer;font-weight:600;text-decoration:underline">✏️ Corrigir algum dado</button>
       </div>
     </div>
 
     <div style="text-align:center;margin-bottom:18px">
       <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:#fff">Tudo pronto! Envie sua reserva</div>
-      <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:4px">Escolha como deseja enviar ao corretor Rafael Tavares:</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:4px">Confira os dados acima e toque no botão verde aqui embaixo para enviar ao corretor Rafael Tavares.</div>
     </div>
 
 
 
-    <button class="btn-enviar" onclick="enviarWhatsappDireto()" type="button">
-      <span class="btn-icon-circle">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-      </span>
-      <span class="btn-text-wrap">
-        <span class="btn-title">Enviar pelo WhatsApp</span>
-        <span class="btn-sub">Finalizar e enviar dados ao corretor</span>
-      </span>
-      <svg class="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-    </button>
 
-    <div class="btn-wizard-nav" style="margin-top:14px">
-      <button class="btn-wizard-prev" onclick="voltarParaStep(3)" type="button" style="width:100%">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        <span>Voltar para Dados do Lote</span>
-      </button>
-    </div>
   </div>
 
   <p class="nota" style="margin-top:24px">Ao concluir, todos os dados são enviados diretamente ao corretor pelo WhatsApp.<br>Nenhuma informação é armazenada neste site.</p>
@@ -1069,6 +1042,14 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
     Seus dados estão protegidos e não serão compartilhados.
   </div>
 
+</div>
+
+<!-- ═══ BOTÃO DE ENVIO FIXO — sempre visível, verde WhatsApp, PULSANDO ═══ -->
+<div class="barra-envio-fixa" id="barra-envio-fixa">
+  <button class="btn-enviar-fixo" type="button" onclick="enviarWhatsappDireto()" aria-label="Clique aqui para enviar cadastro ao WhatsApp">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="#052e16" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    <span>Clique aqui para enviar cadastro ao WhatsApp</span>
+  </button>
 </div>
 
 <footer class="footer">
@@ -1809,23 +1790,11 @@ Object.keys(CAMPOS_SEM_VALIDACAO_PROPRIA).forEach(function(id){
 let stepAtual = 1;
 
 function atualizarIndicadorSteps(step){
+  // PÁGINA ÚNICA (redesign 02/01/2027): não há mais etapas escondidas —
+  // todas as seções ficam visíveis rolando na mesma página. A função
+  // continua existindo porque a validação da conclusão e o rascunho a
+  // chamam; ela só registra a "etapa" de referência, sem esconder nada.
   stepAtual = step;
-  for(let i=1; i<=4; i++){
-    const tab = document.getElementById('step-tab-'+i);
-    const stepEl = document.getElementById('wizard-step-'+i);
-    if(!tab || !stepEl) continue;
-    tab.classList.remove('active', 'completed');
-    stepEl.classList.remove('active');
-    
-    if(i === step){
-      tab.classList.add('active');
-      stepEl.classList.add('active');
-    } else if(i < step){
-      tab.classList.add('completed');
-    }
-  }
-  // Trocar de etapa também grava o rascunho (já com a etapa nova),
-  // pra reabrir a página exatamente onde o cliente parou.
   try{ salvarRascunhoLocal(); }catch(e){}
 }
 
@@ -2221,7 +2190,16 @@ function popularQuadrasDoItem(idx, quadraPreSel){
   const cidObj = dadosReserva.cidades.find(c => c.id === cidId);
   const empObj = cidObj?.empreendimentos?.find(e => e.id === empId);
   
-  const quadras = empObj?.quadras || ["A", "B", "C", "D", "E", "F", "G", "H"];
+  let quadras = empObj?.quadras || ["A", "B", "C", "D", "E", "F", "G", "H"];
+  // LOTE INDISPONÍVEL NÃO APARECE (redesign 02/01/2027): com o mapa de
+  // bolinhas (mapaPontos) do empreendimento, quadra que não tem NENHUM
+  // lote disponível nem aparece na escolha.
+  if(empObj && empObj.temMapa && empObj.dispMapa){
+    quadras = quadras.filter(q => {
+      const nq = isNaN(parseInt(q,10)) ? String(q).trim() : String(parseInt(q,10));
+      return Object.keys(empObj.dispMapa).some(k => k.split('-')[0] === nq);
+    });
+  }
   quadras.forEach(q => {
     const opt = document.createElement('option');
     opt.value = q;
@@ -2247,8 +2225,30 @@ function popularLotesDoItem(idx, quadraVal, lotePreSel){
   const empId = document.getElementById('emp-lote').value;
   const cidObj = dadosReserva.cidades.find(c => c.id === cidId);
   const empObj = cidObj?.empreendimentos?.find(e => e.id === empId);
+
+  // LOTE INDISPONÍVEL NÃO APARECE (redesign 02/01/2027): havendo o mapa
+  // de bolinhas (mapaPontos, a fonte única), a lista mostra SÓ os lotes
+  // com bolinha 'disponivel' nesta quadra — reservado/vendido/
+  // indisponível simplesmente não entra na lista.
+  if(empObj && empObj.temMapa && empObj.dispMapa){
+    const nq = isNaN(parseInt(quadraVal,10)) ? String(quadraVal).trim() : String(parseInt(quadraVal,10));
+    const lotesDisp = Object.keys(empObj.dispMapa)
+      .map(k => k.split('-'))
+      .filter(p => p[0] === nq)
+      .map(p => p[1])
+      .sort((a,b) => (parseInt(a,10)||0) - (parseInt(b,10)||0));
+    lotesDisp.forEach(l => {
+      const opt = document.createElement('option');
+      opt.value = l;
+      opt.textContent = 'Lote ' + l;
+      if(lotePreSel && String(l) === String(lotePreSel)) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    return;
+  }
+
   const totalLotes = empObj?.lotes_padrao || 80;
-  
+
   for(let i=1; i<=totalLotes; i++){
     const opt = document.createElement('option');
     opt.value = i;
@@ -3812,6 +3812,12 @@ document.addEventListener('keydown',function(e){
 // Inicialização
 document.addEventListener('DOMContentLoaded', () => {
   carregarDadosDoBanco();
+  // PÁGINA ÚNICA: a Revisão dos Dados fica visível o tempo todo no fim
+  // da página, então o resumo se mantém atualizado a cada campo.
+  try{ gerarResumoRevisao(); }catch(e){}
+  ['input','change'].forEach(function(ev){
+    document.addEventListener(ev, function(){ try{ gerarResumoRevisao(); }catch(e){} });
+  });
 });
 </script>
 <link rel="stylesheet" href="/assets/lead-modal.css">
