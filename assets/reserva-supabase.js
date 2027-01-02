@@ -92,11 +92,27 @@
       }
       if (maiorLote === 0) maiorLote = 80; // fallback padrão
 
+      // Disponibilidade REAL pelas bolinhas (mapaPontos = fonte única):
+      // só entra no mapa quem está com a bolinha 'disponivel'. O
+      // formulário de reserva usa isto pra NÃO mostrar lote
+      // reservado/vendido/indisponível na escolha (redesign 02/01/2027).
+      var pontos = Array.isArray(d.mapaPontos) ? d.mapaPontos : [];
+      var dispMapa = {};
+      pontos.forEach(function (pt) {
+        if (!pt) return;
+        if ((pt.status || 'disponivel') !== 'disponivel') return;
+        var q = parseInt(pt.quadra, 10), l = parseInt(pt.lote, 10);
+        var chave = (isNaN(q) ? String(pt.quadra).trim() : String(q)) + '-' + (isNaN(l) ? String(pt.lote).trim() : String(l));
+        dispMapa[chave] = true;
+      });
+
       cidadesMap.get(cidadeInfo.id).empreendimentos.push({
         id: item.id,
         nome: d.nome,
         quadras: quadras,
         lotes_padrao: maiorLote,
+        temMapa: pontos.length > 0,
+        dispMapa: dispMapa,
         valor_total_padrao: '',
         entrada_padrao: '',
         parcelas_padrao: '',
