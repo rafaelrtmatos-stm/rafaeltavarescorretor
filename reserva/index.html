@@ -520,18 +520,17 @@ select.input option{background:#FFFFFF;color:#1A1710}
 
 /* ══ PÁGINA ÚNICA (redesign 02/01/2027, pedido do Rafael) ══
    Sem abas/etapas: as seções ficam empilhadas rolando, com títulos
-   grandes. O botão de enviar fica FIXO no rodapé, verde WhatsApp,
-   PULSANDO, sempre visível. */
+   grandes. O botão de enviar, verde WhatsApp e PULSANDO, aparece
+   SÓ NO FINAL do formulário, depois da Revisão dos Dados
+   (ajuste do Rafael, 02/01 01:02 — sem barra fixa no rodapé). */
 .secao-titulo{display:flex;align-items:center;gap:12px;margin:34px 2px 16px}
 .secao-titulo.primeira{margin-top:10px}
 .secao-num{width:40px;height:40px;border-radius:50%;background:var(--gold);color:#16130D;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 14px rgba(201,168,76,.35)}
 .secao-nome{font-size:22px;font-weight:800;color:#fff;letter-spacing:.2px;line-height:1.15}
 .secao-sub{font-size:12.5px;color:var(--text2);margin-top:2px}
-.barra-envio-fixa{position:fixed;left:0;right:0;bottom:0;z-index:400;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(12,11,8,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(201,168,76,.35);box-shadow:0 -6px 24px rgba(0,0,0,.45)}
-.btn-enviar-fixo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:660px;margin:0 auto;background:#25d366;color:#052e16;border:none;border-radius:14px;padding:16px 14px;font-size:16.5px;font-weight:800;line-height:1.25;text-align:center;cursor:pointer;animation:pulsoWhats 1.6s ease-in-out infinite}
-.btn-enviar-fixo:active{transform:scale(.98)}
+.btn-enviar-final{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:660px;margin:2px auto 6px;background:#25d366;color:#052e16;border:none;border-radius:14px;padding:16px 14px;font-size:16.5px;font-weight:800;line-height:1.25;text-align:center;cursor:pointer;animation:pulsoWhats 1.6s ease-in-out infinite}
+.btn-enviar-final:active{transform:scale(.98)}
 @keyframes pulsoWhats{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(37,211,102,.55)}50%{transform:scale(1.03);box-shadow:0 0 0 16px rgba(37,211,102,0)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(37,211,102,0)}}
-body{padding-bottom:104px}
 .btn-sub{font-size:10.5px;color:rgba(0,0,0,0.6);font-weight:500}
 .btn-arrow{margin-left:auto;flex-shrink:0}
 
@@ -1015,6 +1014,12 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
       <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:4px">Confira os dados acima e toque no botão verde aqui embaixo para enviar ao corretor Rafael Tavares.</div>
     </div>
 
+    <!-- ═══ BOTÃO DE ENVIO — só no FINAL do formulário (depois da Revisão dos Dados), verde WhatsApp, PULSANDO ═══ -->
+    <button class="btn-enviar-final" type="button" onclick="enviarWhatsappDireto()" aria-label="Clique aqui para enviar cadastro ao WhatsApp">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="#052e16" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    <span>Clique aqui para enviar cadastro ao WhatsApp</span>
+    </button>
+
 
 
 
@@ -1044,13 +1049,6 @@ function safeNum(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 
 </div>
 
-<!-- ═══ BOTÃO DE ENVIO FIXO — sempre visível, verde WhatsApp, PULSANDO ═══ -->
-<div class="barra-envio-fixa" id="barra-envio-fixa">
-  <button class="btn-enviar-fixo" type="button" onclick="enviarWhatsappDireto()" aria-label="Clique aqui para enviar cadastro ao WhatsApp">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="#052e16" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-    <span>Clique aqui para enviar cadastro ao WhatsApp</span>
-  </button>
-</div>
 
 <footer class="footer">
   <a href="../">rafaeltavarescorretor.com.br</a> · Rafael Tavares Corretor · CRECI 13919
