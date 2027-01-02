@@ -1617,10 +1617,12 @@ function buscarCEP(cep){
         h.className='hint erro-txt';h.textContent='CEP não encontrado. Preencha o endereço manualmente.';
         document.getElementById('cep').classList.add('erro');
       } else {
-        document.getElementById('endereco').value=d.logradouro||'';
-        document.getElementById('bairro').value=d.bairro||'';
-        document.getElementById('cidade').value=d.localidade||'';
-        document.getElementById('uf').value=d.uf||'';
+        // Só preenche o que o ViaCEP realmente devolveu: CEP de cidade
+        // inteira (sem logradouro/bairro) não apaga o que já foi digitado.
+        if(d.logradouro) document.getElementById('endereco').value=d.logradouro;
+        if(d.bairro) document.getElementById('bairro').value=d.bairro;
+        if(d.localidade) document.getElementById('cidade').value=d.localidade;
+        if(d.uf) document.getElementById('uf').value=d.uf;
         document.getElementById('cep').classList.remove('erro');
         document.getElementById('cep').classList.add('ok');
         h.className='hint ok-txt';h.textContent='Endereço encontrado!';
@@ -2201,7 +2203,16 @@ function popularQuadrasDoItem(idx, quadraPreSel){
   quadras.forEach(q => {
     const opt = document.createElement('option');
     opt.value = q;
-    opt.textContent = 'Quadra ' + q;
+    let rotulo = 'Quadra ' + q;
+    // CONTADOR DE LOTES LIVRES POR QUADRA (melhoria 02/01/2027): com o
+    // mapa de bolinhas, o nome da quadra mostra quantos lotes livres ela
+    // tem — a contagem sai do mesmo dispMapa que filtra os indisponíveis.
+    if(empObj && empObj.temMapa && empObj.dispMapa){
+      const nq = isNaN(parseInt(q,10)) ? String(q).trim() : String(parseInt(q,10));
+      const livres = Object.keys(empObj.dispMapa).filter(k => k.split('-')[0] === nq).length;
+      if(livres > 0) rotulo += ' — ' + livres + (livres === 1 ? ' lote livre' : ' lotes livres');
+    }
+    opt.textContent = rotulo;
     if(quadraPreSel && q === quadraPreSel) opt.selected = true;
     sel.appendChild(opt);
   });
